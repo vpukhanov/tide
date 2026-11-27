@@ -60,6 +60,10 @@ struct SettingsView: View {
             if reminder.isEnabled {
                 DatePicker("Reminder Time", selection: reminderTime, displayedComponents: .hourAndMinute)
                     .environment(\.timeZone, .gmt)
+                Toggle(isOn: Binding(get: { reminder.isTimeSensitive }, set: { reminder.isTimeSensitive = $0 })) {
+                    settingLabel("Time-Sensitive Reminders",
+                                 detail: "Let your daily check-in reminder come through during Do Not Disturb or other Focus modes.")
+                }
                 if reminder.status == .needsPermission {
                     Text("Allow notifications for Tide in Settings to receive your reminder.")
                         .font(.subheadline)

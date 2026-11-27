@@ -4,15 +4,17 @@ import TideShared
 struct SleepInput: View {
     @AppStorage(HealthPreference.importSleep) private var automaticallyImportSleep = false
 
-    let day: TideDay
-    let health: HealthAccess
-    let isNewEntry: Bool
-    @Binding var minutes: Int?
+    private let isNewEntry: Bool
+    @Binding private var minutes: Int?
+    @State private var sleepImport: SleepImport
 
-    @State private var importedSleep: Int?
-    @State private var importingSleep = false
-    @State private var sleepMessage: String?
-    @State private var loadedSleep = false
+    private var newEntrySleep: Binding<Int?>? { isNewEntry ? $minutes : nil }
+
+    init(day: TideDay, health: HealthAccess, isNewEntry: Bool, minutes: Binding<Int?>) {
+        self.isNewEntry = isNewEntry
+        _minutes = minutes
+        _sleepImport = State(initialValue: SleepImport(day: day, health: health))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
@@ -35,68 +37,42 @@ struct SleepInput: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("sleep-manual")
 
-            if health.isAvailable {
+            if sleepImport.canRequestSleepAccess {
                 TideDivider()
                 Button(action: requestSleepImport) {
-                    Label(importedSleep == minutes && importedSleep != nil ? "Refresh from Apple Health" : "Import from Apple Health",
-                          systemImage: "heart.text.clipboard")
+                    Label("Import from Apple Health", systemImage: "heart.text.clipboard")
                         .font(.subheadline.weight(.medium))
                         .frame(minHeight: TideSpacing.touchTarget)
                         .contentShape(.rect)
                 }
-                .disabled(importingSleep)
-                if importingSleep {
-                    ProgressView("Looking for sleep…").font(.footnote)
-                } else if let sleepMessage {
-                    Text(sleepMessage).font(.footnote).foregroundStyle(TidePalette.secondary)
-                } else if importedSleep == minutes, importedSleep != nil {
-                    Label("From Apple Health", systemImage: "checkmark.circle")
-                        .font(.footnote)
-                        .foregroundStyle(TidePalette.secondary)
-                }
+                .disabled(sleepImport.requestingSleepAccess)
+            }
+            if let feedback = sleepImport.feedback {
+                importFeedback(feedback)
+                    .font(.footnote)
+                    .foregroundStyle(TidePalette.secondary)
             }
         }
-        .task {
-            guard !loadedSleep else { return }
-            loadedSleep = true
-            if isNewEntry, automaticallyImportSleep, health.isAvailable {
-                await importSleep(requestAccess: false)
-            }
+        .task { await sleepImport.prepare(automaticallyImport: $automaticallyImportSleep, newEntrySleep: newEntrySleep) }
+    }
+
+    @ViewBuilder
+    private func importFeedback(_ feedback: SleepImport.Feedback) -> some View {
+        switch feedback {
+        case .imported: Label("From Apple Health", systemImage: "checkmark.circle")
+        case .noSleep: Text("No sleep was available for this date.")
+        case .failed: Text("Sleep couldn’t be imported.")
         }
     }
 
     private func applyManualDuration(_ duration: Int) {
         minutes = duration
-        importedSleep = nil
-        sleepMessage = nil
+        sleepImport.clearFeedback()
     }
 
     private func requestSleepImport() {
-        Task { await importSleep(requestAccess: true) }
-    }
-
-    private func importSleep(requestAccess: Bool) async {
-        let existing = minutes
-        importingSleep = true
-        sleepMessage = nil
-        defer { importingSleep = false }
-        do {
-            if requestAccess {
-                try await health.requestSleepAccess()
-            }
-            let duration = try await health.sleepMinutes(for: day)
-            try Task.checkCancellation()
-            guard minutes == existing else { return }
-            if let duration {
-                minutes = duration
-                importedSleep = duration
-            } else {
-                sleepMessage = "No sleep recorded for this date."
-            }
-        } catch is CancellationError {
-            return
-        } catch {
-            sleepMessage = "Sleep couldn’t be imported."
+        Task {
+            await sleepImport.request(automaticallyImport: $automaticallyImportSleep, newEntrySleep: newEntrySleep)
         }
     }
 }

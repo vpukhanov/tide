@@ -13,6 +13,7 @@ final class DailyReminder {
     private static let prefix = "daily-check-in."
     private static let enabledKey = "dailyReminderEnabled"
     private static let timeKey = "dailyReminderMinuteOfDay"
+    private static let timeSensitiveKey = "dailyReminderTimeSensitive"
     // Keep the queue below the system limit and refill it whenever Tide becomes active.
     private static let scheduledDays = 60
 
@@ -32,11 +33,19 @@ final class DailyReminder {
             refresh()
         }
     }
+    var isTimeSensitive: Bool {
+        didSet {
+            guard isTimeSensitive != oldValue else { return }
+            defaults.set(isTimeSensitive, forKey: Self.timeSensitiveKey)
+            refresh()
+        }
+    }
 
     init(store: CheckInStore, defaults: UserDefaults = .standard) {
         self.store = store
         self.defaults = defaults
         isEnabled = defaults.bool(forKey: Self.enabledKey)
+        isTimeSensitive = defaults.bool(forKey: Self.timeSensitiveKey)
         let savedTime = defaults.object(forKey: Self.timeKey).map { _ in defaults.integer(forKey: Self.timeKey) }
         minuteOfDay = savedTime.flatMap { (0..<24 * 60).contains($0) ? $0 : nil } ?? 20 * 60
     }
@@ -136,6 +145,7 @@ final class DailyReminder {
         content.title = String(localized: "Time to check in")
         content.body = String(localized: "Take a moment to log how you’re feeling today.")
         content.sound = .default
+        content.interruptionLevel = isTimeSensitive ? .timeSensitive : .active
 
         var failed = false
         for date in dates {
@@ -143,8 +153,10 @@ final class DailyReminder {
             let identifier = Self.identifier(for: TideDay(date, in: calendar.timeZone))
             let components = calendar.dateComponents([.era, .year, .month, .day, .hour, .minute, .second],
                                                      from: date)
-            if let trigger = existing[identifier]?.trigger as? UNCalendarNotificationTrigger,
-               trigger.dateComponents == components { continue }
+            if let previous = existing[identifier],
+               let trigger = previous.trigger as? UNCalendarNotificationTrigger,
+               trigger.dateComponents == components,
+               previous.content.interruptionLevel == content.interruptionLevel { continue }
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
             do {

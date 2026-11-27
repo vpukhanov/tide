@@ -3,7 +3,16 @@ import HealthKit
 import TideShared
 
 @MainActor
-final class HealthAccess {
+protocol SleepHealthAccess {
+    func sleepAccessRequestStatus() async throws -> HKAuthorizationRequestStatus
+    func requestSleepAccess() async throws
+    func hasReadableSleepSample() async throws -> Bool
+    func hasLimitedSleepReadAccess() async throws -> Bool
+    func sleepMinutes(for day: TideDay) async throws -> Int?
+}
+
+@MainActor
+final class HealthAccess: SleepHealthAccess {
     enum AccessError: Error {
         case unavailable, moodSharingDenied
     }
@@ -14,9 +23,25 @@ final class HealthAccess {
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
+    func sleepAccessRequestStatus() async throws -> HKAuthorizationRequestStatus {
+        guard isAvailable else { throw AccessError.unavailable }
+        return try await store.statusForAuthorizationRequest(toShare: [], read: [sleepType])
+    }
+
     func requestSleepAccess() async throws {
         guard isAvailable else { throw AccessError.unavailable }
         try await store.requestAuthorization(toShare: [], read: [sleepType])
+    }
+
+    func hasReadableSleepSample() async throws -> Bool {
+        let predicate = HKSamplePredicate.categorySample(type: sleepType)
+        let query = HKSampleQueryDescriptor(predicates: [predicate], sortDescriptors: [], limit: 1)
+        return try await !query.result(for: store).isEmpty
+    }
+
+    func hasLimitedSleepReadAccess() async throws -> Bool {
+        let authorizationDates = try await store.earliestAuthorizedSampleDate(for: [sleepType])
+        return authorizationDates[sleepType] != nil
     }
 
     func requestMoodAccess() async throws {
@@ -27,11 +52,11 @@ final class HealthAccess {
         }
     }
 
-    func sleepMinutes(for day: TideDay, now: Date = .now) async throws -> Int? {
+    func sleepMinutes(for day: TideDay) async throws -> Int? {
         guard isAvailable else { throw AccessError.unavailable }
         let timeZone = TimeZone.current
         let start = day.date(in: timeZone)
-        let end = min(now, day.adding(1).date(in: timeZone))
+        let end = min(.now, day.adding(1).date(in: timeZone))
         guard end > start else { return nil }
 
         let window = HKQuery.predicateForSamples(withStart: day.adding(-1).date(in: timeZone),
