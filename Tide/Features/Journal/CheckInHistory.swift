@@ -2,6 +2,8 @@ import SwiftUI
 import TideShared
 
 struct CheckInHistory: View {
+    @ScaledMetric(relativeTo: .caption) private var minimumCardWidth: CGFloat = 128
+
     let entries: [CheckIn]
     let today: TideDay
     let selectedDay: TideDay?
@@ -21,7 +23,7 @@ struct CheckInHistory: View {
             historyHeader(months: months, displayedMonth: displayedMonth)
                 .padding(.bottom, TideSpacing.sm)
             if let first, let last {
-                historyRows(in: displayedMonth, first: first, last: last)
+                historyCards(in: displayedMonth, first: first, last: last)
             } else {
                 historyStatus("No check-ins yet.")
             }
@@ -87,7 +89,7 @@ struct CheckInHistory: View {
     }
 
     @ViewBuilder
-    private func historyRows(in displayedMonth: Date, first: TideDay, last: TideDay) -> some View {
+    private func historyCards(in displayedMonth: Date, first: TideDay, last: TideDay) -> some View {
         let interval = month(containing: day(displayedMonth))
         let start = max(first, day(interval.start))
         let end = min(max(today, last), day(interval.end).adding(-1))
@@ -99,9 +101,31 @@ struct CheckInHistory: View {
         if visibleDays.isEmpty {
             historyStatus("No check-ins this month.")
         } else {
-            ForEach(visibleDays, id: \.self) { day in
-                TideDivider()
-                checkInRow(day, entry: entriesByDay[day])
+            ViewThatFits(in: .horizontal) {
+                Grid(alignment: .topLeading, horizontalSpacing: TideSpacing.sm, verticalSpacing: TideSpacing.sm) {
+                    ForEach(Array(stride(from: 0, to: visibleDays.count, by: 2)), id: \.self) { index in
+                        GridRow {
+                            let firstDay = visibleDays[index]
+                            card(firstDay, entry: entriesByDay[firstDay])
+                            if index + 1 < visibleDays.count {
+                                let secondDay = visibleDays[index + 1]
+                                card(secondDay, entry: entriesByDay[secondDay])
+                            } else {
+                                Color.clear
+                                    .frame(maxWidth: .infinity)
+                                    .gridCellUnsizedAxes(.vertical)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                    }
+                }
+                .frame(minWidth: 2 * minimumCardWidth + TideSpacing.sm)
+
+                LazyVStack(spacing: TideSpacing.sm) {
+                    ForEach(visibleDays, id: \.self) { day in
+                        card(day, entry: entriesByDay[day])
+                    }
+                }
             }
         }
     }
@@ -120,46 +144,25 @@ struct CheckInHistory: View {
             .foregroundStyle(TidePalette.secondary)
     }
 
-    private func checkInRow(_ day: TideDay, entry: CheckIn?) -> some View {
-        let isSelected = day == selectedDay
-        return Button {
+    private func card(_ day: TideDay, entry: CheckIn?) -> some View {
+        CheckInHistoryCard(day: day, entry: entry, isSelected: day == selectedDay) {
             open(day)
-        } label: {
-            HStack(spacing: TideSpacing.md) {
-                VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                    Text(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(isSelected ? TidePalette.accent : TidePalette.ink)
-                    Group {
-                        if let entry {
-                            Text("\(Metric.mood.display(Double(entry.mood))) · \(Metric.duration(entry.sleep)) sleep")
-                        } else {
-                            Text("Missing check-in")
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(TidePalette.secondary)
-                }
-                Spacer(minLength: 0)
-                Group {
-                    if entry == nil {
-                        Image(systemName: "plus.circle")
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(TidePalette.accent)
-                    } else {
-                        Image(systemName: "chevron.forward")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(TidePalette.secondary)
-                    }
-                }
-                .accessibilityHidden(true)
-            }
-            .padding(.vertical, TideSpacing.md)
-            .frame(minHeight: TideSpacing.touchTarget)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-        .accessibilityHint(entry == nil ? "Creates a check-in for this day." : "Opens this check-in.")
     }
+}
+
+#Preview("Check-in history") {
+    let calendar = TideDay.calendar
+    let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: 27))!
+    let today = TideDay(date, in: calendar.timeZone)
+    let entries = [1, 2, 3, 4, 5].map { mood in
+        CheckIn(day: today.adding(mood - 6), mood: mood, energy: 4, irritability: 2,
+                restedness: 3, sleep: 405, revision: 1)
+    }
+    ScrollView {
+        CheckInHistory(entries: entries, today: today.adding(1), selectedDay: today.adding(-1),
+                       monthAnchor: .constant(nil), open: { _ in })
+            .padding(.horizontal, TideSpacing.gutter)
+    }
+    .background(TidePalette.paper)
 }

@@ -1,0 +1,415 @@
+<div id="tide-history-preview" aria-label="Check-in history preview">
+  <div class="viz-carousel viz-dotted-background" aria-label="Check-in history layouts">
+    <section class="history-stage" data-variant="Compact rows" aria-label="Compact rows">
+      <article class="history-phone" data-layout="rows" aria-label="Check-ins in compact rows"></article>
+    </section>
+    <section class="history-stage" data-variant="Two-column cards" aria-label="Two-column cards" hidden>
+      <article class="history-phone" data-layout="cards" aria-label="Check-ins in two-column cards"></article>
+    </section>
+  </div>
+
+  <template>
+    <header class="history-header">
+      <h2>Check-ins</h2>
+      <nav class="history-month-nav" aria-label="Browse check-in months">
+        <button type="button" data-month-step="-1" aria-label="Previous month">
+          <i data-lucide="chevron-left" aria-hidden="true"></i>
+        </button>
+        <span class="history-month" aria-live="polite"></span>
+        <button type="button" data-month-step="1" aria-label="Next month">
+          <i data-lucide="chevron-right" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </header>
+    <ul class="history-entries"></ul>
+    <dialog class="history-detail">
+      <header>
+        <h3></h3>
+        <button class="cursor-interaction" type="button" aria-label="Close details">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </header>
+      <div class="history-detail-content"></div>
+    </dialog>
+  </template>
+</div>
+
+<style>
+  #tide-history-preview {
+    --tide-paper: light-dark(#fafaf6, #111c1d);
+    --tide-inset: light-dark(#eff1ea, #203332);
+    --tide-ink: light-dark(#172c2b, #e9f3ed);
+    --tide-secondary: light-dark(#4d6260, #adc5bf);
+    --tide-stroke: light-dark(#d9e0d7, #34504a);
+    --tide-accent: light-dark(#176158, #8de0ca);
+    --tide-tint: color-mix(in srgb, var(--tide-accent) 10%, var(--tide-paper));
+    color-scheme: light dark;
+  }
+
+  #tide-history-preview .history-stage:not([hidden]) {
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    min-block-size: 30rem;
+    padding: 0.875rem min(2vw, 0.75rem) 1rem;
+  }
+
+  #tide-history-preview .history-phone {
+    box-sizing: border-box;
+    inline-size: min(100%, 393px);
+    padding: 0.875rem clamp(0.875rem, 5.9vw, 1.5rem) 1.125rem;
+    color: var(--tide-ink);
+    background: var(--tide-paper);
+    border-radius: 1.375rem;
+    box-shadow: inset 0 0 0 1px var(--tide-stroke);
+    font: 400 0.9375rem/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  #tide-history-preview .history-header,
+  #tide-history-preview .history-month-nav,
+  #tide-history-preview .history-detail header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #tide-history-preview .history-header {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    margin-block-end: 0.5rem;
+  }
+
+  #tide-history-preview h2,
+  #tide-history-preview h3 {
+    margin: 0;
+    color: var(--tide-ink);
+    font: 400 1.375rem/1.2 ui-serif, Georgia, serif;
+  }
+
+  #tide-history-preview .history-month { font-weight: 600; }
+
+  #tide-history-preview .history-month-nav button,
+  #tide-history-preview .history-detail button {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tide-accent);
+    font: inherit;
+  }
+
+  #tide-history-preview .history-month-nav button[aria-disabled="true"] { opacity: 0.42; }
+
+  #tide-history-preview .history-month-nav svg,
+  #tide-history-preview .history-detail button svg {
+    box-sizing: content-box;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    background: var(--tide-tint);
+  }
+
+  #tide-history-preview .history-entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #tide-history-preview .history-entry {
+    box-sizing: border-box;
+    display: grid;
+    text-align: start;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 3.75rem;
+    padding: 0.375rem 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+  }
+
+  #tide-history-preview .history-entry:hover { background: var(--tide-tint); }
+  #tide-history-preview .history-entry:focus-visible,
+  #tide-history-preview .history-phone button:focus-visible {
+    outline: 2px solid var(--tide-accent);
+    outline-offset: 2px;
+  }
+
+  #tide-history-preview .history-date {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    white-space: nowrap;
+  }
+
+  #tide-history-preview .history-date strong {
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  #tide-history-preview .history-date span,
+  #tide-history-preview .history-missing-label {
+    color: var(--tide-secondary);
+    font-size: 0.8125rem;
+  }
+
+  #tide-history-preview .history-summary,
+  #tide-history-preview .history-extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  #tide-history-preview .history-summary { gap: 0.125rem 0.75rem; }
+  #tide-history-preview .history-extra {
+    gap: 0.125rem 0.75rem;
+    margin-block-start: 0.25rem;
+    color: var(--tide-secondary);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #tide-history-preview.hide-extra .history-extra { display: none; }
+
+  #tide-history-preview .history-reading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+  }
+
+  #tide-history-preview .history-extra .history-reading { font-size: inherit; }
+  #tide-history-preview .history-reading:first-child { font-weight: 500; }
+  #tide-history-preview .history-extra .history-reading { font-weight: 400; }
+  #tide-history-preview .history-reading svg {
+    inline-size: 0.8125rem;
+    block-size: 0.8125rem;
+    color: var(--tide-secondary);
+    stroke-width: 1.6;
+  }
+
+  #tide-history-preview .history-action {
+    display: inline-flex;
+    color: var(--tide-secondary);
+  }
+
+  #tide-history-preview .history-action svg { inline-size: 0.875rem; block-size: 0.875rem; }
+  #tide-history-preview .history-missing .history-action,
+  #tide-history-preview .history-selected .history-date strong { color: var(--tide-accent); }
+
+  #tide-history-preview [data-layout="rows"] li { border-block-start: 1px solid var(--tide-stroke); }
+  #tide-history-preview [data-layout="rows"] .history-entry {
+    grid-template-columns: 2.65rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+    padding-inline: 0.5rem;
+  }
+
+  #tide-history-preview [data-layout="rows"] .history-date {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  #tide-history-preview [data-layout="rows"] .history-selected {
+    background: var(--tide-tint);
+    border-radius: 0.5rem;
+  }
+
+  #tide-history-preview [data-layout="cards"] .history-entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 290px) {
+    #tide-history-preview [data-layout="cards"] .history-entries { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  #tide-history-preview [data-layout="cards"] .history-entry {
+    grid-template: auto 1fr / minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: start;
+    gap: 0.375rem 0.25rem;
+    padding: 0.625rem;
+    border: 1px solid var(--tide-stroke);
+    border-radius: 0.75rem;
+    background: var(--tide-inset);
+  }
+
+  #tide-history-preview [data-layout="cards"] .history-measurements { grid-column: 1 / -1; }
+  #tide-history-preview [data-layout="cards"] .history-summary {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  #tide-history-preview [data-layout="cards"] .history-extra { gap: 0.125rem 0.625rem; }
+  #tide-history-preview [data-layout="cards"] .history-action { grid-area: 1 / 2; align-self: center; }
+  #tide-history-preview [data-layout="cards"] .history-entry:not(.history-missing) .history-action { display: none; }
+  #tide-history-preview [data-layout="cards"] .history-missing { background: var(--tide-paper); }
+  #tide-history-preview [data-layout="cards"] .history-missing .history-measurements { align-self: center; }
+  #tide-history-preview [data-layout="cards"] .history-entry:hover { background: var(--tide-tint); }
+  #tide-history-preview [data-layout="cards"] .history-selected {
+    background: var(--tide-tint);
+    border-color: color-mix(in srgb, var(--tide-accent) 40%, var(--tide-stroke));
+  }
+
+  #tide-history-preview .history-detail {
+    box-sizing: border-box;
+    inline-size: min(calc(100% - 2rem), 21.5rem);
+    padding: 1rem;
+    color: var(--tide-ink);
+    background: var(--tide-paper);
+    border: 1px solid var(--tide-stroke);
+    border-radius: 1rem;
+  }
+
+  #tide-history-preview .history-detail::backdrop { background: color-mix(in srgb, #0b1c1b 45%, transparent); }
+  #tide-history-preview .history-detail header { gap: 0.5rem; }
+  #tide-history-preview .history-detail h3 { font-size: 1.125rem; }
+  #tide-history-preview .history-detail dl { margin: 0; }
+  #tide-history-preview .history-detail dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.125rem 1rem;
+    border-block-start: 1px solid var(--tide-stroke);
+    padding-block: 0.45rem;
+  }
+
+  #tide-history-preview .history-detail dd { margin: 0; color: var(--tide-secondary); }
+  #tide-history-preview .history-detail p { margin: 0.5rem 0; color: var(--tide-secondary); }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('tide-history-preview');
+    const phones = [...root.querySelectorAll('.history-phone')];
+    const template = root.querySelector('template');
+    const months = [
+      { number: 10, entries: [[31, 3, 2, 2, 3, 465], [30, 4, 3, 1, 3, 500], [29],
+                              [28, 3, 2, 2, 3, 485], [27, 4, 3, 2, 3, 470], [26, 2, 1, 4, 2, 525]] },
+      { number: 11, entries: [[27, 4, 4, 2, 3, 405], [26, 5, 5, 1, 4, 420], [25],
+                              [24, 4, 4, 3, 3, 390], [23, 2, 3, 4, 2, 435], [22, 3, 2, 2, 3, 475]] },
+    ];
+    const metrics = [
+      { title: 'Mood', icon: 'smile', levels: ['Very unpleasant', 'Unpleasant', 'Neutral', 'Pleasant', 'Very pleasant'] },
+      { title: 'Energy', icon: 'zap', levels: ['Exhausted', 'Low', 'Moderate', 'Energetic', 'Very energetic'] },
+      { title: 'Irritability', icon: 'flame', levels: ['None', 'Mild', 'Moderate', 'Strong', 'Extreme'] },
+      { title: 'Restedness', icon: 'sunrise', levels: ['Not at all', 'A little', 'Mostly', 'Completely'] },
+      { title: 'Sleep', icon: 'moon' },
+    ];
+    const settings = { showExtra: true };
+    const format = {
+      month: new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+      weekday: new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }),
+      full: new Intl.DateTimeFormat('en', { dateStyle: 'full', timeZone: 'UTC' }),
+    };
+    let monthIndex = 1;
+
+    const date = (month, day) => new Date(Date.UTC(2026, month - 1, day));
+    const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
+    const duration = (minutes, compact = false) => {
+      const hours = Math.floor(minutes / 60);
+      const remainder = minutes % 60;
+      const hourUnit = compact ? 'h' : ' hr';
+      const minuteUnit = compact ? 'm' : ' min';
+      return [hours && `${hours}${hourUnit}`, remainder && `${remainder}${minuteUnit}`].filter(Boolean).join(' ')
+        || `0${minuteUnit}`;
+    };
+
+    function metricLabel(metric, value) {
+      return metric.levels ? metric.levels[value - 1] : duration(value);
+    }
+
+    function reading(index, value, compact = false) {
+      const metric = metrics[index];
+      const full = metricLabel(metric, value);
+      const label = compact ? `${metric.title} · ${full} (${value} of ${metric.levels.length})` : `${metric.title} · ${full}`;
+      const shown = compact ? value : metric.levels ? full : duration(value, true);
+      return `<span class="history-reading" data-tooltip="${label}">${icon(metric.icon)} ${shown}</span>`;
+    }
+
+    function showDetail(phone, month, day, values) {
+      const dialog = phone.querySelector('dialog');
+      dialog.querySelector('h3').textContent = format.full.format(date(month, day));
+      dialog.querySelector('.history-detail-content').innerHTML = values.length
+        ? `<dl>${metrics.map((metric, index) => `<div><dt>${metric.title}</dt><dd>${metricLabel(metric, values[index])}</dd></div>`).join('')}</dl>`
+        : '<p>No check-in recorded for this day.</p>';
+      dialog.showModal();
+    }
+
+    function render() {
+      const month = months[monthIndex];
+      for (const phone of phones) {
+        phone.querySelector('.history-month').textContent = format.month.format(date(month.number, 1));
+        for (const button of phone.querySelectorAll('[data-month-step]')) {
+          const next = monthIndex + Number(button.dataset.monthStep);
+          button.setAttribute('aria-disabled', String(!months[next]));
+        }
+
+        const list = phone.querySelector('.history-entries');
+        list.replaceChildren(...month.entries.map(([day, ...values]) => {
+          const itemDate = date(month.number, day);
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'history-entry cursor-interaction';
+          const selected = month.number === 11 && day === 26;
+          const missing = !values.length;
+          button.classList.toggle('history-selected', selected);
+          button.classList.toggle('history-missing', missing);
+          const fullDate = format.full.format(itemDate);
+          const summary = missing ? 'Missing check-in' : `Mood ${metricLabel(metrics[0], values[0])}, sleep ${metricLabel(metrics[4], values[4])}`;
+          const trendSelection = selected ? ' Selected in Trends.' : '';
+          button.setAttribute('aria-label', `${fullDate}. ${summary}.${trendSelection} View details`);
+          const measurements = missing
+            ? '<span class="history-missing-label">Missing check-in</span>'
+            : `<span class="history-summary">${reading(0, values[0])}${reading(4, values[4])}</span>
+               <span class="history-extra">${[1, 2, 3].map(index => reading(index, values[index], true)).join('')}</span>`;
+          button.innerHTML = `
+            <time class="history-date" datetime="${itemDate.toISOString().slice(0, 10)}">
+              <strong>${day}</strong><span>${format.weekday.format(itemDate)}</span>
+            </time>
+            <span class="history-measurements">${measurements}</span>
+            <span class="history-action" aria-hidden="true">${icon(missing ? 'circle-plus' : 'chevron-right')}</span>`;
+          button.addEventListener('click', () => showDetail(phone, month.number, day, values));
+          item.append(button);
+          return item;
+        }));
+      }
+      globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+    }
+
+    for (const phone of phones) {
+      phone.append(template.content.cloneNode(true));
+      const dialog = phone.querySelector('dialog');
+      const title = dialog.querySelector('h3');
+      title.id = `tide-history-detail-${phone.dataset.layout}`;
+      dialog.setAttribute('aria-labelledby', title.id);
+      dialog.querySelector('button').addEventListener('click', () => dialog.close());
+      for (const button of phone.querySelectorAll('[data-month-step]')) {
+        button.classList.add('cursor-interaction');
+        button.addEventListener('click', () => {
+          const next = monthIndex + Number(button.dataset.monthStep);
+          if (!months[next]) return;
+          monthIndex = next;
+          render();
+        });
+      }
+    }
+
+    render();
+    if (globalThis.Tweak) {
+      const tweak = new Tweak({ container: root, onChange: () => root.classList.toggle('hide-extra', !settings.showExtra) });
+      tweak.addToggle(settings, 'showExtra', { label: 'Energy, irritability and restedness' });
+    }
+  })();
+</script>
