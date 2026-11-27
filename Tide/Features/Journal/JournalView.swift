@@ -38,11 +38,40 @@ struct JournalView: View {
             }
         }
         .background(TidePalette.paper.ignoresSafeArea())
+        .navigationTitle("Journal")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                metricsMenu
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Settings", systemImage: "gearshape", action: openSettings)
+            }
+        }
         .onChange(of: trends.period) { trends.selectedDate = nil }
         .onChange(of: trends.selectedDay) { _, day in
             if let day { historyMonth = day }
         }
         .onChange(of: today) { trends.selectedDate = nil }
+    }
+
+    private var metricsMenu: some View {
+        Menu("Metrics", systemImage: "line.3.horizontal.decrease") {
+            ForEach(Metric.allCases) { metric in
+                Toggle(metric.title, isOn: Binding(
+                    get: { trends.visibleMetrics.contains(metric) },
+                    set: { isVisible in
+                        if isVisible {
+                            trends.visibleMetrics.insert(metric)
+                        } else {
+                            trends.visibleMetrics.remove(metric)
+                        }
+                    }
+                ))
+                .menuActionDismissBehavior(.disabled)
+            }
+        }
+        .accessibilityIdentifier("trend-metrics")
     }
 
     @ViewBuilder
@@ -105,7 +134,7 @@ struct JournalView: View {
                         .id(ScrollTarget.top)
                     }
                     if showCheckIns || highlight != nil { TideDivider() }
-                    TrendsSection(entries: entries, today: today, openSettings: openSettings, selection: $trends)
+                    TrendsSection(entries: entries, today: today, selection: $trends)
                     let insights = observations
                     if !insights.isEmpty {
                         TideDivider()

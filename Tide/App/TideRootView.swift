@@ -46,11 +46,13 @@ struct TideRootView: View {
             } else if entries.isEmpty {
                 EmptyJournalView(startCheckIn: openToday, openSettings: { sheet = .settings })
             } else {
-                JournalView(entries: entries, today: today, todayEntry: store[today],
-                            highlight: highlight,
-                            checkIn: openToday,
-                            openCheckIn: { sheet = .editor($0) },
-                            openSettings: { sheet = .settings })
+                NavigationStack {
+                    JournalView(entries: entries, today: today, todayEntry: store[today],
+                                highlight: highlight,
+                                checkIn: openToday,
+                                openCheckIn: { sheet = .editor($0) },
+                                openSettings: { sheet = .settings })
+                }
             }
         }
         .tint(TidePalette.accent)

@@ -6,7 +6,6 @@ struct TrendsSection: View {
 
     let entries: [CheckIn]
     let today: TideDay
-    let openSettings: () -> Void
     @Binding var selection: JournalTrendSelection
 
     private var days: ClosedRange<TideDay> {
@@ -15,21 +14,7 @@ struct TrendsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.md) {
-            HStack(spacing: TideSpacing.sm) {
-                TideSectionTitle("Trends")
-                Spacer(minLength: 0)
-                Button(action: openSettings) {
-                    Label("Settings", systemImage: "gearshape")
-                        .labelStyle(.iconOnly)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(TidePalette.accent)
-                        .padding(TideSpacing.sm)
-                        .background(TidePalette.accent.opacity(0.12), in: .circle)
-                        .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget, alignment: .trailing)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-            }
+            TideSectionTitle("Trends")
 
             if entries.isEmpty {
                 trendStatus("Trends appear after your first check-in.")
@@ -45,7 +30,7 @@ struct TrendsSection: View {
         let selectedEntry = records.first { $0.day == selection.selectedDay }
         let metrics = Metric.allCases.filter(selection.visibleMetrics.contains)
 
-        trendControls
+        dateRangeControl
 
         if records.isEmpty {
             trendStatus("No check-ins in this range.")
@@ -64,31 +49,15 @@ struct TrendsSection: View {
         }
     }
 
-    private var trendControls: some View {
+    private var dateRangeControl: some View {
         ViewThatFits(in: .horizontal) {
             if !typeSize.isAccessibilitySize {
-                HStack(spacing: TideSpacing.lg) {
-                    periodPicker.pickerStyle(.segmented)
-                        .frame(minWidth: 180, minHeight: TideSpacing.touchTarget)
-                    metricPicker.fixedSize(horizontal: true, vertical: false)
-                }
+                periodPicker.pickerStyle(.segmented)
+                    .frame(minWidth: 180, minHeight: TideSpacing.touchTarget)
             }
-            HStack(spacing: 0) {
-                periodMenu.fixedSize(horizontal: true, vertical: false)
-                Spacer(minLength: TideSpacing.lg)
-                metricPicker.fixedSize(horizontal: true, vertical: false)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                periodMenu
-                metricPicker
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
+            periodPicker.pickerStyle(.menu)
+                .frame(minHeight: TideSpacing.touchTarget)
         }
-    }
-
-    private var periodMenu: some View {
-        periodPicker.pickerStyle(.menu)
-            .frame(minHeight: TideSpacing.touchTarget)
     }
 
     private func selectionButton(for day: TideDay, hasEntry: Bool) -> some View {
@@ -120,30 +89,6 @@ struct TrendsSection: View {
         Picker("Chart date range", selection: $selection.period) {
             ForEach(JournalTrendSelection.Period.allCases) { Text($0.rawValue).tag($0) }
         }
-    }
-
-    private var metricPicker: some View {
-        Menu {
-            ForEach(Metric.allCases) { metric in
-                Toggle(metric.title, isOn: Binding(
-                    get: { selection.visibleMetrics.contains(metric) },
-                    set: { isVisible in
-                        if isVisible {
-                            selection.visibleMetrics.insert(metric)
-                        } else {
-                            selection.visibleMetrics.remove(metric)
-                        }
-                    }
-                ))
-                .menuActionDismissBehavior(.disabled)
-            }
-        } label: {
-            Label("Metrics", systemImage: "line.3.horizontal.decrease")
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: TideSpacing.touchTarget)
-                .contentShape(.rect)
-        }
-        .accessibilityIdentifier("trend-metrics")
     }
 
     private var chartDates: some View {
