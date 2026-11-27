@@ -1,0 +1,189 @@
+<div id="tide-today-preview">
+  <label class="form-switch tide-preview-state">
+    <input class="form-check-input" type="checkbox" data-show-completed>
+    Show completed check-in
+  </label>
+
+  <div class="viz-carousel viz-dotted-background" aria-label="Today card design options">
+    <section class="tide-stage" data-variant="Completion first" aria-label="Completion first">
+      <article class="tide-card" aria-label="Today card" aria-live="polite">
+        <header class="tide-kicker">
+          <span>Today</span>
+          <time datetime="2026-11-26">Thursday, 26 November</time>
+        </header>
+        <div data-check-in-state="pending">
+          <div class="tide-message">
+            <h2>How are you feeling today?</h2>
+            <p>Take a moment to reflect on your sleep, mood, and energy.</p>
+          </div>
+          <span class="tide-start"><i data-lucide="plus" aria-hidden="true"></i> Check In</span>
+        </div>
+        <div data-check-in-state="completed" hidden>
+          <div class="tide-message">
+            <div class="tide-completion">
+              <span class="tide-check" aria-hidden="true"><i data-lucide="check"></i></span>
+              <h2>Check-in complete</h2>
+            </div>
+            <p data-return-message>Come back tomorrow for your next check-in.</p>
+          </div>
+          <footer class="tide-summary">
+            <span>Pleasant · 6h 45m sleep</span>
+            <span class="tide-edit"><i data-lucide="pencil" aria-hidden="true"></i> Edit</span>
+          </footer>
+        </div>
+      </article>
+    </section>
+    <section class="tide-stage" data-variant="Journal first" aria-label="Journal first" hidden>
+      <article class="tide-card" aria-label="Today card" aria-live="polite">
+        <header class="tide-journal-heading">
+          <h2>Today</h2>
+          <time datetime="2026-11-26">Thursday, 26 November</time>
+        </header>
+        <div data-check-in-state="pending">
+          <span class="tide-start"><i data-lucide="plus" aria-hidden="true"></i> Check In</span>
+        </div>
+        <div data-check-in-state="completed" hidden>
+          <div class="tide-summary">
+            <span>Pleasant · 6h 45m sleep</span>
+            <span class="tide-edit"><i data-lucide="pencil" aria-hidden="true"></i> Edit</span>
+          </div>
+          <footer class="tide-status">
+            <span><i data-lucide="check" aria-hidden="true"></i> Check-in complete</span>
+            <p data-return-message>Come back tomorrow for your next check-in.</p>
+          </footer>
+        </div>
+      </article>
+    </section>
+  </div>
+</div>
+
+<style>
+  #tide-today-preview {
+    --tide-card-top: light-dark(#345e59, #315651);
+    --tide-card-bottom: light-dark(#163c39, #132d2b);
+    --tide-highlight: light-dark(#9acbbb, #7fb5a5);
+    --tide-text: light-dark(#fafaf6, #f0f7f1);
+    --tide-secondary: light-dark(#b8e4d3, #b8dfd0);
+    --tide-check-ink: light-dark(#153c3a, #122c29);
+  }
+
+  #tide-today-preview .tide-preview-state { margin-bottom: 0.65rem; }
+  #tide-today-preview .tide-stage:not([hidden]) {
+    box-sizing: border-box;
+    min-height: 16.5rem;
+    padding: 1.25rem 0.875rem 1rem;
+    display: grid;
+    align-items: center;
+  }
+  #tide-today-preview .tide-card {
+    width: 100%;
+    max-width: 27rem;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: clamp(1rem, 4.5vw, 1.5rem);
+    border-radius: 1.5rem;
+    color: var(--tide-text);
+    background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--tide-highlight) 19%, transparent), transparent 72%),
+                linear-gradient(145deg, var(--tide-card-top), var(--tide-card-bottom) 72%);
+    font: 400 0.94rem/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  #tide-today-preview h2 {
+    margin: 0;
+    color: inherit;
+    font: 400 clamp(1.6rem, 6vw, 2rem)/1.07 Georgia, 'Times New Roman', serif;
+  }
+
+  #tide-today-preview p { margin: 0; color: var(--tide-secondary); }
+  #tide-today-preview time { color: var(--tide-secondary); }
+  #tide-today-preview .tide-kicker,
+  #tide-today-preview .tide-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+  }
+  #tide-today-preview .tide-kicker { font-size: 0.875rem; }
+  #tide-today-preview [data-check-in-state]:not([hidden]) {
+    display: grid;
+    gap: 1.2rem;
+  }
+  #tide-today-preview .tide-message { display: grid; gap: 0.6rem; }
+  #tide-today-preview .tide-completion { display: flex; align-items: center; gap: 0.65rem; }
+  #tide-today-preview .tide-check {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    color: var(--tide-check-ink);
+    background: var(--tide-secondary);
+    border-radius: 50%;
+  }
+  #tide-today-preview .tide-edit,
+  #tide-today-preview .tide-status span {
+    color: var(--tide-secondary);
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.875rem;
+  }
+  #tide-today-preview .tide-start {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.45rem;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    color: var(--tide-check-ink);
+    background: var(--tide-secondary);
+    font-weight: 600;
+  }
+  #tide-today-preview .tide-journal-heading { display: grid; gap: 0.3rem; }
+  #tide-today-preview .tide-journal-heading h2 { font-size: 2.5rem; }
+  #tide-today-preview .tide-status {
+    border-top: 1px solid color-mix(in srgb, var(--tide-secondary) 32%, transparent);
+    padding-top: 0.7rem;
+    display: grid;
+    gap: 0.3rem;
+  }
+  #tide-today-preview .tide-status span { font-weight: 500; }
+  #tide-today-preview .tide-card svg { width: 1em; height: 1em; flex: 0 0 auto; }
+  @media (max-width: 360px) {
+    #tide-today-preview .tide-stage:not([hidden]) { min-height: 17.5rem; }
+  }
+</style>
+
+<script>
+  (() => {
+    const preview = document.getElementById('tide-today-preview');
+    const showCompleted = preview.querySelector('[data-show-completed]');
+    const states = preview.querySelectorAll('[data-check-in-state]');
+
+    const updateState = () => {
+      const activeState = showCompleted.checked ? 'completed' : 'pending';
+      for (const state of states) state.hidden = state.dataset.checkInState !== activeState;
+    };
+    showCompleted.addEventListener('change', updateState);
+    updateState();
+
+    const options = [
+      'Come back tomorrow for your next check-in.',
+      'Your next check-in is tomorrow.'
+    ];
+    if (!globalThis.Tweak) return;
+
+    for (const card of preview.querySelectorAll('.tide-card')) {
+      const copy = { returnMessage: options[0] };
+      const message = card.querySelector('[data-return-message]');
+      const updateMessage = () => { message.textContent = copy.returnMessage; };
+      const tweak = new Tweak({ container: card, onChange: updateMessage });
+      tweak.addSelect(copy, 'returnMessage', { label: 'Return message', options });
+    }
+  })();
+</script>

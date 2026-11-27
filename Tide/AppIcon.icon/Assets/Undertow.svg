@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="deepWater" x1="253" y1="764" x2="786" y2="505" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#267968"/>
+      <stop offset=".52" stop-color="#4BA88F"/>
+      <stop offset="1" stop-color="#8ED3AC"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#deepWater)" d="
+    M 241 730
+    C 329 771 417 780 498 752
+    C 590 720 649 659 701 587
+    C 729 548 758 519 794 503
+    C 808 497 819 513 808 524
+    C 770 561 756 608 729 652
+    C 668 747 595 801 501 821
+    C 404 842 311 816 229 757
+    C 214 746 225 722 241 730
+    Z"/>
+</svg>

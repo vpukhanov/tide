@@ -1,0 +1,145 @@
+<style>
+  #tide-journal-browse { display: grid; justify-items: center; padding: 22px 12px; }
+  #tide-journal-browse .journal {
+    color-scheme: light dark;
+    --paper: light-dark(#faf7f0, #222420);
+    --ink: light-dark(#212a24, #f2f1e8);
+    --secondary: light-dark(#58645a, #bbc6bc);
+    --line: light-dark(#d9ddd2, #465149);
+    --accent: light-dark(#285942, #a4d5b6);
+    --tint: light-dark(#e7efe6, #2d4135);
+    box-sizing: border-box; width: min(100%, 360px); padding: 20px;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 18px; font: 15px/1.45 -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  #tide-journal-browse h2 { margin: 0 0 12px; font: 650 21px/1.2 -apple-system, sans-serif; }
+  #tide-journal-browse .month-bar { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; }
+  #tide-journal-browse button, #tide-journal-browse select {
+    box-sizing: border-box; min-height: 44px; font: inherit; color: var(--accent);
+    border: 0; border-radius: 8px; background: var(--tint);
+  }
+  #tide-journal-browse button { padding: 0 7px; }
+  #tide-journal-browse button:disabled { opacity: .42; }
+  #tide-journal-browse .picker { display: flex; gap: 6px; margin-top: 8px; }
+  #tide-journal-browse .picker[hidden] { display: none; }
+  #tide-journal-browse .picker select { min-width: 0; padding-inline: 4px; }
+  #tide-journal-browse .month-select { flex: 1; }
+  #tide-journal-browse .actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; margin: 4px 0 2px; }
+  #tide-journal-browse .actions button { background: transparent; padding: 0; }
+  #tide-journal-browse label { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; color: var(--secondary); }
+  #tide-journal-browse input { margin: 0; accent-color: var(--accent); }
+  #tide-journal-browse ul { padding: 0; margin: 0; list-style: none; }
+  #tide-journal-browse li, #tide-journal-browse .empty { padding-block: 9px; border-top: 1px solid var(--line); }
+  #tide-journal-browse li strong { display: block; font-weight: 600; }
+  #tide-journal-browse li span, #tide-journal-browse .empty { color: var(--secondary); }
+  #tide-journal-browse .empty { margin: 0; }
+</style>
+<div id="tide-journal-browse" class="viz-dotted-background">
+  <section class="journal" aria-labelledby="tide-browse-title">
+    <h2 id="tide-browse-title">Check-ins</h2>
+    <div class="month-bar">
+      <button type="button" data-previous aria-label="Previous month">‹</button>
+      <button type="button" data-period aria-controls="tide-browse-picker" aria-expanded="false">November 2026 ▾</button>
+      <button type="button" data-next aria-label="Next month">›</button>
+    </div>
+    <form class="picker" id="tide-browse-picker" hidden>
+      <select class="month-select" aria-label="Month"></select>
+      <select class="year-select" aria-label="Year"></select>
+      <button type="submit">Go</button>
+    </form>
+    <div class="actions">
+      <label><input type="checkbox"> Show missing days</label>
+      <button type="button" data-current hidden>Current month</button>
+    </div>
+    <div data-results aria-live="polite"></div>
+  </section>
+</div>
+<script>
+  (() => {
+    const root = document.getElementById('tide-journal-browse');
+    const period = root.querySelector('[data-period]');
+    const previous = root.querySelector('[data-previous]');
+    const next = root.querySelector('[data-next]');
+    const current = root.querySelector('[data-current]');
+    const picker = root.querySelector('form');
+    const monthSelect = root.querySelector('.month-select');
+    const yearSelect = root.querySelector('.year-select');
+    const showMissing = root.querySelector('input');
+    const results = root.querySelector('[data-results]');
+    const today = new Date(2026, 10, 26);
+    const firstMonth = new Date(2024, 2, 1);
+    const currentMonth = new Date(2026, 10, 1);
+    const months = new Intl.DateTimeFormat('en', { month: 'long' });
+    const periods = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
+    const days = new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric' });
+    const entries = {
+      '2026-10': { 26: 'Good · 7h 45m sleep', 24: 'Okay · 6h 30m sleep', 21: 'Good · 8h sleep' },
+      '2026-9': { 31: 'Okay · 7h sleep', 28: 'Good · 7h 30m sleep' },
+      '2024-2': { 22: 'Good · 8h sleep', 21: 'Okay · 6h 45m sleep', 18: 'Good · 7h sleep' },
+    };
+    let selectedMonth = currentMonth;
+
+    for (let month = 0; month < 12; month++) {
+      monthSelect.add(new Option(months.format(new Date(2026, month, 1)), month));
+    }
+    for (let year = today.getFullYear(); year >= firstMonth.getFullYear(); year--) {
+      yearSelect.add(new Option(String(year), year));
+    }
+
+    function changeMonth(date) {
+      selectedMonth = date < firstMonth ? firstMonth : date > currentMonth ? currentMonth : date;
+      render();
+    }
+
+    function togglePicker(open) {
+      picker.hidden = !open;
+      period.setAttribute('aria-expanded', String(open));
+      if (open) monthSelect.focus();
+    }
+
+    function render() {
+      const year = selectedMonth.getFullYear();
+      const month = selectedMonth.getMonth();
+      const isCurrent = +selectedMonth === +currentMonth;
+      const monthLabel = periods.format(selectedMonth);
+      period.textContent = `${monthLabel} ▾`;
+      monthSelect.value = String(month);
+      yearSelect.value = String(year);
+      previous.disabled = +selectedMonth === +firstMonth;
+      next.disabled = isCurrent;
+      current.hidden = isCurrent;
+
+      const list = document.createElement('ul');
+      list.setAttribute('aria-label', `Check-ins for ${monthLabel}`);
+      const lastDay = isCurrent ? today.getDate() : new Date(year, month + 1, 0).getDate();
+      const records = entries[`${year}-${month}`] ?? {};
+      for (let day = lastDay; day > 0; day--) {
+        if (!records[day] && !showMissing.checked) continue;
+        const row = document.createElement('li');
+        const date = document.createElement('strong');
+        const summary = document.createElement('span');
+        date.textContent = days.format(new Date(year, month, day));
+        summary.textContent = records[day] ?? 'No check-in';
+        row.append(date, summary);
+        list.append(row);
+      }
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = `No check-ins in ${monthLabel}.`;
+      results.replaceChildren(list.childElementCount ? list : empty);
+    }
+
+    period.addEventListener('click', () => togglePicker(picker.hidden));
+    previous.addEventListener('click', () => changeMonth(new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() - 1, 1)));
+    next.addEventListener('click', () => changeMonth(new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + 1, 1)));
+    current.addEventListener('click', () => changeMonth(currentMonth));
+    showMissing.addEventListener('change', render);
+    picker.addEventListener('submit', (event) => {
+      event.preventDefault();
+      changeMonth(new Date(Number(yearSelect.value), Number(monthSelect.value), 1));
+      togglePicker(false);
+      period.focus();
+    });
+    render();
+  })();
+</script>

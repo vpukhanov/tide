@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="foam" x1="187" y1="519" x2="769" y2="253" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#71C9AE"/>
+      <stop offset=".52" stop-color="#A7E8CB"/>
+      <stop offset="1" stop-color="#E8F5D4"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#foam)" d="
+    M 167 465
+    C 252 539 362 532 454 460
+    C 543 391 570 288 669 240
+    C 725 213 786 209 845 225
+    C 858 229 858 245 843 247
+    C 759 256 709 306 663 366
+    C 595 455 552 521 461 555
+    C 357 594 239 570 157 491
+    C 143 478 153 454 167 465
+    Z"/>
+</svg>

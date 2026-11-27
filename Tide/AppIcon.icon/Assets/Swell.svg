@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="seaGlass" x1="204" y1="643" x2="791" y2="386" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3F9F8D"/>
+      <stop offset=".52" stop-color="#73CDB2"/>
+      <stop offset="1" stop-color="#B3E7C3"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#seaGlass)" d="
+    M 181 591
+    C 279 653 383 660 472 610
+    C 560 561 606 478 670 413
+    C 714 368 764 344 816 346
+    C 831 347 834 364 821 370
+    C 762 397 731 452 697 502
+    C 634 596 575 662 478 691
+    C 366 725 255 695 171 618
+    C 157 605 166 582 181 591
+    Z"/>
+</svg>

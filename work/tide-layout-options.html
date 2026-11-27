@@ -1,0 +1,249 @@
+<div id="tide-layout-options" data-width="wide">
+  <div class="viz-controls">
+    <label class="form-label" for="tide-preview-width">Preview size</label>
+    <select class="form-control" id="tide-preview-width">
+      <option value="wide">Wide window</option>
+      <option value="narrow">Narrow window</option>
+      <option value="book">Duo, book pose</option>
+    </select>
+  </div>
+  <div class="viz-carousel viz-dotted-background" aria-label="Tide navigation options">
+    <section data-variant="Unified journal" aria-label="Unified journal">
+      <div class="tide-stage">
+        <div class="tide-window">
+          <header class="tide-header">
+            <span>Tide</span>
+            <button type="button" class="tide-toolbar" aria-label="Check In" data-add><span aria-hidden="true">+</span><span class="tide-action-text"> Check In</span></button>
+          </header>
+          <div class="tide-body tide-journal">
+            <div class="tide-today">
+              <h2>Today</h2>
+              <span>Wednesday, November 25</span>
+            </div>
+            <div class="tide-trends"></div>
+            <div class="tide-entries"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section data-variant="Today and History" aria-label="Today and History" hidden>
+      <div class="tide-stage">
+        <div class="tide-window">
+          <header class="tide-header">
+            <span>Tide</span>
+            <button type="button" class="tide-toolbar" aria-label="Choose Date" data-add data-history-add data-past><span aria-hidden="true">+</span><span class="tide-action-text"> Choose Date</span></button>
+          </header>
+          <div class="tide-body tide-history">
+            <div class="tide-trends"></div>
+            <div class="tide-entries"></div>
+          </div>
+          <div class="tide-body tide-tab-today" hidden>
+            <h2>Today</h2>
+            <div class="tide-hero">
+              <h3>Daily check-in</h3>
+              <p>Take a moment to record how your day felt.</p>
+              <button type="button" class="tide-toolbar" data-add>Check In</button>
+            </div>
+          </div>
+          <div class="tide-tabs" role="group" aria-label="App sections">
+            <button type="button" data-tab="today" aria-pressed="false">Today</button>
+            <button type="button" data-tab="history" aria-pressed="true">History</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section data-variant="Check-in browser" aria-label="Check-in browser" hidden>
+      <div class="tide-stage">
+        <div class="tide-window">
+          <header class="tide-header">
+            <span>Tide</span>
+            <button type="button" class="tide-toolbar" aria-label="Check In" data-add><span aria-hidden="true">+</span><span class="tide-action-text"> Check In</span></button>
+          </header>
+          <div class="tide-body tide-browser">
+            <div class="tide-entries"></div>
+            <article class="tide-detail" aria-live="polite">
+              <button type="button" class="tide-back">‹ Check-ins</button>
+              <h2 class="tide-entry-title">Tuesday, November 24</h2>
+              <p class="tide-entry-value">Good mood · 7h 35m sleep</p>
+              <div class="tide-trends"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <template id="tide-preview-trends">
+    <section class="tide-card">
+      <h2>Trajectories</h2>
+      <p class="tide-muted">Mood · Last 30 days</p>
+      <svg class="tide-chart" viewBox="0 0 240 78" preserveAspectRatio="none" role="img" aria-label="Illustrative mood trend rising toward November 24">
+        <path d="M0 13H240 M0 38H240 M0 63H240" fill="none" stroke="var(--tide-stroke)" vector-effect="non-scaling-stroke"/>
+        <path d="M4 60 L25 53 L46 57 L67 34 L88 45 L109 29 L130 36 L151 22 L172 33 L193 18 L214 23 L236 12" fill="none" stroke="var(--tide-accent)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="tide-axis"><span>Oct 27</span><span>Nov 25</span></div>
+    </section>
+  </template>
+  <template id="tide-preview-entries">
+    <section class="tide-card">
+      <h2>Check-ins</h2>
+      <ul class="tide-list">
+        <li data-title="Tuesday, November 24" data-summary="Good mood · 7h 35m sleep"><span>Tue, Nov 24</span><small>Good mood · 7h 35m sleep</small></li>
+        <li data-title="Monday, November 23" data-summary="Okay mood · 6h 50m sleep"><span>Mon, Nov 23</span><small>Okay mood · 6h 50m sleep</small></li>
+        <li data-title="Saturday, November 21" data-summary="Good mood · 8h 10m sleep"><span>Sat, Nov 21</span><small>Good mood · 8h 10m sleep</small></li>
+      </ul>
+    </section>
+  </template>
+  <dialog class="tide-dialog" aria-labelledby="tide-preview-dialog-title">
+    <h2 id="tide-preview-dialog-title">Check-in</h2>
+    <label>Date <input type="date" max="2026-11-25" value="2026-11-25"></label>
+    <form method="dialog"><button type="submit" class="tide-toolbar">Close preview</button></form>
+  </dialog>
+</div>
+<style>
+  #tide-layout-options { container: tide-layout / inline-size; }
+  #tide-layout-options > .viz-controls { align-items: center; gap: .55rem; margin-bottom: .65rem; }
+  #tide-layout-options > .viz-controls select { width: auto; }
+  #tide-layout-options .tide-stage { box-sizing: border-box; min-height: 360px; padding: 15px; display: grid; justify-items: center; align-content: center; }
+  #tide-layout-options[data-width="narrow"] .tide-stage { min-height: 505px; }
+  #tide-layout-options .tide-window, #tide-layout-options .tide-dialog {
+    --tide-paper: light-dark(#f5f7f3, #111c1d);
+    --tide-surface: light-dark(#fff, #1a2a2a);
+    --tide-inset: light-dark(#ebf1eb, #203332);
+    --tide-ink: light-dark(#172c2b, #e9f3ed);
+    --tide-muted: light-dark(#4d6260, #adc5bf);
+    --tide-stroke: light-dark(#d6e3db, #34504a);
+    --tide-accent: light-dark(#176158, #8de0ca);
+    color: var(--tide-ink); background: var(--tide-paper);
+    font: 14px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    border: 1px solid var(--tide-stroke); border-radius: 22px;
+  }
+  #tide-layout-options .tide-window { box-sizing: border-box; width: 100%; max-width: 670px; }
+  #tide-layout-options[data-width="narrow"] .tide-window { max-width: 340px; }
+  #tide-layout-options [hidden] { display: none !important; }
+  #tide-layout-options .tide-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 15px 8px; border-bottom: 1px solid var(--tide-stroke); }
+  #tide-layout-options .tide-header > span { color: var(--tide-accent); font: 600 18px Georgia, serif; }
+  #tide-layout-options .tide-window button, #tide-layout-options .tide-dialog button { font: inherit; border: 0; border-radius: 20px; }
+  #tide-layout-options .tide-toolbar { color: var(--tide-accent); background: var(--tide-inset); min-height: 38px; padding: 0 12px; font-weight: 600 !important; }
+  #tide-layout-options[data-width="book"] .tide-window { position: relative; padding-inline-end: 52px; }
+  #tide-layout-options[data-width="book"] .tide-window::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 51px; border-inline-start: 1px solid var(--tide-stroke); }
+  #tide-layout-options[data-width="book"] .tide-header .tide-toolbar { position: absolute; inset-block-start: 12px; inset-inline-end: 5px; width: 42px; padding: 0; font-size: 19px; }
+  #tide-layout-options[data-width="book"] .tide-header .tide-action-text { display: none; }
+  #tide-layout-options .tide-body { padding: 14px; }
+  #tide-layout-options .tide-journal, #tide-layout-options .tide-history, #tide-layout-options .tide-browser { display: grid; gap: 12px; align-items: start; }
+  #tide-layout-options .tide-journal, #tide-layout-options .tide-history { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  #tide-layout-options .tide-browser { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  #tide-layout-options[data-width="book"] .tide-journal,
+  #tide-layout-options[data-width="book"] .tide-history,
+  #tide-layout-options[data-width="book"] .tide-browser { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 26px; }
+  #tide-layout-options .tide-today { grid-column: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  #tide-layout-options .tide-today span, #tide-layout-options .tide-muted, #tide-layout-options small, #tide-layout-options .tide-axis { font-size: 12px; color: var(--tide-muted); }
+  #tide-layout-options .tide-journal .tide-trends, #tide-layout-options .tide-journal .tide-entries { grid-row: 2; }
+  #tide-layout-options h2, #tide-layout-options h3 { margin: 0; font: 400 19px/1.2 Georgia, serif; }
+  #tide-layout-options p { margin: 5px 0 10px; }
+  #tide-layout-options .tide-card { background: var(--tide-surface); border: 1px solid var(--tide-stroke); border-radius: 15px; padding: 12px; }
+  #tide-layout-options .tide-chart { width: 100%; height: 69px; display: block; }
+  #tide-layout-options .tide-axis { display: flex; justify-content: space-between; gap: 4px; }
+  #tide-layout-options .tide-list { list-style: none; padding: 0; margin: 6px 0 0; }
+  #tide-layout-options .tide-list li + li { border-top: 1px solid var(--tide-stroke); }
+  #tide-layout-options .tide-list li { padding: 7px 0; }
+  #tide-layout-options .tide-list span, #tide-layout-options small { display: block; }
+  #tide-layout-options .tide-list button { color: inherit; background: transparent; border-radius: 9px; display: block; width: 100%; min-height: 40px; padding: 3px 6px; text-align: start; }
+  #tide-layout-options .tide-list button[aria-pressed="true"] { background: var(--tide-inset); color: var(--tide-accent); }
+  #tide-layout-options .tide-date-action { background: transparent; color: var(--tide-accent); min-height: 36px; padding: 0; }
+  #tide-layout-options .tide-detail > h2 { overflow-wrap: anywhere; }
+  #tide-layout-options .tide-entry-value { color: var(--tide-muted); }
+  #tide-layout-options .tide-back { display: none; background: transparent; color: var(--tide-accent); min-height: 38px; padding: 0; margin: 0 0 4px; }
+  #tide-layout-options .tide-hero { margin-top: 10px; border-radius: 16px; background: light-dark(#153c3a, #203332); color: #e9f3ed; padding: 18px; }
+  #tide-layout-options .tide-tabs { display: flex; justify-content: center; gap: 5px; border-top: 1px solid var(--tide-stroke); padding: 5px; }
+  #tide-layout-options .tide-tabs button { color: var(--tide-muted); background: transparent; min-height: 38px; padding: 0 12px; }
+  #tide-layout-options .tide-tabs button[aria-pressed="true"] { color: var(--tide-accent); background: var(--tide-inset); }
+  #tide-layout-options .tide-dialog { padding: 20px; max-width: calc(100% - 40px); }
+  #tide-layout-options .tide-dialog label { display: block; margin: 14px 0; }
+  #tide-layout-options .tide-dialog input { font: inherit; margin-inline-start: 5px; }
+  #tide-layout-options[data-width="narrow"] :is(.tide-journal, .tide-history, .tide-browser) { grid-template-columns: minmax(0, 1fr); }
+  #tide-layout-options[data-width="narrow"] .tide-journal :is(.tide-trends, .tide-entries) { grid-row: auto; }
+  #tide-layout-options[data-width="narrow"] .tide-browser:not(.show-detail) .tide-detail,
+  #tide-layout-options[data-width="narrow"] .tide-browser.show-detail .tide-entries { display: none; }
+  #tide-layout-options[data-width="narrow"] .tide-browser .tide-back { display: inline-block; }
+  @container tide-layout (max-width: 505px) {
+    #tide-layout-options .tide-stage { min-height: 505px; padding: 10px; }
+    #tide-layout-options[data-width] :is(.tide-journal, .tide-history, .tide-browser) { grid-template-columns: minmax(0, 1fr); }
+    #tide-layout-options .tide-journal :is(.tide-trends, .tide-entries) { grid-row: auto; }
+    #tide-layout-options .tide-browser:not(.show-detail) .tide-detail,
+    #tide-layout-options .tide-browser.show-detail .tide-entries { display: none; }
+    #tide-layout-options .tide-browser .tide-back { display: inline-block; }
+  }
+  @media (pointer: coarse) {
+    #tide-layout-options .tide-window button, #tide-layout-options .tide-dialog button,
+    #tide-layout-options .tide-list button { min-height: 44px; }
+  }
+</style>
+<script>
+  (() => {
+    const root = document.getElementById("tide-layout-options");
+    const width = document.getElementById("tide-preview-width");
+    const dialog = root.querySelector(".tide-dialog");
+    const content = [
+      [".tide-trends", "tide-preview-trends"],
+      [".tide-entries", "tide-preview-entries"]
+    ];
+    for (const [selector, id] of content) {
+      const template = document.getElementById(id);
+      root.querySelectorAll(selector).forEach(pane => pane.append(template.content.cloneNode(true)));
+    }
+
+    const chooseDate = document.createElement("button");
+    chooseDate.type = "button";
+    chooseDate.className = "tide-date-action";
+    chooseDate.textContent = "Choose Date";
+    chooseDate.setAttribute("data-add", "");
+    chooseDate.setAttribute("data-past", "");
+    root.querySelector(".tide-journal .tide-card:has(.tide-list)").append(chooseDate);
+
+    width.addEventListener("change", () => { root.dataset.width = width.value; });
+    root.querySelectorAll("[data-add]").forEach(button => {
+      button.addEventListener("click", () => {
+        dialog.querySelector("input").value = button.hasAttribute("data-past") ? "2026-11-24" : "2026-11-25";
+        dialog.showModal();
+      });
+    });
+
+    const tabButtons = [...root.querySelectorAll("[data-tab]")];
+    const today = root.querySelector(".tide-tab-today");
+    const history = root.querySelector(".tide-history");
+    const historyAdd = root.querySelector("[data-history-add]");
+    for (const button of tabButtons) {
+      button.addEventListener("click", () => {
+        const showHistory = button.dataset.tab === "history";
+        today.hidden = showHistory;
+        history.hidden = historyAdd.hidden = !showHistory;
+        tabButtons.forEach(tab => tab.setAttribute("aria-pressed", String(tab === button)));
+      });
+    }
+
+    const browser = root.querySelector(".tide-browser");
+    const back = browser.querySelector(".tide-back");
+    const title = browser.querySelector(".tide-entry-title");
+    const value = browser.querySelector(".tide-entry-value");
+    const rows = [...browser.querySelectorAll("li")];
+    const buttons = rows.map((row, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(index === 0));
+      button.append(...row.childNodes);
+      row.append(button);
+      button.addEventListener("click", () => {
+        title.textContent = row.dataset.title;
+        value.textContent = row.dataset.summary;
+        buttons.forEach(entry => entry.setAttribute("aria-pressed", String(entry === button)));
+        browser.classList.add("show-detail");
+        if (back.getClientRects().length) back.focus();
+      });
+      return button;
+    });
+    back.addEventListener("click", () => {
+      browser.classList.remove("show-detail");
+      browser.querySelector('[aria-pressed="true"]').focus();
+    });
+  })();
+</script>
