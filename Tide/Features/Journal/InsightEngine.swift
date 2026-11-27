@@ -1,3 +1,4 @@
+import Foundation
 import TideShared
 
 enum InsightEngine {
@@ -18,7 +19,7 @@ enum InsightEngine {
             Comparison(metric: metric, earlier: earlier, recent: recent,
                        firstHalf: firstHalf, secondHalf: secondHalf)
         }
-        func observation(_ id: String, _ title: String, _ summary: String) -> TideInsight {
+        func observation(_ id: String, _ title: LocalizedStringResource, _ summary: LocalizedStringResource) -> TideInsight {
             TideInsight(id: id, title: title, summary: summary,
                         comparisonDays: earlierDays.lowerBound...recentDays.upperBound)
         }
@@ -50,7 +51,7 @@ enum InsightEngine {
         for comparison in comparisons where !paired.contains(comparison.metric) {
             guard let direction = comparison.direction else { continue }
             let metric = comparison.metric
-            let title = switch (metric, direction) {
+            let title: LocalizedStringResource = switch (metric, direction) {
             case (.mood, .higher): "More pleasant mood"
             case (.mood, .lower): "Less pleasant mood"
             case (.energy, .higher): "Higher energy"

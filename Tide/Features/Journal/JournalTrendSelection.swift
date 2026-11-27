@@ -2,9 +2,17 @@ import Foundation
 import TideShared
 
 struct JournalTrendSelection {
-    enum Period: String, CaseIterable, Identifiable {
-        case month = "30 days", quarter = "90 days", all = "All"
+    enum Period: CaseIterable, Identifiable {
+        case month, quarter, all
         var id: Self { self }
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .month: "30 days"
+            case .quarter: "90 days"
+            case .all: "All"
+            }
+        }
     }
 
     var period = Period.month

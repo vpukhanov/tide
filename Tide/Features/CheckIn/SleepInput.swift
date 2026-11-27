@@ -23,8 +23,14 @@ struct SleepInput: View {
                 SleepDurationPicker(initialMinutes: minutes, apply: applyManualDuration)
             } label: {
                 HStack(spacing: TideSpacing.md) {
-                    Text(minutes.map(Metric.duration) ?? "Enter Duration")
-                        .font(.subheadline.weight(.semibold))
+                    Group {
+                        if let minutes {
+                            Text(Metric.duration(minutes))
+                        } else {
+                            Text("Enter Duration")
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward")
                         .font(.caption.weight(.semibold))

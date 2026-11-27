@@ -2,9 +2,9 @@ import SwiftUI
 import TideShared
 
 struct TideSectionTitle: View {
-    let title: String
+    let title: LocalizedStringKey
 
-    init(_ title: String) { self.title = title }
+    init(_ title: LocalizedStringKey) { self.title = title }
 
     var body: some View {
         Text(title)

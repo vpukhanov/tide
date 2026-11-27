@@ -77,10 +77,16 @@ struct MetricChart: View {
                     AxisGridLine().foregroundStyle(TidePalette.stroke)
                     AxisValueLabel {
                         if let amount = tick.as(Double.self) {
-                            Text(metric == .sleep ? "\(Int(amount))h" : "\(Int(amount))")
-                                .font(.caption2)
-                                .foregroundStyle(TidePalette.secondary)
-                                .frame(width: axisLabelWidth, alignment: .trailing)
+                            Group {
+                                if metric == .sleep {
+                                    Text("\(Int(amount))h")
+                                } else {
+                                    Text(Int(amount), format: .number)
+                                }
+                            }
+                            .font(.caption2)
+                            .foregroundStyle(TidePalette.secondary)
+                            .frame(width: axisLabelWidth, alignment: .trailing)
                         }
                     }
                 }

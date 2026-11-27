@@ -126,9 +126,13 @@ struct JournalView: View {
                         VStack(alignment: .leading, spacing: TideSpacing.lg) {
                             if showCheckIns { todaySummary }
                             if let highlight {
-                                Label(highlight.title, systemImage: "chart.line.uptrend.xyaxis")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(TidePalette.accent)
+                                Label {
+                                    Text(highlight.title)
+                                } icon: {
+                                    Image(systemName: "chart.line.uptrend.xyaxis")
+                                }
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(TidePalette.accent)
                             }
                         }
                         .id(ScrollTarget.top)

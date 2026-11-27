@@ -84,7 +84,7 @@ struct CheckInEditor: View {
             .disabled(draft.remaining > 0)
             .accessibilityIdentifier("check-in-save")
             if draft.remaining > 0 {
-                Text(draft.remaining == 1 ? "1 answer left" : "\(draft.remaining) answers left")
+                Text("\(draft.remaining) answers left")
                     .font(.caption)
                     .foregroundStyle(TidePalette.secondary)
             }

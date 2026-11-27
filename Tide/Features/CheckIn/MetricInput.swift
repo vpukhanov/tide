@@ -7,34 +7,35 @@ struct MetricInput: View {
     @Binding var selection: Int?
 
     var body: some View {
+        let levels = metric.levels
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
             MetricQuestionHeader(metric: metric)
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(metric.levels.indices, id: \.self) { index in
-                        option(index)
+                    ForEach(levels.indices, id: \.self) { index in
+                        option(index, label: levels[index])
                     }
                 }
             } else {
                 HStack(spacing: 0) {
-                    ForEach(metric.levels.indices, id: \.self) { index in
-                        option(index)
+                    ForEach(levels.indices, id: \.self) { index in
+                        option(index, label: levels[index])
                     }
                 }
                 .padding(TideSpacing.xs)
                 .background(TidePalette.inset, in: .rect(cornerRadius: 12))
 
-                if let selection, metric.levels.indices.contains(selection - 1) {
-                    Text(metric.levels[selection - 1])
+                if let selection, levels.indices.contains(selection - 1) {
+                    Text(levels[selection - 1])
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(TidePalette.accent)
                         .frame(maxWidth: .infinity)
                         .accessibilityHidden(true)
                 } else {
                     HStack(alignment: .top, spacing: TideSpacing.sm) {
-                        Text(metric.levels.first ?? "")
+                        Text(levels.first ?? "")
                         Spacer(minLength: 0)
-                        Text(metric.levels.last ?? "").multilineTextAlignment(.trailing)
+                        Text(levels.last ?? "").multilineTextAlignment(.trailing)
                     }
                     .font(.caption)
                     .foregroundStyle(TidePalette.secondary)
@@ -45,10 +46,9 @@ struct MetricInput: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func option(_ index: Int) -> some View {
+    private func option(_ index: Int, label: String) -> some View {
         let value = index + 1
         let selected = selection == value
-        let label = metric.levels[index]
         return Button {
             selection = value
         } label: {

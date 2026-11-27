@@ -156,6 +156,8 @@ final class DailyReminder {
             if let previous = existing[identifier],
                let trigger = previous.trigger as? UNCalendarNotificationTrigger,
                trigger.dateComponents == components,
+               previous.content.title == content.title,
+               previous.content.body == content.body,
                previous.content.interruptionLevel == content.interruptionLevel { continue }
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)

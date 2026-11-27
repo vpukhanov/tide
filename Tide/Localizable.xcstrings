@@ -1,0 +1,1144 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ history" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История показателя «%@»"
+          }
+        }
+      }
+    },
+    "%@ sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон: %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ sleep" : {
+      "comment" : "Compact summary with the mood rating followed by the sleep duration.",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ сна"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%lld answers left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld answer left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld answers left"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Осталось %lld ответа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Осталось %lld ответов"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Остался %lld ответ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Осталось %lld ответа"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld hr" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ч"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld мин"
+          }
+        }
+      }
+    },
+    "%lldh" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ч"
+          }
+        }
+      }
+    },
+    "30 days" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 дней"
+          }
+        }
+      }
+    },
+    "90 days" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 дней"
+          }
+        }
+      }
+    },
+    "Adjacent days" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соседние дни"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё время"
+          }
+        }
+      }
+    },
+    "Allow notifications for Tide in Settings to receive your reminder." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите уведомления для Tide в настройках, чтобы получать напоминания."
+          }
+        }
+      }
+    },
+    "Answer five questions about sleep, rest, mood, energy, and irritability. Over time, you can see how they change." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответьте на пять вопросов о сне, отдыхе, настроении, энергии и раздражительности. Со временем вы увидите, как меняются эти показатели."
+          }
+        }
+      }
+    },
+    "Apple Health" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здоровье"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        }
+      }
+    },
+    "Chart date range" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период на графике"
+          }
+        }
+      }
+    },
+    "Check In" : {
+      "comment" : "Use «чек-ин» for the daily check-in across Russian UI and system surfaces. A consistent, specific term makes this recurring activity easy to recognize.",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделать чек-ин"
+          }
+        }
+      }
+    },
+    "Check in today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделать чек-ин за сегодня"
+          }
+        }
+      }
+    },
+    "Check-in complete" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин сохранен"
+          }
+        }
+      }
+    },
+    "Check-in couldn’t be saved" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить чек-ин"
+          }
+        }
+      }
+    },
+    "Check-ins" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ины"
+          }
+        }
+      }
+    },
+    "Check-ins unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ины недоступны"
+          }
+        }
+      }
+    },
+    "Choose a metric to plot." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите показатель для графика."
+          }
+        }
+      }
+    },
+    "Clears chart selection." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимает выделение на графике."
+          }
+        }
+      }
+    },
+    "Come back tomorrow for your next check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращайтесь завтра, чтобы сделать новый чек-ин."
+          }
+        }
+      }
+    },
+    "Creates a check-in for this day." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаёт чек-ин за этот день."
+          }
+        }
+      }
+    },
+    "Daily Check-In" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневный чек-ин"
+          }
+        }
+      }
+    },
+    "Daily Reminder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневное напоминание"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата"
+          }
+        }
+      }
+    },
+    "Discard Changes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить изменения"
+          }
+        }
+      }
+    },
+    "Discard changes?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить изменения?"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "Edit today’s check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить чек-ин за сегодня"
+          }
+        }
+      }
+    },
+    "Enter Duration" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать длительность"
+          }
+        }
+      }
+    },
+    "Feeling less rested" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше сил после сна"
+          }
+        }
+      }
+    },
+    "Feeling more rested" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше сил после сна"
+          }
+        }
+      }
+    },
+    "Fill in sleep when you open a new check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически заполнять длительность сна при создании чек-ина."
+          }
+        }
+      }
+    },
+    "From Apple Health" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из приложения «Здоровье»"
+          }
+        }
+      }
+    },
+    "Get a reminder if you haven’t checked in that day." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получайте напоминание, если за день ещё нет чек-ина."
+          }
+        }
+      }
+    },
+    "Higher energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше энергии"
+          }
+        }
+      }
+    },
+    "Hours" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы"
+          }
+        }
+      }
+    },
+    "How are you feeling today?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как вы себя чувствуете сегодня?"
+          }
+        }
+      }
+    },
+    "Import Sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт сна"
+          }
+        }
+      }
+    },
+    "Import from Apple Health" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать из приложения «Здоровье»"
+          }
+        }
+      }
+    },
+    "Insights" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наблюдения"
+          }
+        }
+      }
+    },
+    "Journal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневник"
+          }
+        }
+      }
+    },
+    "Keep Editing" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить редактирование"
+          }
+        }
+      }
+    },
+    "Less irritability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше раздражительности"
+          }
+        }
+      }
+    },
+    "Less pleasant mood" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менее приятное настроение"
+          }
+        }
+      }
+    },
+    "Less pleasant mood and lower energy often appeared on the same check-ins." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менее приятное настроение и более низкий уровень энергии часто отмечались в одних и тех же чек-инах."
+          }
+        }
+      }
+    },
+    "Let your daily check-in reminder come through during Do Not Disturb or other Focus modes." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить ежедневному напоминанию приходить в режиме «Не беспокоить» и других режимах фокусирования."
+          }
+        }
+      }
+    },
+    "Longer sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон стал дольше"
+          }
+        }
+      }
+    },
+    "Lower energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше энергии"
+          }
+        }
+      }
+    },
+    "Lower mood, less energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менее приятное настроение, меньше энергии"
+          }
+        }
+      }
+    },
+    "Metrics" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показатели"
+          }
+        }
+      }
+    },
+    "Minutes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минуты"
+          }
+        }
+      }
+    },
+    "Missing check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет чек-ина"
+          }
+        }
+      }
+    },
+    "Mood & Energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроение и энергия"
+          }
+        }
+      }
+    },
+    "Mood couldn’t be shared" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось передать данные о настроении"
+          }
+        }
+      }
+    },
+    "Mood sharing is off. You can allow Tide to share State of Mind in Apple Health." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передача данных о настроении отключена. Вы можете разрешить Tide записывать данные о душевном состоянии в приложении «Здоровье»."
+          }
+        }
+      }
+    },
+    "More irritability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше раздражительности"
+          }
+        }
+      }
+    },
+    "More pleasant mood" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более приятное настроение"
+          }
+        }
+      }
+    },
+    "More variation in energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергия менялась сильнее"
+          }
+        }
+      }
+    },
+    "Next month" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий месяц"
+          }
+        }
+      }
+    },
+    "No check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет чек-ина"
+          }
+        }
+      }
+    },
+    "No check-ins in this range." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот период чек-инов нет."
+          }
+        }
+      }
+    },
+    "No check-ins this month." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот месяц чек-инов нет."
+          }
+        }
+      }
+    },
+    "No check-ins yet." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-инов пока нет."
+          }
+        }
+      }
+    },
+    "No sleep was available for this date." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот день нет данных о сне."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
+          }
+        }
+      }
+    },
+    "Open Daily Check-In" : {
+      "comment" : "Title of OpenCheckInIntent, defined in TideShared and resolved in this target's bundle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть ежедневный чек-ин"
+          }
+        }
+      }
+    },
+    "Open Notification Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть настройки уведомлений"
+          }
+        }
+      }
+    },
+    "Open today's check-in in Tide." : {
+      "comment" : "Description of OpenCheckInIntent, defined in TideShared and resolved in this target's bundle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть чек-ин за сегодня в Tide."
+          }
+        }
+      }
+    },
+    "Opens this check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает этот чек-ин."
+          }
+        }
+      }
+    },
+    "Previous month" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущий месяц"
+          }
+        }
+      }
+    },
+    "Reminder Time" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время напоминания"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания"
+          }
+        }
+      }
+    },
+    "Requesting access…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашиваем доступ…"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить"
+          }
+        }
+      }
+    },
+    "Selected date" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранная дата"
+          }
+        }
+      }
+    },
+    "Send your mood to Apple Health when you save." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передавать данные о настроении в приложение «Здоровье» при сохранении чек-ина."
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки"
+          }
+        }
+      }
+    },
+    "Share Daily Mood" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передача данных о настроении"
+          }
+        }
+      }
+    },
+    "Shorter sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон стал короче"
+          }
+        }
+      }
+    },
+    "Shorter sleep and higher energy often appeared on the same check-ins." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более короткий сон и более высокий уровень энергии часто отмечались в одних и тех же чек-инах."
+          }
+        }
+      }
+    },
+    "Shorter sleep, more energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше сна, больше энергии"
+          }
+        }
+      }
+    },
+    "Shorter sleep, still rested" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше сна, но вы высыпаетесь"
+          }
+        }
+      }
+    },
+    "Sleep & Rest" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон и отдых"
+          }
+        }
+      }
+    },
+    "Sleep couldn’t be imported." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось импортировать данные о сне."
+          }
+        }
+      }
+    },
+    "Sleep duration" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длительность сна"
+          }
+        }
+      }
+    },
+    "Start my first check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделать первый чек-ин"
+          }
+        }
+      }
+    },
+    "Take a moment to log how you’re feeling today." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уделите минуту и отметьте, как вы себя сегодня чувствуете."
+          }
+        }
+      }
+    },
+    "Take a moment to reflect on your sleep, mood, and energy." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уделите минуту тому, чтобы оценить свой сон, настроение и уровень энергии."
+          }
+        }
+      }
+    },
+    "The change appeared in both weeks of the recent period." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изменение наблюдалось в обе недели последнего периода."
+          }
+        }
+      }
+    },
+    "Tide couldn’t open your saved check-ins." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide не удалось открыть сохранённые чек-ины."
+          }
+        }
+      }
+    },
+    "Tide couldn’t request access. You can try again or review permissions in Apple Health." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide не удалось запросить доступ. Попробуйте ещё раз или проверьте разрешения в приложении «Здоровье»."
+          }
+        }
+      }
+    },
+    "Tide couldn’t schedule your reminder." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide не удалось запланировать напоминание."
+          }
+        }
+      }
+    },
+    "Time to check in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время сделать чек-ин"
+          }
+        }
+      }
+    },
+    "Time-Sensitive Reminders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неотложные напоминания"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        }
+      }
+    },
+    "Trends" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Динамика"
+          }
+        }
+      }
+    },
+    "Trends appear after your first check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Графики появятся после первого чек-ина."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
+          }
+        }
+      }
+    },
+    "Try saving again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте сохранить ещё раз."
+          }
+        }
+      }
+    },
+    "Use %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать %@"
+          }
+        }
+      }
+    },
+    "You often felt mostly or completely rested on days when you recorded shorter sleep." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В дни с более коротким сном вы часто чувствовали, что отдохнули почти или полностью."
+          }
+        }
+      }
+    },
+    "Your check-in is saved in Tide. You can review Tide’s permissions in Apple Health." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин сохранен в Tide. Разрешения для Tide можно проверить в приложении «Здоровье»."
+          }
+        }
+      }
+    },
+    "Your middle half of recorded energy levels covered a wider range in both recent weeks." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В каждую из двух последних недель средние 50 % оценок уровня энергии лежали в более широком диапазоне."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

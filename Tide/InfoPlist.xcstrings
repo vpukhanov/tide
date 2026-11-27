@@ -1,0 +1,26 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHealthShareUsageDescription" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide считывает длительность сна, чтобы автоматически заполнить её в вашем чек-ине."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы разрешите передачу данных о настроении, Tide будет сохранять их в приложении «Здоровье»."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

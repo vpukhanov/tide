@@ -8,7 +8,7 @@ struct SettingsView: View {
     @AppStorage(HealthPreference.importSleep) private var importSleep = false
     @AppStorage(HealthPreference.shareMood) private var shareMood = false
     @State private var requesting = false
-    @State private var permissionMessage: String?
+    @State private var permissionMessage: LocalizedStringResource?
 
     let health: HealthAccess
     let reminder: DailyReminder
@@ -96,7 +96,7 @@ struct SettingsView: View {
         }
     }
 
-    private func settingLabel(_ title: String, detail: String) -> some View {
+    private func settingLabel(_ title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
             Text(title)
                 .font(.body.weight(.medium))

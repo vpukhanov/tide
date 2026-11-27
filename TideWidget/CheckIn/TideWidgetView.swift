@@ -12,7 +12,7 @@ struct TideWidgetView: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
                     TideMark()
-                    Text("Tide").font(.system(.headline, design: .serif))
+                    Text(verbatim: "Tide").font(.system(.headline, design: .serif))
                 }
                 .foregroundStyle(TidePalette.foam)
                 .widgetAccentable()

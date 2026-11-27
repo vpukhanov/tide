@@ -1,0 +1,90 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин"
+          }
+        }
+      }
+    },
+    "Open Daily Check-In" : {
+      "comment" : "Title of OpenCheckInIntent, defined in TideShared and resolved in this target's bundle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть ежедневный чек-ин"
+          }
+        }
+      }
+    },
+    "Open today's check-in in Tide." : {
+      "comment" : "Description of OpenCheckInIntent, defined in TideShared and resolved in this target's bundle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть чек-ин за сегодня в Tide."
+          }
+        }
+      }
+    },
+    "Open your daily check-in at a glance." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрый доступ к ежедневному чек-ину."
+          }
+        }
+      }
+    },
+    "Opens today’s check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает чек-ин за сегодня."
+          }
+        }
+      }
+    },
+    "Ready to log" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно начать"
+          }
+        }
+      }
+    },
+    "Saved today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин сохранен"
+          }
+        }
+      }
+    },
+    "Tide Check-In" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин в Tide"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

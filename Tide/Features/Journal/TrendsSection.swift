@@ -87,7 +87,7 @@ struct TrendsSection: View {
 
     private var periodPicker: some View {
         Picker("Chart date range", selection: $selection.period) {
-            ForEach(JournalTrendSelection.Period.allCases) { Text($0.rawValue).tag($0) }
+            ForEach(JournalTrendSelection.Period.allCases) { Text($0.title).tag($0) }
         }
     }
 
@@ -114,7 +114,7 @@ struct TrendsSection: View {
         .accessibilityLabel(days.dateRangeLabel)
     }
 
-    private func trendStatus(_ text: String) -> some View {
+    private func trendStatus(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.subheadline)
             .foregroundStyle(TidePalette.secondary)
