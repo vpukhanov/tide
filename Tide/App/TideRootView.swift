@@ -45,8 +45,6 @@ struct TideRootView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(TidePalette.paper)
-            } else if entries.isEmpty {
-                EmptyJournalView(startCheckIn: openToday, openSettings: { sheet = .settings })
             } else {
                 NavigationStack {
                     JournalView(entries: entries, today: today, todayEntry: store[today],

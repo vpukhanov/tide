@@ -7,8 +7,18 @@ struct SleepInput: View {
     private let isNewEntry: Bool
     @Binding private var minutes: Int?
     @State private var sleepImport: SleepImport
+    @State private var wasImported = false
+    @State private var showingDurationPicker = false
 
-    private var newEntrySleep: Binding<Int?>? { isNewEntry ? $minutes : nil }
+    private var newEntrySleep: Binding<Int?>? {
+        guard isNewEntry else { return nil }
+        return Binding {
+            minutes
+        } set: { duration in
+            minutes = duration
+            wasImported = duration != nil
+        }
+    }
 
     init(day: TideDay, health: any SleepHealthAccess, isNewEntry: Bool, minutes: Binding<Int?>) {
         self.isNewEntry = isNewEntry
@@ -19,20 +29,30 @@ struct SleepInput: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
             MetricQuestionHeader(metric: .sleep)
-            NavigationLink {
-                SleepDurationPicker(initialMinutes: minutes) { minutes = $0 }
+            Button {
+                showingDurationPicker = true
             } label: {
                 HStack(spacing: TideSpacing.md) {
-                    Group {
-                        if let minutes {
-                            Text(Metric.duration(minutes))
-                        } else {
-                            Text("Enter Duration")
+                    VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                        Group {
+                            if let minutes {
+                                Text(Metric.duration(minutes))
+                            } else {
+                                Text("Enter Duration")
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+
+                        if wasImported {
+                            Text("From Apple Health")
+                                .font(.caption)
+                                .foregroundStyle(TidePalette.secondary)
                         }
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.forward")
+                    Image(systemName: "chevron.up.chevron.down")
                         .font(.caption.weight(.semibold))
                         .accessibilityHidden(true)
                 }
@@ -42,6 +62,14 @@ struct SleepInput: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("sleep-manual")
+        }
+        .sheet(isPresented: $showingDurationPicker) {
+            SleepDurationPicker(initialMinutes: minutes) { duration in
+                if duration != minutes { wasImported = false }
+                minutes = duration
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
         .task {
             await sleepImport.importIfNeeded(automaticallyImport: automaticallyImportSleep, newEntrySleep: newEntrySleep)

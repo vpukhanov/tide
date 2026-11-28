@@ -34,3 +34,4 @@ struct JournalTrendSelection {
         return start...today
     }
 }
+

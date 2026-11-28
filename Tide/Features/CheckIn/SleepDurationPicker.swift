@@ -22,8 +22,8 @@ struct SleepDurationPicker: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: TideSpacing.lg) {
+        NavigationStack {
+            ScrollView {
                 HStack(spacing: 0) {
                     Picker("Hours", selection: $hours) {
                         ForEach(validHours, id: \.self) { Text("\($0) hr").tag($0) }
@@ -34,29 +34,27 @@ struct SleepDurationPicker: View {
                     .disabled(hours == validHours.upperBound)
                 }
                 .pickerStyle(.wheel)
-                Button {
-                    apply(hours * 60 + minutes)
-                    dismiss()
-                } label: {
-                    Text("Use \(Metric.duration(hours * 60 + minutes))")
-                        .foregroundStyle(TidePalette.onAccent)
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .buttonBorderShape(.capsule)
-                .accessibilityIdentifier("sleep-apply")
+                .padding(.horizontal, TideSpacing.gutter)
+                .frame(maxWidth: TideSpacing.formWidth)
+                .frame(maxWidth: .infinity)
             }
-            .padding(TideSpacing.gutter)
-            .frame(maxWidth: TideSpacing.formWidth)
-            .frame(maxWidth: .infinity)
+            .defaultScrollAnchor(.center, for: .alignment)
+            .scrollBounceBehavior(.basedOnSize)
+            .background(TidePalette.paper.ignoresSafeArea())
+            .navigationTitle("Sleep duration")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        apply(hours * 60 + minutes)
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("sleep-apply")
+                }
+            }
         }
         .onChange(of: hours) { _, value in
             if value == validHours.upperBound { minutes = 0 }
         }
-        .background(TidePalette.paper.ignoresSafeArea())
-        .navigationTitle("Sleep duration")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -2,7 +2,6 @@ import SwiftUI
 import TideShared
 
 struct JournalView: View {
-    // TideRootView presents EmptyJournalView until there is a check-in.
     let entries: [CheckIn]
     let today: TideDay
     let todayEntry: CheckIn?
@@ -15,18 +14,26 @@ struct JournalView: View {
     @State private var historyMonth: TideDay?
 
     var body: some View {
-        JournalLayout { showCheckIns, inset in
-            JournalPrimaryPane(entries: entries, today: today, insights: insights, todaySummary: todaySummary,
-                               history: history, showCheckIns: showCheckIns, inset: inset, trends: $trends)
-        } secondary: { inset in
-            JournalCheckInsPane(todaySummary: todaySummary, history: history, inset: inset)
+        Group {
+            if entries.isEmpty {
+                EmptyJournalView(today: today, startCheckIn: checkIn)
+            } else {
+                JournalLayout { showCheckIns, inset in
+                    JournalPrimaryPane(entries: entries, today: today, insights: insights, todaySummary: todaySummary,
+                                       history: history, showCheckIns: showCheckIns, inset: inset, trends: $trends)
+                } secondary: { inset in
+                    JournalCheckInsPane(todaySummary: todaySummary, history: history, inset: inset)
+                }
+            }
         }
         .background(TidePalette.paper.ignoresSafeArea())
         .navigationTitle("Journal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                metricsMenu
+            if !entries.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    metricsMenu
+                }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Settings", systemImage: "gearshape", action: openSettings)

@@ -9,10 +9,9 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: TideSpacing.md) {
+            VStack(alignment: .leading, spacing: TideSpacing.xl) {
                 ReminderSettingsSection(reminder: reminder)
                 if health.isAvailable {
-                    TideDivider()
                     AppleHealthSettingsSection(health: health)
                 }
             }
@@ -48,5 +47,6 @@ struct SettingsLabel: View {
                 .foregroundStyle(TidePalette.secondary)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .frame(minHeight: TideSpacing.touchTarget, alignment: .leading)
     }
 }

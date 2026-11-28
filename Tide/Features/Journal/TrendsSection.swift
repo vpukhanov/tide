@@ -3,9 +3,12 @@ import TideShared
 
 struct TrendsSection: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var controlsHeight: CGFloat = 0
+    @State private var chartStackHeight: CGFloat = 0
 
     let entries: [CheckIn]
     let today: TideDay
+    let viewportHeight: CGFloat
     @Binding var selection: JournalTrendSelection
 
     private var days: ClosedRange<TideDay> {
@@ -14,7 +17,13 @@ struct TrendsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.md) {
-            TideSectionTitle("Trends")
+            VStack(alignment: .leading, spacing: TideSpacing.md) {
+                TideSectionTitle("Trends")
+                dateRangeControl
+            }
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+                controlsHeight = height
+            }
             trendContent
         }
     }
@@ -27,21 +36,26 @@ struct TrendsSection: View {
         let selectedEntry = series.points.first { $0.id == selectedDay }?.entry
         let metrics = Metric.allCases.filter(selection.visibleMetrics.contains)
 
-        dateRangeControl
-
         if series.points.isEmpty {
             trendStatus("No check-ins in this range.")
         } else if metrics.isEmpty {
             trendStatus("Choose a metric to plot.")
         } else {
-            ForEach(metrics) { metric in
-                MetricChart(metric: metric, days: range, points: series.points,
-                            selectedDay: selectedDay, selectedEntry: selectedEntry, selection: $selection.selectedDate)
+            if viewportHeight > 0, controlsHeight + TideSpacing.md + chartStackHeight > viewportHeight {
+                chartDates.accessibilityHidden(true)
             }
-            if let selectedDay {
-                selectionButton(for: selectedDay, hasEntry: selectedEntry != nil)
-            } else {
+            VStack(alignment: .leading, spacing: TideSpacing.md) {
+                ForEach(metrics) { metric in
+                    MetricChart(metric: metric, days: range, points: series.points,
+                                selectedDay: selectedDay, selectedEntry: selectedEntry,
+                                selection: $selection.selectedDate)
+                }
                 chartDates
+            }
+            .onGeometryChange(for: CGFloat?.self) { geometry in
+                selectedDay == nil ? geometry.size.height : nil
+            } action: { height in
+                if let height { chartStackHeight = height }
             }
         }
     }
@@ -55,31 +69,6 @@ struct TrendsSection: View {
             periodPicker.pickerStyle(.menu)
                 .frame(minHeight: TideSpacing.touchTarget)
         }
-    }
-
-    private func selectionButton(for day: TideDay, hasEntry: Bool) -> some View {
-        Button {
-            selection.selectedDate = nil
-        } label: {
-            HStack(spacing: TideSpacing.sm) {
-                VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                    Text(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
-                        .fontWeight(.semibold)
-                    if !hasEntry {
-                        Text("No check-in")
-                    }
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "xmark.circle")
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: TideSpacing.touchTarget)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .font(.subheadline)
-        .foregroundStyle(TidePalette.accent)
-        .accessibilityHint("Clears chart selection.")
     }
 
     private var periodPicker: some View {

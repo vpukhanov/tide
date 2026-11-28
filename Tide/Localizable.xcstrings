@@ -21,75 +21,12 @@
         }
       }
     },
-    "%@ · %@ sleep" : {
-      "comment" : "Compact summary with the mood rating followed by the sleep duration.",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ сна"
-          }
-        }
-      }
-    },
     "%@, %@" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
-          }
-        }
-      }
-    },
-    "%lld answers left" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld answer left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld answers left"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Осталось %lld ответа"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Осталось %lld ответов"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Остался %lld ответ"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Осталось %lld ответа"
-                }
-              }
-            }
           }
         }
       }
@@ -110,6 +47,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld мин"
+          }
+        }
+      }
+    },
+    "%lld of %lld answered" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы: %1$lld из %2$lld"
           }
         }
       }
@@ -144,6 +91,16 @@
         }
       }
     },
+    "Add check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить чек-ин"
+          }
+        }
+      }
+    },
     "Adjacent days" : {
       "localizations" : {
         "ru" : {
@@ -170,16 +127,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешите уведомления для Tide в настройках, чтобы получать напоминания."
-          }
-        }
-      }
-    },
-    "Answer five questions about sleep, rest, mood, energy, and irritability. Over time, you can see how they change." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответьте на пять вопросов о сне, отдыхе, настроении, энергии и раздражительности. Со временем вы увидите, как меняются эти показатели."
           }
         }
       }
@@ -235,16 +182,6 @@
         }
       }
     },
-    "Check-in complete" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чек-ин сохранен"
-          }
-        }
-      }
-    },
     "Check-in couldn’t be saved" : {
       "localizations" : {
         "ru" : {
@@ -281,26 +218,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите показатель для графика."
-          }
-        }
-      }
-    },
-    "Clears chart selection." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Снимает выделение на графике."
-          }
-        }
-      }
-    },
-    "Come back tomorrow for your next check-in." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Возвращайтесь завтра, чтобы сделать новый чек-ин."
           }
         }
       }
@@ -375,6 +292,16 @@
         }
       }
     },
+    "Edit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить"
+          }
+        }
+      }
+    },
     "Edit today’s check-in" : {
       "localizations" : {
         "ru" : {
@@ -421,6 +348,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматически заполнять длительность сна при создании чек-ина."
+          }
+        }
+      }
+    },
+    "Five quick questions about how you slept and felt." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пять коротких вопросов о том, как вы спали и как себя чувствовали."
+          }
+        }
+      }
+    },
+    "From Apple Health" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из приложения «Здоровье»"
           }
         }
       }
@@ -591,16 +538,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Минуты"
-          }
-        }
-      }
-    },
-    "Missing check-in" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нет чек-ина"
           }
         }
       }
@@ -799,12 +736,22 @@
         }
       }
     },
-    "Save" : {
+    "Save check-in" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить"
+            "value" : "Сохранить чек-ин"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено"
           }
         }
       }
@@ -1035,16 +982,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попробуйте сохранить ещё раз."
-          }
-        }
-      }
-    },
-    "Use %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать %@"
           }
         }
       }

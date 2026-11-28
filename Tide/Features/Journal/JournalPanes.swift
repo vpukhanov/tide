@@ -3,6 +3,7 @@ import TideShared
 
 struct JournalPrimaryPane: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var viewportHeight: CGFloat = 0
 
     let entries: [CheckIn]
     let today: TideDay
@@ -36,7 +37,7 @@ struct JournalPrimaryPane: View {
                         .id(ScrollTarget.top)
                     }
                     if showCheckIns || highlight != nil { TideDivider() }
-                    TrendsSection(entries: entries, today: today, selection: $trends)
+                    TrendsSection(entries: entries, today: today, viewportHeight: viewportHeight, selection: $trends)
                     if !insights.observations.isEmpty {
                         TideDivider()
                         InsightsSection(insights: insights.observations, inset: inset)
@@ -51,6 +52,11 @@ struct JournalPrimaryPane: View {
                 .padding(.bottom, TideSpacing.xxl)
                 .frame(maxWidth: showCheckIns ? 680 : .infinity)
                 .frame(maxWidth: .infinity)
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.visibleRect.height
+            } action: { _, height in
+                viewportHeight = height
             }
             .onChange(of: highlight?.id) { _, id in
                 if id != nil {

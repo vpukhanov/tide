@@ -27,8 +27,16 @@ struct ReminderSettingsSection: View {
             }
             .disabled(reminder.isRequestingPermission)
             if reminder.isEnabled {
-                DatePicker("Reminder Time", selection: reminderTime, displayedComponents: .hourAndMinute)
-                    .environment(\.timeZone, .gmt)
+                TideDivider()
+                DatePicker(selection: reminderTime, displayedComponents: .hourAndMinute) {
+                    Text("Reminder Time")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(TidePalette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(minHeight: TideSpacing.touchTarget)
+                .environment(\.timeZone, .gmt)
+                TideDivider()
                 Toggle(isOn: Binding(get: { reminder.isTimeSensitive }, set: { reminder.isTimeSensitive = $0 })) {
                     SettingsLabel("Time-Sensitive Reminders",
                                   detail: "Let your daily check-in reminder come through during Do Not Disturb or other Focus modes.")

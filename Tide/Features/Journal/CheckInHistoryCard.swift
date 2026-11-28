@@ -15,11 +15,12 @@ struct CheckInHistoryCard: View {
                 if let entry {
                     measurements(for: entry)
                 } else {
-                    Text("Missing check-in")
-                        .font(.caption)
-                        .foregroundStyle(TidePalette.secondary)
+                    Label("Add check-in", systemImage: "plus.circle")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(TidePalette.accent)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(TideSpacing.md)
             .frame(maxWidth: .infinity, minHeight: TideSpacing.touchTarget, maxHeight: .infinity,
                    alignment: .topLeading)
@@ -43,67 +44,41 @@ struct CheckInHistoryCard: View {
     }
 
     private var dateHeader: some View {
-        HStack(spacing: TideSpacing.xs) {
+        HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
             Text(day.formatted(.dateTime.day()))
                 .font(.headline.monospacedDigit())
                 .foregroundStyle(isSelected ? TidePalette.accent : TidePalette.ink)
             Text(day.formatted(.dateTime.weekday(.abbreviated)))
                 .font(.caption)
                 .foregroundStyle(TidePalette.secondary)
-            if entry == nil {
-                Spacer(minLength: 0)
-                Image(systemName: "plus.circle")
-                    .font(.subheadline)
-                    .foregroundStyle(TidePalette.accent)
-            }
         }
     }
 
     private func measurements(for entry: CheckIn) -> some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
-                    MoodFace(mood: entry.mood)
-                        .foregroundStyle(TidePalette.secondary)
-                    Text(Metric.mood.display(Double(entry.mood)))
-                        .fontWeight(.medium)
-                }
-                reading("moon", value: Metric.duration(entry.sleep))
+            HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
+                MoodFace(mood: entry.mood)
+                    .foregroundStyle(TidePalette.secondary)
+                Text(Metric.mood.display(Double(entry.mood)))
+                    .fontWeight(.medium)
+                    .foregroundStyle(TidePalette.ink)
             }
-            .font(.caption)
-            .foregroundStyle(TidePalette.ink)
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TideSpacing.sm) { additionalReadings(for: entry) }
-                VStack(alignment: .leading, spacing: TideSpacing.xs) { additionalReadings(for: entry) }
+            HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
+                Image(systemName: "moon")
+                Text(Metric.duration(entry.sleep))
             }
-            .font(.caption2.monospacedDigit())
             .foregroundStyle(TidePalette.secondary)
         }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder
-    private func additionalReadings(for entry: CheckIn) -> some View {
-        reading("bolt", value: entry.energy.formatted())
-        reading("flame", value: entry.irritability.formatted())
-        reading("sunrise", value: entry.restedness.formatted())
-    }
-
-    private func reading(_ symbol: String, value: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
-            Image(systemName: symbol)
-                .foregroundStyle(TidePalette.secondary)
-            Text(value)
-        }
+        .font(.caption)
     }
 
     private var accessibilitySummary: Text {
-        guard let entry else { return Text("Missing check-in") }
-        let values = Metric.allCases.map { metric in
+        guard let entry else { return Text("Add check-in") }
+        let metrics: [Metric] = [.mood, .sleep]
+        let values = metrics.map { metric in
             "\(metric.title): \(metric.display(Double(entry[metric])))"
         }
-        return Text(values.joined(separator: ", "))
+        return Text(values.formatted(.list(type: .and)))
     }
 }
 

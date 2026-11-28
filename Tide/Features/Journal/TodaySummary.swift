@@ -2,28 +2,27 @@ import SwiftUI
 import TideShared
 
 struct TodaySummary: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title) private var titleSize = 32.0
 
     let day: TideDay
     let entry: CheckIn?
+    var isFirstCheckIn = false
     let action: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.lg) {
             dateHeader
-            status
-
             if let entry {
-                HStack(spacing: TideSpacing.sm) {
-                    summary(for: entry)
-                    Spacer(minLength: 0)
-                    editButton
-                }
+                savedEntry(entry)
+                savedActions
             } else {
+                invitation
                 checkInButton
             }
         }
-        .padding(TideSpacing.xl)
+        .padding(.vertical, TideSpacing.xl)
+        .padding(.horizontal, typeSize.isAccessibilitySize ? TideSpacing.lg : TideSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { JournalCardBackground(cornerRadius: TideSpacing.xl) }
     }
@@ -35,9 +34,9 @@ struct TodaySummary: View {
 
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: TideSpacing.sm) {
-                today
+                today.fixedSize()
                 Spacer(minLength: 0)
-                date
+                date.fixedSize()
             }
             VStack(alignment: .leading, spacing: TideSpacing.xs) {
                 today
@@ -45,66 +44,89 @@ struct TodaySummary: View {
             }
         }
         .font(.subheadline)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var status: some View {
+    private var invitation: some View {
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            Text(entry == nil ? "How are you feeling today?" : "Check-in complete")
-                .font(.system(size: titleSize, design: .serif))
-                .foregroundStyle(.white)
-                .accessibilityAddTraits(.isHeader)
-            Text(entry == nil
-                 ? "Take a moment to reflect on your sleep, mood, and energy."
-                 : "Come back tomorrow for your next check-in.")
+            heading(Text("How are you feeling today?"))
+            Text(isFirstCheckIn
+                 ? "Five quick questions about how you slept and felt."
+                 : "Take a moment to reflect on your sleep, mood, and energy.")
                 .font(.subheadline)
                 .foregroundStyle(TidePalette.foam)
         }
+    }
+
+    private func savedEntry(_ entry: CheckIn) -> some View {
+        VStack(alignment: .leading, spacing: TideSpacing.xs) {
+            heading(Text(Metric.mood.display(Double(entry.mood))))
+            Text("\(Metric.duration(entry.sleep)) sleep")
+                .font(.subheadline)
+                .foregroundStyle(TidePalette.foam)
+        }
+    }
+
+    private func heading(_ title: Text) -> some View {
+        title
+            .font(typeSize.isAccessibilitySize ? .system(.title2, design: .serif) : .system(size: titleSize, design: .serif))
+            .foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var savedActions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TideSpacing.sm) {
+                savedStatus.fixedSize()
+                Spacer(minLength: 0)
+                editButton.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: TideSpacing.sm) {
+                savedStatus
+                editButton
+            }
+        }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func summary(for entry: CheckIn) -> some View {
-        let mood = Metric.mood.display(Double(entry.mood))
-        let sleep = Metric.duration(entry.sleep)
-        return ViewThatFits(in: .horizontal) {
-            Text("\(mood) · \(sleep) sleep")
-            VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                Text(mood)
-                Text("\(sleep) sleep")
-            }
-        }
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(.white)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+    private var savedStatus: some View {
+        Label("Saved", systemImage: "checkmark")
+            .font(.footnote)
+            .foregroundStyle(TidePalette.foam)
     }
 
     private var checkInButton: some View {
         Button(action: action) {
-            Label("Check In", systemImage: "plus")
-                .font(.subheadline.weight(.semibold))
+            actionLabel(isFirstCheckIn ? "Start my first check-in" : "Check In", symbol: "plus")
                 .foregroundStyle(TidePalette.sea)
-                .padding(.horizontal, TideSpacing.lg)
-                .frame(minHeight: TideSpacing.touchTarget)
                 .background(TidePalette.foam, in: .capsule)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Check in today")
-        .accessibilityIdentifier("today-check-in")
+        .accessibilityLabel(Text(isFirstCheckIn ? "Start my first check-in" : "Check in today"))
+        .accessibilityIdentifier(isFirstCheckIn ? "first-check-in" : "today-check-in")
     }
 
     private var editButton: some View {
         Button(action: action) {
-            Label("Edit today’s check-in", systemImage: "pencil")
-                .labelStyle(.iconOnly)
-                .font(.body.weight(.semibold))
+            actionLabel("Edit", symbol: "pencil")
                 .foregroundStyle(TidePalette.foam)
-                .padding(TideSpacing.sm)
-                .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
-                .background { Circle().strokeBorder(TidePalette.foam.opacity(0.28)) }
-                .contentShape(.rect)
+                .background { Capsule().strokeBorder(TidePalette.foam.opacity(0.28)) }
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Edit today’s check-in")
         .accessibilityIdentifier("today-check-in")
+    }
+
+    private func actionLabel(_ title: LocalizedStringKey, symbol: String) -> some View {
+        Label(title, systemImage: symbol)
+            .font(.subheadline.weight(.semibold))
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, TideSpacing.lg)
+            .padding(.vertical, TideSpacing.sm)
+            .frame(minHeight: TideSpacing.touchTarget)
+            .contentShape(.capsule)
     }
 }
 

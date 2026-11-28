@@ -5,6 +5,7 @@ import TideShared
 struct MetricChart: View {
     @ScaledMetric(relativeTo: .caption2) private var axisLabelWidth = 26.0
     @ScaledMetric(relativeTo: .caption2) private var plotHeight = 87.0
+    @State private var touchedDate: Date?
 
     let metric: Metric
     let days: ClosedRange<TideDay>
@@ -54,12 +55,17 @@ struct MetricChart: View {
                         .foregroundStyle(TidePalette.secondary.opacity(0.60))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         .accessibilityHidden(true)
+                    .annotation(position: .top, spacing: TideSpacing.xs,
+                                overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                        if touchedDate != nil { dateAnnotation(selectedDay) }
+                    }
                 }
             }
             .chartXScale(domain: days.lowerBound.chartDate.addingTimeInterval(-43200)
                          ... days.upperBound.chartDate.addingTimeInterval(43200))
             .chartYScale(domain: (ticks.first! - 0.15)...(ticks.last! + 0.15))
-            .chartXSelection(value: $selection)
+            // Let Charts coordinate selection with the enclosing scroll view.
+            .chartXSelection(value: $touchedDate)
             .chartYAxis {
                 AxisMarks(position: .leading, values: ticks) { tick in
                     AxisGridLine().foregroundStyle(TidePalette.stroke)
@@ -83,6 +89,28 @@ struct MetricChart: View {
             .frame(height: plotHeight)
             .accessibilityLabel("\(metric.title) history")
         }
+        .onChange(of: touchedDate) { _, date in
+            selection = date.map {
+                min(max($0, days.lowerBound.chartDate), days.upperBound.chartDate)
+            }
+        }
+    }
+
+    private func dateAnnotation(_ day: TideDay) -> some View {
+        VStack(alignment: .leading, spacing: TideSpacing.xs) {
+            Text(day.formatted(.dateTime.month(.abbreviated).day().year()))
+                .fontWeight(.semibold)
+            if selectedEntry == nil { Text("No check-in") }
+        }
+        .font(.caption)
+        .foregroundStyle(TidePalette.ink)
+        .padding(.vertical, TideSpacing.xs)
+        .padding(.horizontal, TideSpacing.sm)
+        .background(TidePalette.paper, in: .rect(cornerRadius: TideSpacing.sm))
+        .overlay {
+            RoundedRectangle(cornerRadius: TideSpacing.sm).strokeBorder(TidePalette.stroke)
+        }
+        .allowsHitTesting(false)
     }
 
     @ViewBuilder

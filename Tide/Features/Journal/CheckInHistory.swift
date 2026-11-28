@@ -2,6 +2,7 @@ import SwiftUI
 import TideShared
 
 struct CheckInHistory: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .caption) private var minimumCardWidth: CGFloat = 128
 
     let entries: [CheckIn]
@@ -38,39 +39,45 @@ struct CheckInHistory: View {
     }
 
     private func monthNavigation(_ month: CheckInHistoryMonth) -> some View {
-        HStack(spacing: 0) {
-            monthButton("Previous month", symbol: "chevron.backward", destination: month.previousMonth, in: month)
+        let canChangeMonth = month.previousMonth != nil || month.nextMonth != nil
+        return HStack(spacing: 0) {
+            if canChangeMonth {
+                monthButton("Previous month", symbol: "chevron.backward", destination: month.previousMonth, in: month)
+            }
             Text(month.displayedMonth.formatted(.dateTime.month(.abbreviated).year()))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(TidePalette.ink)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: TideSpacing.touchTarget)
                 .accessibilityLabel(month.displayedMonth.formatted(.dateTime.month(.wide).year()))
-            monthButton("Next month", symbol: "chevron.forward", destination: month.nextMonth, in: month)
+            if canChangeMonth {
+                monthButton("Next month", symbol: "chevron.forward", destination: month.nextMonth, in: month)
+            }
         }
     }
 
-    @ViewBuilder
     private func monthButton(_ label: LocalizedStringKey, symbol: String, destination: TideDay?,
                              in month: CheckInHistoryMonth) -> some View {
-        if let destination {
-            Button {
-                monthAnchor = month.anchor(for: destination)
-            } label: {
-                Image(systemName: symbol)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(TidePalette.accent)
-                    .frame(width: 32, height: 32)
-                    .background(TidePalette.accent.opacity(0.12), in: .circle)
-                    .overlay {
-                        Circle().strokeBorder(TidePalette.accent.opacity(0.18), lineWidth: 1)
-                    }
-                    .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(label)
+        Button {
+            guard let destination else { return }
+            monthAnchor = month.anchor(for: destination)
+        } label: {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(TidePalette.accent)
+                .frame(width: 32, height: 32)
+                .background(TidePalette.accent.opacity(0.12), in: .circle)
+                .overlay {
+                    Circle().strokeBorder(TidePalette.accent.opacity(0.18), lineWidth: 1)
+                }
+                .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
+                .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .disabled(destination == nil)
+        .opacity(destination == nil ? 0.4 : 1)
+        .accessibilityLabel(label)
     }
 
     @ViewBuilder
@@ -79,30 +86,31 @@ struct CheckInHistory: View {
             Text("No check-ins this month.")
                 .font(.subheadline)
                 .foregroundStyle(TidePalette.secondary)
+        } else if typeSize.isAccessibilitySize {
+            historyList(rows)
         } else {
             ViewThatFits(in: .horizontal) {
-                Grid(alignment: .topLeading, horizontalSpacing: TideSpacing.sm, verticalSpacing: TideSpacing.sm) {
-                    ForEach(Array(stride(from: 0, to: rows.count, by: 2)), id: \.self) { index in
-                        GridRow {
-                            card(rows[index])
-                            if index + 1 < rows.count {
-                                card(rows[index + 1])
-                            } else {
-                                Color.clear
-                                    .frame(maxWidth: .infinity)
-                                    .gridCellUnsizedAxes(.vertical)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                    }
-                }
-                .frame(minWidth: 2 * minimumCardWidth + TideSpacing.sm)
-
-                LazyVStack(spacing: TideSpacing.sm) {
+                LazyVGrid(columns: historyColumns, alignment: .leading, spacing: TideSpacing.sm) {
                     ForEach(rows) { row in
                         card(row)
                     }
                 }
+                .frame(minWidth: 2 * minimumCardWidth + TideSpacing.sm)
+
+                historyList(rows)
+            }
+        }
+    }
+
+    private var historyColumns: [GridItem] {
+        let column = GridItem(.flexible(minimum: minimumCardWidth), spacing: TideSpacing.sm, alignment: .topLeading)
+        return [column, column]
+    }
+
+    private func historyList(_ rows: [CheckInHistoryMonth.Row]) -> some View {
+        LazyVStack(spacing: TideSpacing.sm) {
+            ForEach(rows) { row in
+                card(row)
             }
         }
     }

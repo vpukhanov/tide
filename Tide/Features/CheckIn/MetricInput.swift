@@ -9,14 +9,15 @@ struct MetricInput: View {
     var body: some View {
         let levels = metric.levels
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            MetricQuestionHeader(metric: metric)
             if typeSize.isAccessibilitySize {
+                MetricQuestionHeader(metric: metric)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(levels.indices, id: \.self) { index in
                         option(index, label: levels[index])
                     }
                 }
             } else {
+                questionAndAnswer(levels)
                 HStack(spacing: 0) {
                     ForEach(levels.indices, id: \.self) { index in
                         option(index, label: levels[index])
@@ -25,25 +26,49 @@ struct MetricInput: View {
                 .padding(TideSpacing.xs)
                 .background(TidePalette.inset, in: .rect(cornerRadius: 12))
 
-                if let selection, levels.indices.contains(selection - 1) {
-                    Text(levels[selection - 1])
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(TidePalette.accent)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityHidden(true)
-                } else {
-                    HStack(alignment: .top, spacing: TideSpacing.sm) {
-                        Text(levels.first ?? "")
-                        Spacer(minLength: 0)
-                        Text(levels.last ?? "").multilineTextAlignment(.trailing)
-                    }
-                    .font(.caption)
-                    .foregroundStyle(TidePalette.secondary)
-                    .accessibilityHidden(true)
+                HStack(alignment: .top, spacing: TideSpacing.sm) {
+                    Text(levels.first ?? "")
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(levels.last ?? "")
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
+                .font(.caption)
+                .foregroundStyle(TidePalette.secondary)
+                .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private func questionAndAnswer(_ levels: [String]) -> some View {
+        let question = MetricQuestionHeader(metric: metric)
+        // Size the answer from every localized option so changing a rating keeps the layout steady.
+        let answer = ZStack(alignment: .leading) {
+            ForEach(levels.indices, id: \.self) { index in
+                Text(levels[index])
+                    .opacity(selection == index + 1 ? 1 : 0)
+            }
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(TidePalette.accent)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityHidden(true)
+
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: TideSpacing.md) {
+                question
+                answer
+            }
+            .fixedSize(horizontal: true, vertical: false)
+
+            VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                question
+                answer
+            }
+        }
     }
 
     private func option(_ index: Int, label: String) -> some View {

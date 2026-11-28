@@ -2,14 +2,12 @@ import SwiftUI
 import TideShared
 
 struct EmptyJournalView: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 40.0
-
+    let today: TideDay
     let startCheckIn: () -> Void
-    let openSettings: () -> Void
 
     var body: some View {
         ScrollView {
-            welcomeCard
+            TodaySummary(day: today, entry: nil, isFirstCheckIn: true, action: startCheckIn)
                 .frame(maxWidth: 460)
                 .padding(.horizontal, TideSpacing.gutter)
                 .padding(.vertical, TideSpacing.lg)
@@ -17,70 +15,14 @@ struct EmptyJournalView: View {
         }
         .defaultScrollAnchor(.center, for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
-        .background(TidePalette.paper.ignoresSafeArea())
-    }
-
-    private var welcomeCard: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.xl) {
-            HStack {
-                Image(systemName: "water.waves")
-                    .font(.title2.weight(.medium))
-                    .foregroundStyle(TidePalette.foam)
-                    .accessibilityHidden(true)
-                Spacer(minLength: TideSpacing.sm)
-                settingsButton
-            }
-
-            VStack(alignment: .leading, spacing: TideSpacing.md) {
-                Text("How are you feeling today?")
-                    .font(.system(size: titleSize, design: .serif))
-                    .foregroundStyle(.white)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Answer five questions about sleep, rest, mood, energy, and irritability. Over time, you can see how they change.")
-                    .font(.body)
-                    .foregroundStyle(TidePalette.foam)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-
-            Button(action: startCheckIn) {
-                Label("Start my first check-in", systemImage: "plus")
-                    .font(.subheadline.weight(.semibold))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, TideSpacing.lg)
-                    .padding(.vertical, TideSpacing.sm)
-                    .frame(minHeight: TideSpacing.touchTarget)
-                    .foregroundStyle(TidePalette.sea)
-                    .background(TidePalette.foam, in: .capsule)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("first-check-in")
-        }
-        .padding(TideSpacing.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { JournalCardBackground(cornerRadius: TideSpacing.xxl) }
-    }
-
-    private var settingsButton: some View {
-        Button(action: openSettings) {
-            Label("Settings", systemImage: "gearshape")
-                .labelStyle(.iconOnly)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(TidePalette.foam)
-                .padding(TideSpacing.sm)
-                .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
-                .background(.white.opacity(0.12), in: .circle)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 }
 
 #Preview("Empty Journal") {
-    EmptyJournalView(startCheckIn: {}, openSettings: {})
+    EmptyJournalView(today: .today, startCheckIn: {})
 }
 
 #Preview("Empty Journal with Large Text") {
-    EmptyJournalView(startCheckIn: {}, openSettings: {})
+    EmptyJournalView(today: .today, startCheckIn: {})
         .environment(\.dynamicTypeSize, .accessibility3)
 }
