@@ -2,7 +2,6 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Open my check-in in ${applicationName}" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringSet" : {
