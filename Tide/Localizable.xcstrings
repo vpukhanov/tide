@@ -725,16 +725,6 @@
         }
       }
     },
-    "No check-ins yet." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чек-инов пока нет."
-          }
-        }
-      }
-    },
     "No sleep was available for this date." : {
       "localizations" : {
         "ru" : {
@@ -1065,16 +1055,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Динамика"
-          }
-        }
-      }
-    },
-    "Trends appear after your first check-in." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Графики появятся после первого чек-ина."
           }
         }
       }

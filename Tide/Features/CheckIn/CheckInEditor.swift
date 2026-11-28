@@ -6,14 +6,14 @@ struct CheckInEditor: View {
 
     let day: TideDay
     let entry: CheckIn?
-    let health: HealthAccess
+    let health: any SleepHealthAccess
     let save: (CheckInDraft) throws -> Void
 
     @State private var draft: CheckInDraft
     @State private var saveFailed = false
     @State private var confirmingDiscard = false
 
-    init(day: TideDay, entry: CheckIn?, health: HealthAccess, save: @escaping (CheckInDraft) throws -> Void) {
+    init(day: TideDay, entry: CheckIn?, health: any SleepHealthAccess, save: @escaping (CheckInDraft) throws -> Void) {
         self.day = day
         self.entry = entry
         self.health = health

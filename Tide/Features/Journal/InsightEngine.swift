@@ -19,15 +19,16 @@ enum InsightEngine {
             Comparison(metric: metric, earlier: earlier, recent: recent,
                        firstHalf: firstHalf, secondHalf: secondHalf)
         }
+        let comparisonsByMetric = Dictionary(uniqueKeysWithValues: comparisons.map { ($0.metric, $0) })
         func observation(_ id: String, _ title: LocalizedStringResource, _ summary: LocalizedStringResource) -> TideInsight {
             TideInsight(id: id, title: title, summary: summary,
                         comparisonDays: earlierDays.lowerBound...recentDays.upperBound)
         }
 
-        let mood = comparisons[0]
-        let energy = comparisons[1]
-        let restedness = comparisons[3]
-        let sleep = comparisons[4]
+        let mood = comparisonsByMetric[.mood]!
+        let energy = comparisonsByMetric[.energy]!
+        let restedness = comparisonsByMetric[.restedness]!
+        let sleep = comparisonsByMetric[.sleep]!
         var findings: [TideInsight] = []
         var paired: Set<Metric> = []
         if sleep.direction == .lower, energy.direction == .higher,

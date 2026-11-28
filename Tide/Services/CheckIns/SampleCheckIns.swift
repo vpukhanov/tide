@@ -1,10 +1,12 @@
 #if DEBUG
+import Foundation
 import SwiftData
 import TideShared
 
 @MainActor
 enum SampleCheckIns {
     static let isEnabled = CommandLine.arguments.contains("--sample-check-ins")
+    static let preferences = UserDefaults(suiteName: "ru.pukhanov.Tide.sample")!
 
     static func makeContainer() throws -> ModelContainer {
         let schema = Schema([CheckInRecord.self, ShownInsight.self])

@@ -9,8 +9,6 @@ struct TodaySummary: View {
     let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: TideSpacing.xl)
-
         VStack(alignment: .leading, spacing: TideSpacing.lg) {
             dateHeader
             status
@@ -27,11 +25,7 @@ struct TodaySummary: View {
         }
         .padding(TideSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            shape.fill(TidePalette.sea.gradient)
-            shape.fill(RadialGradient(colors: [TidePalette.foam.opacity(0.17), .clear],
-                                      center: .topTrailing, startRadius: 0, endRadius: 320))
-        }
+        .background { JournalCardBackground(cornerRadius: TideSpacing.xl) }
     }
 
     private var dateHeader: some View {

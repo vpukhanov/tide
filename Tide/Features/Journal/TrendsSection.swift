@@ -15,33 +15,30 @@ struct TrendsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.md) {
             TideSectionTitle("Trends")
-
-            if entries.isEmpty {
-                trendStatus("Trends appear after your first check-in.")
-            } else {
-                trendContent
-            }
+            trendContent
         }
     }
 
     @ViewBuilder
     private var trendContent: some View {
-        let records = entries.filter { days.contains($0.day) }
-        let selectedEntry = records.first { $0.day == selection.selectedDay }
+        let range = days
+        let series = JournalTrendSeries(entries: entries, days: range)
+        let selectedDay = selection.selectedDay
+        let selectedEntry = series.points.first { $0.id == selectedDay }?.entry
         let metrics = Metric.allCases.filter(selection.visibleMetrics.contains)
 
         dateRangeControl
 
-        if records.isEmpty {
+        if series.points.isEmpty {
             trendStatus("No check-ins in this range.")
         } else if metrics.isEmpty {
             trendStatus("Choose a metric to plot.")
         } else {
             ForEach(metrics) { metric in
-                MetricChart(metric: metric, days: days, records: records,
-                            selectedDay: selection.selectedDay, selectedEntry: selectedEntry, selection: $selection.selectedDate)
+                MetricChart(metric: metric, days: range, points: series.points,
+                            selectedDay: selectedDay, selectedEntry: selectedEntry, selection: $selection.selectedDate)
             }
-            if let selectedDay = selection.selectedDay {
+            if let selectedDay {
                 selectionButton(for: selectedDay, hasEntry: selectedEntry != nil)
             } else {
                 chartDates

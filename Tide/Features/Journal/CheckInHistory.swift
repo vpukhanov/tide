@@ -10,29 +10,19 @@ struct CheckInHistory: View {
     @Binding var monthAnchor: TideDay?
     let open: (TideDay) -> Void
 
-    private let calendar = TideDay.calendar
-
     var body: some View {
-        let first = entries.first?.day
-        let last = entries.last?.day
-        let months = month(containing: min(first ?? today, today)).start...month(containing: max(last ?? today, today)).start
-        let requestedMonth = month(containing: monthAnchor ?? today).start
-        let displayedMonth = min(max(requestedMonth, months.lowerBound), months.upperBound)
+        let month = CheckInHistoryMonth(entries: entries, today: today, anchor: monthAnchor)
 
-        return LazyVStack(alignment: .leading, spacing: 0) {
-            historyHeader(months: months, displayedMonth: displayedMonth)
+        LazyVStack(alignment: .leading, spacing: 0) {
+            historyHeader(month)
                 .padding(.bottom, TideSpacing.sm)
-            if let first, let last {
-                historyCards(in: displayedMonth, first: first, last: last)
-            } else {
-                historyStatus("No check-ins yet.")
-            }
+            historyCards(month.rows)
         }
     }
 
-    private func historyHeader(months: ClosedRange<Date>, displayedMonth: Date) -> some View {
+    private func historyHeader(_ month: CheckInHistoryMonth) -> some View {
         let title = TideSectionTitle("Check-ins")
-        let navigation = monthNavigation(in: months, displayedMonth: displayedMonth)
+        let navigation = monthNavigation(month)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: TideSpacing.sm) {
                 title.fixedSize(horizontal: true, vertical: false)
@@ -47,30 +37,25 @@ struct CheckInHistory: View {
         }
     }
 
-    private func monthNavigation(in months: ClosedRange<Date>, displayedMonth: Date) -> some View {
-        let previous = displayedMonth > months.lowerBound
-            ? calendar.date(byAdding: .month, value: -1, to: displayedMonth) : nil
-        let next = displayedMonth < months.upperBound
-            ? calendar.date(byAdding: .month, value: 1, to: displayedMonth) : nil
-        let monthDay = day(displayedMonth)
-
-        return HStack(spacing: 0) {
-            monthButton("Previous month", symbol: "chevron.backward", destination: previous)
-            Text(monthDay.formatted(.dateTime.month(.abbreviated).year()))
+    private func monthNavigation(_ month: CheckInHistoryMonth) -> some View {
+        HStack(spacing: 0) {
+            monthButton("Previous month", symbol: "chevron.backward", destination: month.previousMonth, in: month)
+            Text(month.displayedMonth.formatted(.dateTime.month(.abbreviated).year()))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(TidePalette.ink)
                 .multilineTextAlignment(.center)
                 .frame(minHeight: TideSpacing.touchTarget)
-                .accessibilityLabel(monthDay.formatted(.dateTime.month(.wide).year()))
-            monthButton("Next month", symbol: "chevron.forward", destination: next)
+                .accessibilityLabel(month.displayedMonth.formatted(.dateTime.month(.wide).year()))
+            monthButton("Next month", symbol: "chevron.forward", destination: month.nextMonth, in: month)
         }
     }
 
     @ViewBuilder
-    private func monthButton(_ label: LocalizedStringKey, symbol: String, destination: Date?) -> some View {
+    private func monthButton(_ label: LocalizedStringKey, symbol: String, destination: TideDay?,
+                             in month: CheckInHistoryMonth) -> some View {
         if let destination {
             Button {
-                monthAnchor = destination == month(containing: today).start ? nil : day(destination)
+                monthAnchor = month.anchor(for: destination)
             } label: {
                 Image(systemName: symbol)
                     .font(.subheadline.weight(.semibold))
@@ -89,27 +74,19 @@ struct CheckInHistory: View {
     }
 
     @ViewBuilder
-    private func historyCards(in displayedMonth: Date, first: TideDay, last: TideDay) -> some View {
-        let interval = month(containing: day(displayedMonth))
-        let start = max(first, day(interval.start))
-        let end = min(max(today, last), day(interval.end).adding(-1))
-        let monthEntries = entries.lazy.drop { $0.day < start }.prefix { $0.day <= end }
-        let entriesByDay = Dictionary(uniqueKeysWithValues: monthEntries.map { ($0.day, $0) })
-        let days = start <= end ? (0...start.distance(to: end)).map { end.adding(-$0) } : []
-        let visibleDays = days.filter { $0 < today || entriesByDay[$0] != nil }
-
-        if visibleDays.isEmpty {
-            historyStatus("No check-ins this month.")
+    private func historyCards(_ rows: [CheckInHistoryMonth.Row]) -> some View {
+        if rows.isEmpty {
+            Text("No check-ins this month.")
+                .font(.subheadline)
+                .foregroundStyle(TidePalette.secondary)
         } else {
             ViewThatFits(in: .horizontal) {
                 Grid(alignment: .topLeading, horizontalSpacing: TideSpacing.sm, verticalSpacing: TideSpacing.sm) {
-                    ForEach(Array(stride(from: 0, to: visibleDays.count, by: 2)), id: \.self) { index in
+                    ForEach(Array(stride(from: 0, to: rows.count, by: 2)), id: \.self) { index in
                         GridRow {
-                            let firstDay = visibleDays[index]
-                            card(firstDay, entry: entriesByDay[firstDay])
-                            if index + 1 < visibleDays.count {
-                                let secondDay = visibleDays[index + 1]
-                                card(secondDay, entry: entriesByDay[secondDay])
+                            card(rows[index])
+                            if index + 1 < rows.count {
+                                card(rows[index + 1])
                             } else {
                                 Color.clear
                                     .frame(maxWidth: .infinity)
@@ -122,31 +99,17 @@ struct CheckInHistory: View {
                 .frame(minWidth: 2 * minimumCardWidth + TideSpacing.sm)
 
                 LazyVStack(spacing: TideSpacing.sm) {
-                    ForEach(visibleDays, id: \.self) { day in
-                        card(day, entry: entriesByDay[day])
+                    ForEach(rows) { row in
+                        card(row)
                     }
                 }
             }
         }
     }
 
-    private func month(containing day: TideDay) -> DateInterval {
-        calendar.dateInterval(of: .month, for: day.chartDate)!
-    }
-
-    private func day(_ date: Date) -> TideDay {
-        TideDay(date, in: calendar.timeZone)
-    }
-
-    private func historyStatus(_ message: LocalizedStringKey) -> some View {
-        Text(message)
-            .font(.subheadline)
-            .foregroundStyle(TidePalette.secondary)
-    }
-
-    private func card(_ day: TideDay, entry: CheckIn?) -> some View {
-        CheckInHistoryCard(day: day, entry: entry, isSelected: day == selectedDay) {
-            open(day)
+    private func card(_ row: CheckInHistoryMonth.Row) -> some View {
+        CheckInHistoryCard(day: row.day, entry: row.entry, isSelected: row.day == selectedDay) {
+            open(row.day)
         }
     }
 }

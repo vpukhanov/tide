@@ -60,6 +60,10 @@ public enum Metric: String, CaseIterable, Identifiable, Sendable {
 
     public var unitChange: Double { self == .sleep ? 60 : 1 }
 
+    public var validValues: ClosedRange<Int> {
+        self == .sleep ? 0...(24 * 60) : 1...levels.count
+    }
+
     public func display(_ value: Double) -> String {
         if self == .sleep {
             return Self.duration(Int(value.rounded()))

@@ -8,7 +8,8 @@ struct TideApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TideRootView(store: delegate.store, reminder: delegate.reminder, usesSampleData: delegate.usesSampleData)
+            TideRootView(workflow: delegate.checkIns, health: delegate.health, reminder: delegate.reminder)
+                .defaultAppStorage(delegate.preferences)
         }
     }
 }
@@ -30,7 +31,28 @@ final class TideAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
         #endif
         return CheckInStore()
     }()
-    lazy var reminder = DailyReminder(store: store)
+    lazy var preferences: UserDefaults = {
+        #if DEBUG
+        if usesSampleData { return SampleCheckIns.preferences }
+        #endif
+        return .standard
+    }()
+    lazy var reminder: DailyReminder = {
+        #if DEBUG
+        if usesSampleData { return DailyReminder.sample(store: store, defaults: preferences) }
+        #endif
+        return DailyReminder(store: store, defaults: preferences)
+    }()
+    lazy var health: any CheckInHealthAccess = {
+        #if DEBUG
+        if usesSampleData {
+            return SampleHealthAccess(sleepImportEnabled: preferences.bool(forKey: HealthPreference.importSleep))
+        }
+        #endif
+        return HealthAccess()
+    }()
+    lazy var checkIns = CheckInWorkflow(store: store, didSaveCheckIn: reminder.checkInSaved,
+                                        refreshReminders: reminder.refresh, writeMood: health.shareMood)
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {

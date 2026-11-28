@@ -12,7 +12,14 @@ protocol SleepHealthAccess {
 }
 
 @MainActor
-final class HealthAccess: SleepHealthAccess {
+protocol CheckInHealthAccess: SleepHealthAccess {
+    var isAvailable: Bool { get }
+    func requestMoodAccess() async throws
+    func shareMood(_ entry: CheckIn) async throws
+}
+
+@MainActor
+final class HealthAccess: CheckInHealthAccess {
     enum AccessError: Error {
         case unavailable, moodSharingDenied
     }

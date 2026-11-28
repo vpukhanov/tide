@@ -57,6 +57,16 @@ struct InsightEngineTests {
         #expect(findings.map(\.id) == ["sleep-energy"])
     }
 
+    @Test func reportsBothMoodAndRestednessPairingsBeforeSingleMetricChanges() {
+        let earlier = (-27 ... -14).map { makeCheckIn(on: today.adding($0), restedness: 3) }
+        let recent = (-13 ... 0).map {
+            makeCheckIn(on: today.adding($0), mood: 2, energy: 2, irritability: 3, restedness: 3, sleep: 420)
+        }
+        let findings = InsightEngine.observations(in: earlier + recent, through: today)
+
+        #expect(findings.map(\.id) == ["mood-energy", "sleep-restedness", "irritability-higher"])
+    }
+
     @Test func reportsSeparateChangesWhenTheyRarelyCoincide() {
         let recent = (-13...0).enumerated().map { index, offset in
             makeCheckIn(on: today.adding(offset), energy: index % 7 >= 2 ? 4 : 3,

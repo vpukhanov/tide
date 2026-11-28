@@ -21,9 +21,7 @@ struct EmptyJournalView: View {
     }
 
     private var welcomeCard: some View {
-        let shape = RoundedRectangle(cornerRadius: TideSpacing.xxl)
-
-        return VStack(alignment: .leading, spacing: TideSpacing.xl) {
+        VStack(alignment: .leading, spacing: TideSpacing.xl) {
             HStack {
                 Image(systemName: "water.waves")
                     .font(.title2.weight(.medium))
@@ -60,11 +58,7 @@ struct EmptyJournalView: View {
         }
         .padding(TideSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            shape.fill(TidePalette.sea.gradient)
-            shape.fill(RadialGradient(colors: [TidePalette.foam.opacity(0.17), .clear],
-                                      center: .topTrailing, startRadius: 0, endRadius: 320))
-        }
+        .background { JournalCardBackground(cornerRadius: TideSpacing.xxl) }
     }
 
     private var settingsButton: some View {

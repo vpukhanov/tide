@@ -1,4 +1,5 @@
 import Foundation
+import TideShared
 
 enum SleepSession {
     /// Merge overlapping records and then group sleep stages into a single sleep period.
@@ -29,6 +30,6 @@ enum SleepSession {
         let main = sessions.filter { day.contains($0.end) }.max {
             ($0.asleep, $0.end) < ($1.asleep, $1.end)
         }
-        return main.map { min(1440, max(1, Int(($0.asleep / 60).rounded()))) }
+        return main.map { min(Metric.sleep.validValues.upperBound, max(1, Int(($0.asleep / 60).rounded()))) }
     }
 }

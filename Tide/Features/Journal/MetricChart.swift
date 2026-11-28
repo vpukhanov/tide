@@ -6,42 +6,30 @@ struct MetricChart: View {
     @ScaledMetric(relativeTo: .caption2) private var axisLabelWidth = 26.0
     @ScaledMetric(relativeTo: .caption2) private var plotHeight = 87.0
 
-    struct Point: Identifiable {
-        let entry: CheckIn
-        let segment: Int
-        var id: TideDay { entry.day }
-    }
-
     let metric: Metric
     let days: ClosedRange<TideDay>
-    let records: [CheckIn]
+    let points: [JournalTrendSeries.Point]
     let selectedDay: TideDay?
     let selectedEntry: CheckIn?
     @Binding var selection: Date?
 
-    private var points: [Point] {
-        var segment = 0
-        var previous: TideDay?
-        return records.map { entry in
-            if let previous, previous.distance(to: entry.day) > 1 { segment += 1 }
-            previous = entry.day
-            return Point(entry: entry, segment: segment)
-        }
-    }
-
     private var yTicks: [Double] {
+        let range = metric.validValues
         guard metric == .sleep else {
-            return [1, 3, Double(metric.levels.count)]
+            return [Double(range.lowerBound), 3, Double(range.upperBound)]
         }
-        let values = records.map { value($0) }
-        let minimum = values.min() ?? 0
-        let maximum = values.max() ?? 24
-        let low = max(0, (minimum / 2).rounded(.down) * 2 - 2)
-        let high = min(24, max(low + 4, (maximum / 2).rounded(.up) * 2 + 2))
+        let minimumHours = Double(range.lowerBound) / 60
+        let maximumHours = Double(range.upperBound) / 60
+        let values = points.map { value($0.entry) }
+        let minimum = values.min() ?? minimumHours
+        let maximum = values.max() ?? maximumHours
+        let low = max(minimumHours, (minimum / 2).rounded(.down) * 2 - 2)
+        let high = min(maximumHours, max(low + 4, (maximum / 2).rounded(.up) * 2 + 2))
         return [low, (low + high) / 2, high]
     }
 
     var body: some View {
+        let ticks = yTicks
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
             metricHeading
                 .font(.subheadline.weight(.semibold))
@@ -70,10 +58,10 @@ struct MetricChart: View {
             }
             .chartXScale(domain: days.lowerBound.chartDate.addingTimeInterval(-43200)
                          ... days.upperBound.chartDate.addingTimeInterval(43200))
-            .chartYScale(domain: (yTicks.first! - 0.15)...(yTicks.last! + 0.15))
+            .chartYScale(domain: (ticks.first! - 0.15)...(ticks.last! + 0.15))
             .chartXSelection(value: $selection)
             .chartYAxis {
-                AxisMarks(position: .leading, values: yTicks) { tick in
+                AxisMarks(position: .leading, values: ticks) { tick in
                     AxisGridLine().foregroundStyle(TidePalette.stroke)
                     AxisValueLabel {
                         if let amount = tick.as(Double.self) {

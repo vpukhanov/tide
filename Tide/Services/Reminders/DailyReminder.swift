@@ -19,7 +19,7 @@ final class DailyReminder {
 
     private let store: CheckInStore
     private let defaults: UserDefaults
-    private let center = UNUserNotificationCenter.current()
+    private let center: any ReminderNotificationCenter
     private var updateTask: Task<Void, Never>?
     private var needsUpdate = false
 
@@ -41,14 +41,25 @@ final class DailyReminder {
         }
     }
 
-    init(store: CheckInStore, defaults: UserDefaults = .standard) {
+    convenience init(store: CheckInStore, defaults: UserDefaults = .standard) {
+        self.init(store: store, defaults: defaults, center: UNUserNotificationCenter.current())
+    }
+
+    private init(store: CheckInStore, defaults: UserDefaults, center: any ReminderNotificationCenter) {
         self.store = store
         self.defaults = defaults
+        self.center = center
         isEnabled = defaults.bool(forKey: Self.enabledKey)
         isTimeSensitive = defaults.bool(forKey: Self.timeSensitiveKey)
         let savedTime = defaults.object(forKey: Self.timeKey).map { _ in defaults.integer(forKey: Self.timeKey) }
         minuteOfDay = savedTime.flatMap { (0..<24 * 60).contains($0) ? $0 : nil } ?? 20 * 60
     }
+
+    #if DEBUG
+    static func sample(store: CheckInStore, defaults: UserDefaults) -> DailyReminder {
+        DailyReminder(store: store, defaults: defaults, center: SampleReminderNotificationCenter())
+    }
+    #endif
 
     func setEnabled(_ enabled: Bool) {
         guard enabled != isEnabled else { return }
@@ -116,9 +127,9 @@ final class DailyReminder {
             return
         }
 
-        let settings = await center.notificationSettings()
+        let authorizationStatus = await center.reminderAuthorizationStatus()
         guard !needsUpdate else { return }
-        switch settings.authorizationStatus {
+        switch authorizationStatus {
         case .authorized, .provisional, .ephemeral:
             break
         case .notDetermined:

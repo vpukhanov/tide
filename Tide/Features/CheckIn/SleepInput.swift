@@ -10,7 +10,7 @@ struct SleepInput: View {
 
     private var newEntrySleep: Binding<Int?>? { isNewEntry ? $minutes : nil }
 
-    init(day: TideDay, health: HealthAccess, isNewEntry: Bool, minutes: Binding<Int?>) {
+    init(day: TideDay, health: any SleepHealthAccess, isNewEntry: Bool, minutes: Binding<Int?>) {
         self.isNewEntry = isNewEntry
         _minutes = minutes
         _sleepImport = State(initialValue: SleepImport(day: day, health: health))

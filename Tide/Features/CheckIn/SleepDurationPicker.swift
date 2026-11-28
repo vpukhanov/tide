@@ -9,6 +9,11 @@ struct SleepDurationPicker: View {
     @State private var hours: Int
     @State private var minutes: Int
 
+    private var validHours: ClosedRange<Int> {
+        let range = Metric.sleep.validValues
+        return (range.lowerBound / 60)...(range.upperBound / 60)
+    }
+
     init(initialMinutes: Int?, apply: @escaping (Int) -> Void) {
         let duration = initialMinutes ?? 8 * 60
         _hours = State(initialValue: duration / 60)
@@ -21,12 +26,12 @@ struct SleepDurationPicker: View {
             VStack(alignment: .leading, spacing: TideSpacing.lg) {
                 HStack(spacing: 0) {
                     Picker("Hours", selection: $hours) {
-                        ForEach(0...24, id: \.self) { Text("\($0) hr").tag($0) }
+                        ForEach(validHours, id: \.self) { Text("\($0) hr").tag($0) }
                     }
                     Picker("Minutes", selection: $minutes) {
                         ForEach(0..<60, id: \.self) { Text("\($0) min").tag($0) }
                     }
-                    .disabled(hours == 24)
+                    .disabled(hours == validHours.upperBound)
                 }
                 .pickerStyle(.wheel)
                 Button {
@@ -48,7 +53,7 @@ struct SleepDurationPicker: View {
             .frame(maxWidth: .infinity)
         }
         .onChange(of: hours) { _, value in
-            if value == 24 { minutes = 0 }
+            if value == validHours.upperBound { minutes = 0 }
         }
         .background(TidePalette.paper.ignoresSafeArea())
         .navigationTitle("Sleep duration")

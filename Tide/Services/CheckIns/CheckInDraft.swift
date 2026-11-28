@@ -39,11 +39,11 @@ struct CheckInDraft: Equatable {
     var remaining: Int { Metric.allCases.count { self[$0] == nil } }
 
     func entry(for day: TideDay, revision: Int) -> CheckIn? {
-        guard let mood, (1...5).contains(mood),
-              let energy, (1...5).contains(energy),
-              let irritability, (1...5).contains(irritability),
-              let restedness, (1...4).contains(restedness),
-              let sleep, (0...1440).contains(sleep) else { return nil }
+        guard let mood, Metric.mood.validValues.contains(mood),
+              let energy, Metric.energy.validValues.contains(energy),
+              let irritability, Metric.irritability.validValues.contains(irritability),
+              let restedness, Metric.restedness.validValues.contains(restedness),
+              let sleep, Metric.sleep.validValues.contains(sleep) else { return nil }
         return CheckIn(day: day, mood: mood, energy: energy, irritability: irritability,
                        restedness: restedness, sleep: sleep, revision: revision)
     }

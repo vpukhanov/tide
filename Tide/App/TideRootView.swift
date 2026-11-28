@@ -16,19 +16,21 @@ struct TideRootView: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(HealthPreference.shareMood) private var shareMood = false
-    let store: CheckInStore
+    let workflow: CheckInWorkflow
+    let health: any CheckInHealthAccess
     let reminder: DailyReminder
-    let usesSampleData: Bool
     private let route = CheckInRoute.shared
 
-    @State private var health = HealthAccess()
     @State private var today = TideDay.today
     @State private var sheet: Sheet?
-    @State private var highlight: TideInsight?
+    @State private var highlightedInsightID: TideInsight.ID?
     @State private var moodShareFailed = false
+
+    private var store: CheckInStore { workflow.store }
 
     var body: some View {
         let entries = store.entries
+        let insights = JournalInsights(entries: entries, today: today, highlightedID: highlightedInsightID)
         Group {
             if store.loadFailed {
                 ContentUnavailableView {
@@ -48,7 +50,7 @@ struct TideRootView: View {
             } else {
                 NavigationStack {
                     JournalView(entries: entries, today: today, todayEntry: store[today],
-                                highlight: highlight,
+                                insights: insights,
                                 checkIn: openToday,
                                 openCheckIn: { sheet = .editor($0) },
                                 openSettings: { sheet = .settings })
@@ -91,30 +93,24 @@ struct TideRootView: View {
         .onChange(of: store.remoteChangeCount) { _, _ in
             refreshDay()
         }
+        .onChange(of: insights.highlight?.id) { _, id in
+            if id == nil { highlightedInsightID = nil }
+        }
         .onChange(of: route.isOpenRequested, initial: true) {
             openRequestedCheckIn()
         }
     }
 
     private func save(_ draft: CheckInDraft, on day: TideDay) throws {
-        let result = try store.save(draft, on: day, today: .today)
-        if !usesSampleData { reminder.checkInSaved(on: day) }
+        let current = TideDay.today
+        let result = try workflow.save(draft, on: day, today: current, shareMood: shareMood) {
+            moodShareFailed = true
+        }
+        updateDisplayedDay(current)
         if let observation = result.highlight {
-            highlight = observation
-        } else if let displayed = highlight {
-            highlight = InsightEngine.observations(in: store.entries, through: .today)
-                .first { $0.id == displayed.id }
+            highlightedInsightID = observation.id
         }
         sheet = nil
-        if shareMood, !usesSampleData {
-            Task {
-                do {
-                    try await health.shareMood(result.entry)
-                } catch {
-                    moodShareFailed = true
-                }
-            }
-        }
     }
 
     private func openToday() {
@@ -132,13 +128,12 @@ struct TideRootView: View {
     }
 
     private func refreshDay() {
-        store.reload()
-        let current = TideDay.today
-        if current != today {
-            today = current
-            highlight = nil
-        }
-        store.refreshWidget(on: current)
-        if !usesSampleData { reminder.refresh() }
+        updateDisplayedDay(workflow.refresh())
+    }
+
+    private func updateDisplayedDay(_ current: TideDay) {
+        guard current != today else { return }
+        today = current
+        highlightedInsightID = nil
     }
 }
