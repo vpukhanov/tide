@@ -12,7 +12,6 @@ struct CheckInEditor: View {
 
     @State private var draft: CheckInDraft
     @State private var saveFailed = false
-    @State private var confirmingDiscard = false
 
     init(day: TideDay, entry: CheckIn?, health: any SleepHealthAccess, save: @escaping (CheckInDraft) throws -> Void) {
         self.day = day
@@ -39,14 +38,10 @@ struct CheckInEditor: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel", action: cancelEditing)
+                Button("Cancel") { dismiss() }
             }
         }
         .interactiveDismissDisabled(hasChanges)
-        .confirmationDialog("Discard changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-            Button("Discard Changes", role: .destructive) { dismiss() }
-            Button("Keep Editing", role: .cancel) {}
-        }
         .alert("Check-in couldn’t be saved", isPresented: $saveFailed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -109,14 +104,6 @@ struct CheckInEditor: View {
         .frame(maxWidth: .infinity)
         .background(TidePalette.paper)
         .overlay(alignment: .top) { TideDivider() }
-    }
-
-    private func cancelEditing() {
-        if hasChanges {
-            confirmingDiscard = true
-        } else {
-            dismiss()
-        }
     }
 
     private func saveDraft() {

@@ -262,26 +262,6 @@
         }
       }
     },
-    "Discard Changes" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить изменения"
-          }
-        }
-      }
-    },
-    "Discard changes?" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить изменения?"
-          }
-        }
-      }
-    },
     "Done" : {
       "localizations" : {
         "ru" : {
@@ -438,16 +418,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дневник"
-          }
-        }
-      }
-    },
-    "Keep Editing" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Продолжить редактирование"
           }
         }
       }
