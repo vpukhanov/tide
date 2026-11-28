@@ -5,15 +5,13 @@ import TideShared
 @MainActor
 protocol SleepHealthAccess {
     func sleepAccessRequestStatus() async throws -> HKAuthorizationRequestStatus
-    func requestSleepAccess() async throws
-    func hasReadableSleepSample() async throws -> Bool
-    func hasLimitedSleepReadAccess() async throws -> Bool
     func sleepMinutes(for day: TideDay) async throws -> Int?
 }
 
 @MainActor
 protocol CheckInHealthAccess: SleepHealthAccess {
     var isAvailable: Bool { get }
+    func requestSleepAccess() async throws
     func requestMoodAccess() async throws
     func shareMood(_ entry: CheckIn) async throws
 }
@@ -38,17 +36,6 @@ final class HealthAccess: CheckInHealthAccess {
     func requestSleepAccess() async throws {
         guard isAvailable else { throw AccessError.unavailable }
         try await store.requestAuthorization(toShare: [], read: [sleepType])
-    }
-
-    func hasReadableSleepSample() async throws -> Bool {
-        let predicate = HKSamplePredicate.categorySample(type: sleepType)
-        let query = HKSampleQueryDescriptor(predicates: [predicate], sortDescriptors: [], limit: 1)
-        return try await !query.result(for: store).isEmpty
-    }
-
-    func hasLimitedSleepReadAccess() async throws -> Bool {
-        let authorizationDates = try await store.earliestAuthorizedSampleDate(for: [sleepType])
-        return authorizationDates[sleepType] != nil
     }
 
     func requestMoodAccess() async throws {

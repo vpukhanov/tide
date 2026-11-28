@@ -20,7 +20,7 @@ struct SleepInput: View {
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
             MetricQuestionHeader(metric: .sleep)
             NavigationLink {
-                SleepDurationPicker(initialMinutes: minutes, apply: applyManualDuration)
+                SleepDurationPicker(initialMinutes: minutes) { minutes = $0 }
             } label: {
                 HStack(spacing: TideSpacing.md) {
                     Group {
@@ -42,43 +42,9 @@ struct SleepInput: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("sleep-manual")
-
-            if sleepImport.canRequestSleepAccess {
-                TideDivider()
-                Button(action: requestSleepImport) {
-                    Label("Import from Apple Health", systemImage: "heart.text.clipboard")
-                        .font(.subheadline.weight(.medium))
-                        .frame(minHeight: TideSpacing.touchTarget)
-                        .contentShape(.rect)
-                }
-                .disabled(sleepImport.requestingSleepAccess)
-            }
-            if let feedback = sleepImport.feedback {
-                importFeedback(feedback)
-                    .font(.footnote)
-                    .foregroundStyle(TidePalette.secondary)
-            }
         }
-        .task { await sleepImport.prepare(automaticallyImport: $automaticallyImportSleep, newEntrySleep: newEntrySleep) }
-    }
-
-    @ViewBuilder
-    private func importFeedback(_ feedback: SleepImport.Feedback) -> some View {
-        switch feedback {
-        case .imported: Label("From Apple Health", systemImage: "checkmark.circle")
-        case .noSleep: Text("No sleep was available for this date.")
-        case .failed: Text("Sleep couldn’t be imported.")
-        }
-    }
-
-    private func applyManualDuration(_ duration: Int) {
-        minutes = duration
-        sleepImport.clearFeedback()
-    }
-
-    private func requestSleepImport() {
-        Task {
-            await sleepImport.request(automaticallyImport: $automaticallyImportSleep, newEntrySleep: newEntrySleep)
+        .task {
+            await sleepImport.importIfNeeded(automaticallyImport: automaticallyImportSleep, newEntrySleep: newEntrySleep)
         }
     }
 }

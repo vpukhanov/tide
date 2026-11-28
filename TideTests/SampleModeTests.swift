@@ -26,7 +26,6 @@ struct SampleModeTests {
 
         try await health.requestSleepAccess()
         #expect(try await health.sleepAccessRequestStatus() == .unnecessary)
-        #expect(try await health.hasReadableSleepSample())
         #expect(try await health.sleepMinutes(for: day) == 420)
 
         try await health.requestMoodAccess()
@@ -35,9 +34,10 @@ struct SampleModeTests {
 
     @Test func sampleHealthRespectsAnEnabledImportPreferenceOnLaunch() async throws {
         let health = SampleHealthAccess(sleepImportEnabled: true)
+        let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
 
         #expect(try await health.sleepAccessRequestStatus() == .unnecessary)
-        #expect(try await health.hasReadableSleepSample())
+        #expect(try await health.sleepMinutes(for: day) == 420)
     }
 }
 #endif

@@ -425,16 +425,6 @@
         }
       }
     },
-    "From Apple Health" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Из приложения «Здоровье»"
-          }
-        }
-      }
-    },
     "Get a reminder if you haven’t checked in that day." : {
       "localizations" : {
         "ru" : {
@@ -481,16 +471,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Импорт сна"
-          }
-        }
-      }
-    },
-    "Import from Apple Health" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импортировать из приложения «Здоровье»"
           }
         }
       }
@@ -725,16 +705,6 @@
         }
       }
     },
-    "No sleep was available for this date." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "За этот день нет данных о сне."
-          }
-        }
-      }
-    },
     "OK" : {
       "localizations" : {
         "ru" : {
@@ -925,16 +895,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сон и отдых"
-          }
-        }
-      }
-    },
-    "Sleep couldn’t be imported." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось импортировать данные о сне."
           }
         }
       }
