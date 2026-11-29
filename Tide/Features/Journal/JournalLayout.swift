@@ -1,68 +1,37 @@
-import SwiftUI
-import TideShared
+import CoreGraphics
 
-struct JournalLayout<Primary: View, Secondary: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private let minimumTrendsWidth: CGFloat = 300
-    private let minimumCheckInsWidth: CGFloat = 220
-    @ViewBuilder let primary: (_ showCheckIns: Bool, _ inset: CGFloat) -> Primary
-    @ViewBuilder let secondary: (_ inset: CGFloat) -> Secondary
-
-    var body: some View {
-        GeometryReader { geometry in
-            if let fold = geometry.reservedRegions(kind: .division).first(where: {
-                $0.frame.height > $0.frame.width && $0.frame.minX > 0
-                    && $0.frame.maxX < geometry.size.width
-            }) {
-                foldedLayout(width: geometry.size.width, fold: fold)
-            } else {
-                flatLayout(width: geometry.size.width)
-            }
-        }
+enum JournalLayout: Equatable {
+    struct Fold {
+        let leadingWidth: CGFloat
+        let trailingWidth: CGFloat
     }
 
-    @ViewBuilder
-    private func flatLayout(width: CGFloat) -> some View {
+    case stacked
+    case columns(contentWidth: CGFloat, historyWidth: CGFloat)
+    case acrossFold
+    case besideFold(width: CGFloat, leading: Bool)
+
+    init(width: CGFloat, fold: Fold?, usesAccessibilityText: Bool) {
+        let minimumHistoryWidth: CGFloat = 220
+        if let fold {
+            let padding = TideSpacing.lg * 2
+            if !usesAccessibilityText, fold.leadingWidth >= 260 + padding,
+               fold.trailingWidth >= minimumHistoryWidth + padding {
+                self = .acrossFold
+            } else {
+                self = .besideFold(width: max(fold.leadingWidth, fold.trailingWidth),
+                                   leading: fold.leadingWidth >= fold.trailingWidth)
+            }
+            return
+        }
+
         let contentWidth = min(max(0, width - TideSpacing.gutter * 2), 1_240)
         let paneWidth = contentWidth - TideSpacing.xl * 2 - 1
-        if !typeSize.isAccessibilitySize, paneWidth >= minimumTrendsWidth + minimumCheckInsWidth {
-            let listWidth = min(max(paneWidth * 0.38, minimumCheckInsWidth), 390)
-            HStack(alignment: .top, spacing: TideSpacing.xl) {
-                primary(false, 0)
-                Rectangle()
-                    .fill(TidePalette.stroke)
-                    .frame(width: 1)
-                    .accessibilityHidden(true)
-                secondary(0)
-                    .frame(width: listWidth)
-            }
-            .frame(width: contentWidth)
-            .frame(maxWidth: .infinity)
+        let minimumTrendsWidth: CGFloat = 300
+        if !usesAccessibilityText, paneWidth >= minimumTrendsWidth + minimumHistoryWidth {
+            self = .columns(contentWidth: contentWidth, historyWidth: min(max(paneWidth * 0.38, minimumHistoryWidth), 390))
         } else {
-            primary(true, TideSpacing.gutter)
-        }
-    }
-
-    @ViewBuilder
-    private func foldedLayout(width: CGFloat, fold: ReservedRegion) -> some View {
-        let leadingWidth = fold.frame.minX - fold.margins.leading
-        let trailingWidth = width - fold.frame.maxX - fold.margins.trailing
-        let inset = TideSpacing.lg
-        let minimumFoldedTrendsWidth: CGFloat = 260
-        if !typeSize.isAccessibilitySize,
-           leadingWidth >= minimumFoldedTrendsWidth + inset * 2,
-           trailingWidth >= minimumCheckInsWidth + inset * 2 {
-            ArrangementView {
-                primary(false, inset)
-            } secondary: {
-                secondary(inset)
-            }
-            .arrangementViewStyle(.split.axes(.horizontal))
-        } else {
-            primary(true, inset)
-                .frame(width: max(leadingWidth, trailingWidth))
-                .frame(maxWidth: .infinity, alignment: leadingWidth >= trailingWidth ? .leading : .trailing)
+            self = .stacked
         }
     }
 }

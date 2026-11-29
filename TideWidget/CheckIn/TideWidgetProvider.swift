@@ -4,12 +4,12 @@ import WidgetKit
 
 struct TideWidgetEntry: TimelineEntry {
     let date: Date
-    let complete: Bool
+    let saved: Bool
 }
 
 struct TideWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> TideWidgetEntry {
-        TideWidgetEntry(date: .now, complete: false)
+        TideWidgetEntry(date: .now, saved: false)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TideWidgetEntry) -> Void) {
@@ -24,6 +24,6 @@ struct TideWidgetProvider: TimelineProvider {
     }
 
     private func entry(at date: Date) -> TideWidgetEntry {
-        TideWidgetEntry(date: date, complete: CheckInWidgetState.isComplete(on: TideDay(date)))
+        TideWidgetEntry(date: date, saved: CheckInWidgetState.isSaved(on: TideDay(date)))
     }
 }

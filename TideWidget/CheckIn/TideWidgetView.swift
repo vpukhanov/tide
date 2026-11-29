@@ -21,8 +21,8 @@ struct TideWidgetView: View {
                     .font(.system(.title2, design: .serif))
                     .foregroundStyle(.white)
                     .minimumScaleFactor(0.75)
-                Label(entry.complete ? "Saved today" : "Ready to log",
-                      systemImage: entry.complete ? "checkmark.circle" : "arrow.up.right")
+                Label(entry.saved ? "Saved today" : "Ready to log",
+                      systemImage: entry.saved ? "checkmark.circle" : "arrow.up.right")
                     .font(.caption)
                     .foregroundStyle(TidePalette.foam)
                     .lineLimit(1)

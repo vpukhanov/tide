@@ -5,6 +5,7 @@ struct CheckInHistoryMonth {
     struct Row: Identifiable {
         let day: TideDay
         let entry: CheckIn?
+        let isReadOnly: Bool
         var id: TideDay { day }
     }
 
@@ -14,6 +15,7 @@ struct CheckInHistoryMonth {
     let rows: [Row]
     private let currentMonth: TideDay
 
+    /// Entries are unique by day and ordered from oldest to newest.
     init(entries: [CheckIn], today: TideDay, anchor: TideDay?) {
         let calendar = TideDay.calendar
         func day(_ date: Date) -> TideDay { TideDay(date, in: calendar.timeZone) }
@@ -51,7 +53,7 @@ struct CheckInHistoryMonth {
             let rowDay = end.adding(-offset)
             let entry = entriesByDay[rowDay]
             guard rowDay < today || entry != nil else { return nil }
-            return Row(day: rowDay, entry: entry)
+            return Row(day: rowDay, entry: entry, isReadOnly: rowDay > today)
         }
     }
 

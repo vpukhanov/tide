@@ -47,16 +47,6 @@
         }
       }
     },
-    "Between %@ and %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Промежуточное значение: %1$@ / %2$@"
-          }
-        }
-      }
-    },
     "Completely" : {
       "localizations" : {
         "ru" : {

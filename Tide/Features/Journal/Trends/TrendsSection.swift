@@ -3,17 +3,15 @@ import TideShared
 
 struct TrendsSection: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var controlsHeight: CGFloat = 0
-    @State private var chartStackHeight: CGFloat = 0
 
     let entries: [CheckIn]
     let today: TideDay
     let viewportHeight: CGFloat
-    @Binding var selection: JournalTrendSelection
+    let visibleMetrics: Set<Metric>
+    let cursor: JournalDaySelection
+    @Binding var period: JournalTrendPeriod
 
-    private var days: ClosedRange<TideDay> {
-        selection.range(through: today, earliest: entries.first?.day)
-    }
+    @State private var controlsHeight: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.md) {
@@ -30,33 +28,15 @@ struct TrendsSection: View {
 
     @ViewBuilder
     private var trendContent: some View {
-        let range = days
+        let range = period.range(through: today, earliest: entries.first?.day)
         let series = JournalTrendSeries(entries: entries, days: range)
-        let selectedDay = selection.selectedDay
-        let selectedEntry = series.entries.first { $0.day == selectedDay }
-        let metrics = Metric.allCases.filter(selection.visibleMetrics.contains)
-
-        if series.entries.isEmpty {
+        if series.isEmpty {
             trendStatus("No check-ins in this range.")
-        } else if metrics.isEmpty {
+        } else if visibleMetrics.isEmpty {
             trendStatus("Choose a metric to plot.")
         } else {
-            if viewportHeight > 0, controlsHeight + TideSpacing.md + chartStackHeight > viewportHeight {
-                chartDates.accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: TideSpacing.md) {
-                ForEach(metrics) { metric in
-                    MetricChart(metric: metric, days: range, points: series.points(for: metric),
-                                selectedDay: selectedDay, selectedEntry: selectedEntry,
-                                selection: $selection.selectedDate)
-                }
-                chartDates
-            }
-            .onGeometryChange(for: CGFloat?.self) { geometry in
-                selectedDay == nil ? geometry.size.height : nil
-            } action: { height in
-                if let height { chartStackHeight = height }
-            }
+            TrendCharts(series: series, dates: JournalChartDates(days: range), visibleMetrics: visibleMetrics,
+                        cursor: cursor, viewportHeight: viewportHeight, controlsHeight: controlsHeight)
         }
     }
 
@@ -72,12 +52,50 @@ struct TrendsSection: View {
     }
 
     private var periodPicker: some View {
-        Picker("Chart date range", selection: $selection.period) {
-            ForEach(JournalTrendSelection.Period.allCases) { Text($0.title).tag($0) }
+        Picker("Chart date range", selection: $period) {
+            ForEach(JournalTrendPeriod.allCases) { Text($0.title).tag($0) }
+        }
+    }
+
+    private func trendStatus(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(TidePalette.secondary)
+    }
+}
+
+private struct TrendCharts: View {
+    let series: JournalTrendSeries
+    let dates: JournalChartDates
+    let visibleMetrics: Set<Metric>
+    let cursor: JournalDaySelection
+    let viewportHeight: CGFloat
+    let controlsHeight: CGFloat
+
+    @State private var chartStackHeight: CGFloat = 0
+
+    var body: some View {
+        let selectedDay = cursor.selectedDay
+        let selectedEntry = selectedDay.flatMap { series[$0] }
+        if viewportHeight > 0, controlsHeight + TideSpacing.md + chartStackHeight > viewportHeight {
+            chartDates.accessibilityHidden(true)
+        }
+        VStack(alignment: .leading, spacing: TideSpacing.md) {
+            ForEach(series.plots.filter { visibleMetrics.contains($0.metric) }) { plot in
+                MetricChart(plot: plot, dates: dates, selectedDay: selectedDay, selectedEntry: selectedEntry,
+                            selectDay: cursor.select)
+            }
+            chartDates
+        }
+        .onGeometryChange(for: CGFloat?.self) { geometry in
+            selectedDay == nil ? geometry.size.height : nil
+        } action: { height in
+            if let height { chartStackHeight = height }
         }
     }
 
     private var chartDates: some View {
+        let days = dates.days
         let style: Date.FormatStyle = days.lowerBound.year == days.upperBound.year
             ? .dateTime.month(.abbreviated).day()
             : .dateTime.month(.abbreviated).day().year()
@@ -98,11 +116,5 @@ struct TrendsSection: View {
         .foregroundStyle(TidePalette.secondary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(days.dateRangeLabel)
-    }
-
-    private func trendStatus(_ text: LocalizedStringKey) -> some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(TidePalette.secondary)
     }
 }

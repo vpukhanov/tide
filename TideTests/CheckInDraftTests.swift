@@ -21,7 +21,6 @@ struct CheckInDraftTests {
         let entry = try #require(draft.entry(for: day, revision: 42))
         #expect(entry == CheckIn(day: day, mood: 1, energy: 5, irritability: 4,
                                  restedness: 3, sleep: 0, revision: 42))
-        #expect(entry.id == day)
         #expect(CheckInDraft(entry) == draft)
     }
 
@@ -79,5 +78,10 @@ struct CheckInDraftTests {
         let entry = try #require(draft.entry(for: day, revision: 2))
         #expect(entry[.restedness] == 4)
         #expect(entry[.sleep] == 1440)
+    }
+
+    @Test(arguments: [Metric.mood, .energy, .irritability, .restedness])
+    func everyValidLevelHasALabel(_ metric: Metric) {
+        #expect(metric.validValues.count == metric.levels.count)
     }
 }

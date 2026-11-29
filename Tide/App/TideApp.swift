@@ -1,6 +1,7 @@
 import SwiftUI
 import TideShared
 import UserNotifications
+import WidgetKit
 
 @main
 struct TideApp: App {
@@ -26,7 +27,7 @@ final class TideAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
     lazy var store: CheckInStore = {
         #if DEBUG
         if usesSampleData {
-            return CheckInStore(makeContainer: SampleCheckIns.makeContainer, publishWidgetState: { _, _ in })
+            return CheckInStore(makeContainer: SampleCheckIns.makeContainer)
         }
         #endif
         return CheckInStore()
@@ -51,8 +52,22 @@ final class TideAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
         #endif
         return HealthAccess()
     }()
-    lazy var checkIns = CheckInWorkflow(store: store, didSaveCheckIn: reminder.checkInSaved,
-                                        refreshReminders: reminder.refresh, writeMood: health.shareMood)
+    lazy var checkIns = CheckInWorkflow(
+        store: store,
+        didSaveCheckIn: reminder.checkInSaved,
+        refreshReminders: reminder.refresh,
+        publishWidgetState: usesSampleData ? nil : Self.publishWidgetState,
+        writeMood: { [health = self.health, preferences = self.preferences] entry in
+            guard preferences.bool(forKey: HealthPreference.shareMood) else { return }
+            try await health.shareMood(entry)
+        }
+    )
+
+    private static func publishWidgetState(on day: TideDay, saved: Bool) {
+        if CheckInWidgetState.update(day: day, saved: saved) {
+            WidgetCenter.shared.reloadTimelines(ofKind: CheckInWidgetState.kind)
+        }
+    }
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {

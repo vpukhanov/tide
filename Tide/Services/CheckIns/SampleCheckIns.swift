@@ -9,7 +9,7 @@ enum SampleCheckIns {
     static let preferences = UserDefaults(suiteName: "ru.pukhanov.Tide.sample")!
 
     static func makeContainer() throws -> ModelContainer {
-        let schema = Schema([CheckInRecord.self, ShownInsight.self])
+        let schema = CheckInStore.schema
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true,
                                                cloudKitDatabase: .none)
         let container = try ModelContainer(for: schema, configurations: configuration)

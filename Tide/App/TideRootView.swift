@@ -3,135 +3,113 @@ import TideShared
 import UIKit
 
 struct TideRootView: View {
-    private enum Sheet: Identifiable {
-        case editor(TideDay), settings
-
-        var id: String {
-            switch self {
-            case .editor(let day): "editor-\(day.key)"
-            case .settings: "settings"
-            }
-        }
-    }
-
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(HealthPreference.shareMood) private var shareMood = false
+
     let workflow: CheckInWorkflow
     let health: any CheckInHealthAccess
     let reminder: DailyReminder
     private let route = CheckInRoute.shared
 
-    @State private var today = TideDay.today
-    @State private var sheet: Sheet?
-    @State private var highlightedInsightID: TideInsight.ID?
-    @State private var moodShareFailed = false
+    @State private var presentation = TidePresentation(today: .today)
 
     private var store: CheckInStore { workflow.store }
 
+    private var moodFailure: Binding<Bool> {
+        Binding {
+            workflow.moodShareFailed
+        } set: { presented in
+            if !presented { workflow.dismissMoodShareFailure() }
+        }
+    }
+
     var body: some View {
+        let today = presentation.today
         let entries = store.entries
-        let insights = JournalInsights(entries: entries, today: today, highlightedID: highlightedInsightID)
-        Group {
+        let insights = JournalInsights(entries: entries, today: today, highlightedID: presentation.highlightedInsightID)
+
+        NavigationStack {
             if store.loadFailed {
-                ContentUnavailableView {
-                    Label("Check-ins unavailable", systemImage: "lock")
-                } description: {
-                    Text("Tide couldn’t open your saved check-ins.")
-                } actions: {
-                    Button(action: refreshDay) {
-                        Text("Try Again").foregroundStyle(TidePalette.onAccent)
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(TidePalette.paper)
+                JournalUnavailableView(retry: refreshDay)
             } else {
-                NavigationStack {
-                    JournalView(entries: entries, today: today, todayEntry: store[today],
-                                insights: insights,
-                                checkIn: openToday,
-                                openCheckIn: { sheet = .editor($0) },
-                                openSettings: { sheet = .settings })
-                }
+                JournalView(entries: entries, today: today, todayEntry: store[today], insights: insights,
+                            checkIn: openToday, openCheckIn: openCheckIn,
+                            openSettings: { presentation.sheet = .settings })
             }
         }
         .tint(TidePalette.accent)
-        .sheet(item: $sheet, onDismiss: openRequestedCheckIn) { destination in
-            NavigationStack {
-                switch destination {
-                case .editor(let day):
-                    CheckInEditor(day: day, entry: store[day], health: health) { draft in
-                        try save(draft, on: day)
-                    }
-                case .settings:
-                    SettingsView(health: health, reminder: reminder)
-                }
-            }
-            .tint(TidePalette.accent)
+        .sheet(item: $presentation.sheet, onDismiss: openRequestedCheckIn) { destination in
+            TideSheetContent(destination: destination, store: store, health: health, reminder: reminder, save: save)
         }
-        .alert("Couldn’t update mood in Apple Health", isPresented: $moodShareFailed) {
-            Button("OK", role: .cancel) {}
+        .alert("Couldn’t update mood in Apple Health", isPresented: moodFailure) {
+            Button("Try Again") { workflow.retryMoodSharing(shareMood: shareMood) }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Your check-in is saved in Tide. You can review Tide’s permissions in Apple Health.")
         }
-        .onAppear(perform: refreshDay)
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { refreshDay() }
         }
+        .onChange(of: shareMood, initial: true) { workflow.setMoodSharingEnabled(shareMood) }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) {
-            _ in refreshDay()
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            refreshDay()
         }
         .onOpenURL { url in
             if url == URL(string: "tidevibed://check-in") { route.requestOpen() }
         }
-        .onChange(of: store.loadFailed) { _, failed in
-            if !failed { openRequestedCheckIn() }
-        }
-        .onChange(of: store.remoteChangeCount) { _, _ in
-            refreshDay()
-        }
+        .onChange(of: store.remoteChangeCount) { refreshDay() }
         .onChange(of: insights.highlight?.id) { _, id in
-            if id == nil { highlightedInsightID = nil }
+            if id == nil { presentation.highlightedInsightID = nil }
         }
-        .onChange(of: route.isOpenRequested, initial: true) {
-            openRequestedCheckIn()
-        }
+        .onChange(of: route.isOpenRequested, initial: true) { openRequestedCheckIn() }
     }
 
     private func save(_ draft: CheckInDraft, on day: TideDay) throws {
         let current = TideDay.today
-        let result = try workflow.save(draft, on: day, today: current, shareMood: shareMood) {
-            moodShareFailed = true
-        }
-        updateDisplayedDay(current)
-        if let observation = result.highlight {
-            highlightedInsightID = observation.id
-        }
-        sheet = nil
+        let result = try workflow.save(draft, on: day, today: current, shareMood: shareMood)
+        presentation.updateDay(current)
+        if let highlight = result.highlight { presentation.highlightedInsightID = highlight.id }
+        presentation.sheet = nil
     }
 
     private func openToday() {
         refreshDay()
         guard !store.loadFailed else { return }
-        if sheet == nil { sheet = .editor(today) }
+        presentation.openCheckIn(on: presentation.today)
+    }
+
+    private func openCheckIn(_ day: TideDay) {
+        presentation.openCheckIn(on: day)
     }
 
     private func openRequestedCheckIn() {
-        guard route.isOpenRequested else { return }
-        openToday()
-        if case .editor(let day) = sheet, day == today {
-            route.consumeOpenRequest()
-        }
+        if route.isOpenRequested { refreshDay() }
     }
 
     private func refreshDay() {
-        updateDisplayedDay(workflow.refresh())
+        presentation.updateDay(workflow.refresh())
+        if route.isOpenRequested, presentation.openRequestedCheckIn(storeAvailable: !store.loadFailed) {
+            route.consumeOpenRequest()
+        }
     }
+}
 
-    private func updateDisplayedDay(_ current: TideDay) {
-        guard current != today else { return }
-        today = current
-        highlightedInsightID = nil
+private struct JournalUnavailableView: View {
+    let retry: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("Check-ins unavailable", systemImage: "lock")
+        } description: {
+            Text("Tide couldn’t open your saved check-ins.")
+        } actions: {
+            Button(action: retry) {
+                Text("Try Again").foregroundStyle(TidePalette.onAccent)
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(TidePalette.paper)
     }
 }

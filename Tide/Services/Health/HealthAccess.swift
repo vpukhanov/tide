@@ -25,7 +25,6 @@ final class HealthAccess: CheckInHealthAccess {
     private let store = HKHealthStore()
     private let sleepType = HKCategoryType(.sleepAnalysis)
     private let moodType = HKObjectType.stateOfMindType()
-    private var moodUpdates: [TideDay: (revision: Int, task: Task<Void, Error>)] = [:]
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
@@ -70,18 +69,6 @@ final class HealthAccess: CheckInHealthAccess {
     }
 
     func shareMood(_ entry: CheckIn) async throws {
-        // A stale write could restore a mood after it was cleared.
-        let previous = moodUpdates[entry.day]
-        if let previous, previous.revision > entry.revision { return }
-        let update = Task {
-            _ = await previous?.task.result
-            try await updateMood(for: entry)
-        }
-        moodUpdates[entry.day] = (entry.revision, update)
-        try await update.value
-    }
-
-    private func updateMood(for entry: CheckIn) async throws {
         guard isAvailable else { throw AccessError.unavailable }
         guard store.authorizationStatus(for: moodType) == .sharingAuthorized else {
             throw AccessError.moodSharingDenied

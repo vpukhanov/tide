@@ -17,14 +17,14 @@ struct CheckInStoreTests {
     }
 
     private func container(at url: URL, allowsSave: Bool = true) throws -> ModelContainer {
-        let schema = Schema([CheckInRecord.self, ShownInsight.self])
+        let schema = CheckInStore.schema
         let configuration = ModelConfiguration(schema: schema, url: url, allowsSave: allowsSave,
                                                cloudKitDatabase: .none)
         return try ModelContainer(for: schema, configurations: configuration)
     }
 
     private func store(at url: URL) -> CheckInStore {
-        CheckInStore(makeContainer: { try container(at: url) }, publishWidgetState: { _, _ in })
+        CheckInStore(makeContainer: { try container(at: url) })
     }
 
     @Test func savesAndReloadsOneEntryPerDayInDateOrder() throws {
@@ -70,23 +70,6 @@ struct CheckInStoreTests {
         }
     }
 
-    @Test func publishesWidgetCompletionForTodayWhenBackfillingOrSavingToday() throws {
-        try withStoreURL { url in
-            var updates: [Bool] = []
-            let store = CheckInStore(makeContainer: { try container(at: url) }) { day, complete in
-                #expect(day == today)
-                updates.append(complete)
-            }
-            let yesterday = today.adding(-1)
-            let draft = CheckInDraft(CheckIn(day: today, energy: 3, revision: 0))
-
-            _ = try store.save(draft, on: yesterday, today: today)
-            _ = try store.save(draft, on: today, today: today)
-
-            #expect(updates == [false, true])
-        }
-    }
-
     @Test func recoversAfterTheStoreBecomesAvailable() throws {
         try withStoreURL { url in
             let draft = CheckInDraft(makeCheckIn(on: today))
@@ -98,7 +81,7 @@ struct CheckInStoreTests {
                     throw CocoaError(.fileReadNoPermission)
                 }
                 return try container(at: url)
-            }, publishWidgetState: { _, _ in })
+            })
 
             #expect(store.loadFailed)
             #expect(throws: CheckInStore.SaveError.unavailable) {
@@ -111,21 +94,17 @@ struct CheckInStoreTests {
         }
     }
 
-    @Test func aFailedWritePreservesTheExistingEntryAndSkipsWidgetRefresh() throws {
+    @Test func aFailedWritePreservesTheExistingEntry() throws {
         try withStoreURL { url in
-            var refreshCount = 0
             let draft = CheckInDraft(makeCheckIn(on: today))
             let saved = try store(at: url).save(draft, on: today, today: today)
-            let store = CheckInStore(makeContainer: { try container(at: url, allowsSave: false) }) {
-                _, _ in refreshCount += 1
-            }
+            let store = CheckInStore(makeContainer: { try container(at: url, allowsSave: false) })
 
             #expect(!store.loadFailed)
             #expect(throws: (any Error).self) {
                 try store.save(CheckInDraft(makeCheckIn(on: today, mood: 5)), on: today, today: today)
             }
             #expect(store.entries == [saved.entry])
-            #expect(refreshCount == 0)
             #expect(self.store(at: url)[today] == saved.entry)
         }
     }
@@ -133,23 +112,27 @@ struct CheckInStoreTests {
     @Test func highlightsANewInsightWhenTodayIsFirstSaved() throws {
         try withStoreURL { url in
             let store = store(at: url)
+            let selectHighlight: ([CheckIn], Set<String>) -> TideInsight? = { entries, shownIDs in
+                NewCheckInInsight.select(from: entries, through: today, shownIDs: shownIDs)
+            }
             for offset in -27 ... -14 {
                 let day = today.adding(offset)
                 _ = try store.save(CheckInDraft(makeCheckIn(on: day)), on: day, today: today)
             }
             let improvedMood = CheckInDraft(makeCheckIn(on: today, mood: 5))
             for offset in [-13, -11, -9, -6, -4] {
-                let backfill = try store.save(improvedMood, on: today.adding(offset), today: today)
+                let backfill = try store.save(improvedMood, on: today.adding(offset), today: today,
+                                              selectHighlight: selectHighlight)
                 #expect(backfill.highlight == nil)
             }
 
-            let first = try store.save(improvedMood, on: today, today: today)
+            let first = try store.save(improvedMood, on: today, today: today, selectHighlight: selectHighlight)
             #expect(first.highlight?.id == "mood-higher")
             let persisted = try ModelContext(container(at: url)).fetch(FetchDescriptor<ShownInsight>())
             #expect(persisted.map(\.insightID) == ["mood-higher"])
 
             let reopened = self.store(at: url)
-            let edit = try reopened.save(improvedMood, on: today, today: today)
+            let edit = try reopened.save(improvedMood, on: today, today: today, selectHighlight: selectHighlight)
             #expect(edit.highlight == nil)
         }
     }
@@ -157,7 +140,7 @@ struct CheckInStoreTests {
     @Test func resolvesCheckInsCreatedForTheSameDayInDifferentContexts() throws {
         try withStoreURL { url in
             let container = try container(at: url)
-            let store = CheckInStore(makeContainer: { container }, publishWidgetState: { _, _ in })
+            let store = CheckInStore(makeContainer: { container })
             let saved = try store.save(CheckInDraft(makeCheckIn(on: today)), on: today, today: today)
             let imported = try #require(CheckInDraft(makeCheckIn(on: today, mood: 5))
                 .entry(for: today, revision: saved.entry.revision + 1))

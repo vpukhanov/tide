@@ -20,8 +20,11 @@ final class DailyReminder {
     private let store: CheckInStore
     private let defaults: UserDefaults
     private let center: any ReminderNotificationCenter
-    private var updateTask: Task<Void, Never>?
-    private var needsUpdate = false
+    private let now: @MainActor () -> Date
+    private let calendar: @MainActor () -> Calendar
+    @ObservationIgnored private var permissionTask: Task<Void, Never>?
+    @ObservationIgnored private var updateTask: Task<Void, Never>?
+    @ObservationIgnored private var needsUpdate = false
 
     private(set) var isEnabled: Bool
     private(set) var isRequestingPermission = false
@@ -45,10 +48,14 @@ final class DailyReminder {
         self.init(store: store, defaults: defaults, center: UNUserNotificationCenter.current())
     }
 
-    private init(store: CheckInStore, defaults: UserDefaults, center: any ReminderNotificationCenter) {
+    init(store: CheckInStore, defaults: UserDefaults, center: any ReminderNotificationCenter,
+         now: @escaping @MainActor () -> Date = { .now },
+         calendar: @escaping @MainActor () -> Calendar = { .current }) {
         self.store = store
         self.defaults = defaults
         self.center = center
+        self.now = now
+        self.calendar = calendar
         isEnabled = defaults.bool(forKey: Self.enabledKey)
         isTimeSensitive = defaults.bool(forKey: Self.timeSensitiveKey)
         let savedTime = defaults.object(forKey: Self.timeKey).map { _ in defaults.integer(forKey: Self.timeKey) }
@@ -76,8 +83,11 @@ final class DailyReminder {
     func requestPermission() {
         guard isEnabled, !isRequestingPermission else { return }
         isRequestingPermission = true
-        Task {
-            defer { isRequestingPermission = false }
+        permissionTask = Task {
+            defer {
+                isRequestingPermission = false
+                permissionTask = nil
+            }
             do {
                 _ = try await center.requestAuthorization(options: [.alert, .sound])
                 refresh()
@@ -106,12 +116,17 @@ final class DailyReminder {
         }
     }
 
+    func waitForUpdates() async {
+        await permissionTask?.value
+        await updateTask?.value
+    }
+
     static func matches(_ identifier: String) -> Bool {
         identifier.hasPrefix(prefix)
     }
 
     func shouldPresent(_ identifier: String) -> Bool {
-        let today = TideDay.today
+        let today = TideDay(now(), in: calendar().timeZone)
         return isEnabled && identifier == Self.identifier(for: today) && store[today] == nil
     }
 
@@ -142,8 +157,8 @@ final class DailyReminder {
         }
         guard !store.loadFailed else { return }
 
-        let calendar = Calendar.current
-        let dates = Self.scheduledDates(after: Date(), minuteOfDay: minuteOfDay, calendar: calendar) {
+        let calendar = calendar()
+        let dates = Self.scheduledDates(after: now(), minuteOfDay: minuteOfDay, calendar: calendar) {
             store[$0] != nil
         }
         let identifiers = Set(dates.map { Self.identifier(for: TideDay($0, in: calendar.timeZone)) })
@@ -164,7 +179,8 @@ final class DailyReminder {
             let identifier = Self.identifier(for: TideDay(date, in: calendar.timeZone))
             let components = calendar.dateComponents([.era, .year, .month, .day, .hour, .minute, .second],
                                                      from: date)
-            if let previous = existing[identifier],
+            let previous = existing[identifier]
+            if let previous,
                let trigger = previous.trigger as? UNCalendarNotificationTrigger,
                trigger.dateComponents == components,
                previous.content.title == content.title,
@@ -175,6 +191,9 @@ final class DailyReminder {
             do {
                 try await center.add(request)
             } catch {
+                if previous != nil {
+                    center.removePendingNotificationRequests(withIdentifiers: [identifier])
+                }
                 failed = true
             }
         }

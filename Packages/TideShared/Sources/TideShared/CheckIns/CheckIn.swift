@@ -1,32 +1,25 @@
-public struct CheckIn: Identifiable, Equatable, Sendable {
+public struct CheckIn: Equatable, Sendable {
     public let day: TideDay
-    public let mood: Int?
-    public let energy: Int?
-    public let irritability: Int?
-    public let restedness: Int?
-    public let sleep: Int?
+    public let answers: CheckInAnswers
     public let revision: Int
+
+    public var mood: Int? { answers.mood }
+    public var energy: Int? { answers.energy }
+    public var irritability: Int? { answers.irritability }
+    public var restedness: Int? { answers.restedness }
+    public var sleep: Int? { answers.sleep }
 
     public init(day: TideDay, mood: Int? = nil, energy: Int? = nil, irritability: Int? = nil,
                 restedness: Int? = nil, sleep: Int? = nil, revision: Int) {
+        self.init(day: day, answers: CheckInAnswers(mood: mood, energy: energy, irritability: irritability,
+                                                   restedness: restedness, sleep: sleep), revision: revision)
+    }
+
+    public init(day: TideDay, answers: CheckInAnswers, revision: Int) {
         self.day = day
-        self.mood = mood
-        self.energy = energy
-        self.irritability = irritability
-        self.restedness = restedness
-        self.sleep = sleep
+        self.answers = answers
         self.revision = revision
     }
 
-    public var id: TideDay { day }
-
-    public subscript(metric: Metric) -> Int? {
-        switch metric {
-        case .mood: mood
-        case .energy: energy
-        case .irritability: irritability
-        case .restedness: restedness
-        case .sleep: sleep
-        }
-    }
+    public subscript(metric: Metric) -> Int? { answers[metric] }
 }

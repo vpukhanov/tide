@@ -1,5 +1,4 @@
 import HealthKit
-import SwiftUI
 import TideShared
 
 @MainActor
@@ -7,23 +6,26 @@ final class SleepImport {
     private let day: TideDay
     private let health: any SleepHealthAccess
     private var didAttemptImport = false
+    private var isImporting = false
 
     init(day: TideDay, health: any SleepHealthAccess) {
         self.day = day
         self.health = health
     }
 
-    func importIfNeeded(automaticallyImport: Bool, newEntrySleep: Binding<Int?>?) async {
-        guard automaticallyImport, !didAttemptImport,
-              let sleep = newEntrySleep, sleep.wrappedValue == nil, !Task.isCancelled,
-              let status = try? await health.sleepAccessRequestStatus(),
-              !Task.isCancelled else { return }
+    func importIfNeeded(whileEligible isEligible: () -> Bool) async -> Int? {
+        guard !didAttemptImport, !isImporting, !Task.isCancelled, isEligible() else { return nil }
+        isImporting = true
+        defer { isImporting = false }
 
-        if status == .unnecessary, sleep.wrappedValue == nil,
-           let duration = try? await health.sleepMinutes(for: day),
-           !Task.isCancelled, sleep.wrappedValue == nil {
-            sleep.wrappedValue = duration
+        guard let status = try? await health.sleepAccessRequestStatus(), !Task.isCancelled else { return nil }
+        guard status == .unnecessary, isEligible() else {
+            didAttemptImport = true
+            return nil
         }
-        if !Task.isCancelled { didAttemptImport = true }
+        let duration = try? await health.sleepMinutes(for: day)
+        guard !Task.isCancelled else { return nil }
+        didAttemptImport = true
+        return isEligible() ? duration : nil
     }
 }

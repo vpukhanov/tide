@@ -1,6 +1,5 @@
 import Foundation
 import TideShared
-@testable import Tide
 
 func utcDate(_ year: Int, _ month: Int, _ day: Int, hour: Int = 0) -> Date {
     TideDay.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!

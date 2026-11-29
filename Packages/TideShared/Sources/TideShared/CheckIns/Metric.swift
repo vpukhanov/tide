@@ -61,19 +61,18 @@ public enum Metric: String, CaseIterable, Identifiable, Sendable {
     public var unitChange: Double { self == .sleep ? 60 : 1 }
 
     public var validValues: ClosedRange<Int> {
-        self == .sleep ? 0...(24 * 60) : 1...levels.count
+        switch self {
+        case .mood, .energy, .irritability: 1...5
+        case .restedness: 1...4
+        case .sleep: 0...(24 * 60)
+        }
     }
 
-    public func display(_ value: Double) -> String {
-        if self == .sleep {
-            return Self.duration(Int(value.rounded()))
-        }
-        let lower = Int(value.rounded(.down)) - 1
-        let upper = Int(value.rounded(.up)) - 1
+    public func display(_ value: Int) -> String {
+        if self == .sleep { return Self.duration(value) }
         let levels = self.levels
-        guard levels.indices.contains(lower), levels.indices.contains(upper) else { return "—" }
-        if lower == upper { return levels[lower] }
-        return String(localized: "Between \(levels[lower].lowercased()) and \(levels[upper].lowercased())", bundle: .module)
+        guard validValues.contains(value), levels.indices.contains(value - 1) else { return "—" }
+        return levels[value - 1]
     }
 
     public static func duration(_ minutes: Int) -> String {

@@ -1,5 +1,4 @@
 import HealthKit
-import SwiftUI
 import Testing
 import TideShared
 @testable import Tide
@@ -78,13 +77,38 @@ struct SleepImportTests {
         #expect(fixture.health.calls == [.status, .duration(fixture.day)])
     }
 
+    @Test func aDurationClearedDuringImportStaysUnanswered() async {
+        let fixture = Fixture(automaticallyImport: true)
+        fixture.health.duration = 420
+        fixture.health.onDurationRequest = { fixture.didEdit = true }
+
+        await fixture.open()
+        fixture.health.onDurationRequest = nil
+
+        #expect(fixture.minutes == nil)
+        #expect(fixture.health.calls == [.status, .duration(fixture.day)])
+    }
+
+    @Test func disablingImportDuringThePermissionCheckSkipsTheSleepQuery() async {
+        let fixture = Fixture(automaticallyImport: true)
+        fixture.health.duration = 420
+        fixture.health.onStatusRequest = { fixture.automaticallyImport = false }
+
+        await fixture.open()
+        fixture.health.onStatusRequest = nil
+
+        #expect(fixture.minutes == nil)
+        #expect(fixture.health.calls == [.status])
+    }
+
     @MainActor
     private final class Fixture {
         let day: TideDay
         let health: StubHealthAccess
         let sleepImport: SleepImport
-        let automaticallyImport: Bool
+        var automaticallyImport: Bool
         var minutes: Int?
+        var didEdit = false
 
         init(status: HKAuthorizationRequestStatus = .unnecessary, automaticallyImport: Bool = false) {
             day = TideDay(utcDate(2026, 6, 15), in: .gmt)
@@ -94,11 +118,11 @@ struct SleepImportTests {
         }
 
         func open(editing: Bool = false) async {
-            await sleepImport.importIfNeeded(automaticallyImport: automaticallyImport, newEntrySleep: editing ? nil : sleep)
-        }
-
-        private var sleep: Binding<Int?> {
-            Binding(get: { self.minutes }, set: { self.minutes = $0 })
+            if let duration = await sleepImport.importIfNeeded(whileEligible: {
+                self.automaticallyImport && !editing && !self.didEdit && self.minutes == nil
+            }) {
+                minutes = duration
+            }
         }
     }
 
@@ -110,6 +134,7 @@ struct SleepImportTests {
 
         let status: HKAuthorizationRequestStatus
         var duration: Int?
+        var onStatusRequest: (() -> Void)?
         var onDurationRequest: (() -> Void)?
         private(set) var calls: [Call] = []
 
@@ -119,6 +144,7 @@ struct SleepImportTests {
 
         func sleepAccessRequestStatus() async throws -> HKAuthorizationRequestStatus {
             calls.append(.status)
+            onStatusRequest?()
             return status
         }
 

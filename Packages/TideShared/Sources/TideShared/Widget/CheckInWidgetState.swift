@@ -5,15 +5,15 @@ public enum CheckInWidgetState {
     public static let kind = "TodayCheckIn"
     private static let key = "completedDay"
 
-    public static func isComplete(on day: TideDay) -> Bool {
+    public static func isSaved(on day: TideDay) -> Bool {
         UserDefaults(suiteName: group)?.string(forKey: key) == day.key
     }
 
-    /// The extension receives the current day's completion marker only.
+    /// The extension receives the current day's saved marker only.
     @discardableResult
-    public static func update(day: TideDay, complete: Bool) -> Bool {
+    public static func update(day: TideDay, saved: Bool) -> Bool {
         guard let defaults = UserDefaults(suiteName: group) else { return false }
-        let value = complete ? day.key : nil
+        let value = saved ? day.key : nil
         guard defaults.string(forKey: key) != value else { return false }
         defaults.set(value, forKey: key)
         return true

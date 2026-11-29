@@ -2,41 +2,51 @@ import Foundation
 import Observation
 import SwiftData
 import TideShared
-import WidgetKit
 
 @MainActor
 @Observable
 final class CheckInStore {
-    private var entriesByDay: [TideDay: CheckIn] = [:]
+    private struct Snapshot {
+        let byDay: [TideDay: CheckIn]
+        let ordered: [CheckIn]
+
+        init(_ byDay: [TideDay: CheckIn]) {
+            self.byDay = byDay
+            ordered = byDay.values.sorted { $0.day < $1.day }
+        }
+    }
+
+    private static let models: [any PersistentModel.Type] = [CheckInRecord.self, ShownInsight.self]
+    static let schema = Schema(models)
+
+    private var snapshot = Snapshot([:])
     private var container: ModelContainer?
     private var historyObserver: HistoryObserver?
     private let makeContainer: @MainActor () throws -> ModelContainer
-    private let publishWidgetState: @MainActor (TideDay, Bool) -> Void
     private(set) var loadFailed = false
 
-    init(makeContainer: @escaping @MainActor () throws -> ModelContainer = CheckInStore.makeDefaultContainer,
-         publishWidgetState: @escaping @MainActor (TideDay, Bool) -> Void = CheckInStore.updateWidgetState) {
+    init(makeContainer: @escaping @MainActor () throws -> ModelContainer = CheckInStore.makeDefaultContainer) {
         self.makeContainer = makeContainer
-        self.publishWidgetState = publishWidgetState
         reload()
     }
 
-    var entries: [CheckIn] { entriesByDay.values.sorted { $0.day < $1.day } }
+    /// One entry per day, ordered from oldest to newest.
+    var entries: [CheckIn] { snapshot.ordered }
     var remoteChangeCount: Int? { historyObserver?.eventCounter }
 
-    subscript(day: TideDay) -> CheckIn? { entriesByDay[day] }
+    subscript(day: TideDay) -> CheckIn? { snapshot.byDay[day] }
 
     func reload() {
         do {
             let container = try container ?? makeContainer()
             self.container = container
             if historyObserver == nil {
-                historyObserver = try? HistoryObserver(observedModels: [CheckInRecord.self, ShownInsight.self],
+                historyObserver = try? HistoryObserver(observedModels: Self.models,
                                                        modelContainer: container)
             }
             let records = try latestRecords(in: ModelContext(container))
             let entries = records.mapValues(\.entry)
-            if entriesByDay != entries { entriesByDay = entries }
+            if snapshot.byDay != entries { snapshot = Snapshot(entries) }
             loadFailed = false
         } catch {
             loadFailed = true
@@ -53,7 +63,8 @@ final class CheckInStore {
         case unavailable, invalidEntry
     }
 
-    func save(_ draft: CheckInDraft, on day: TideDay, today: TideDay) throws -> SaveResult {
+    func save(_ draft: CheckInDraft, on day: TideDay, today: TideDay,
+              selectHighlight: (([CheckIn], Set<String>) -> TideInsight?)? = nil) throws -> SaveResult {
         guard !loadFailed, let container else { throw SaveError.unavailable }
         let context = ModelContext(container)
         let records = try latestRecords(in: context)
@@ -64,16 +75,13 @@ final class CheckInStore {
             throw SaveError.invalidEntry
         }
 
-        var updated = records.mapValues(\.entry)
-        let previousEntry = updated[day]
-        updated[day] = entry
+        var entriesByDay = records.mapValues(\.entry)
+        let previousEntry = entriesByDay.updateValue(entry, forKey: day)
+        let updated = Snapshot(entriesByDay)
         var highlight: TideInsight?
-        if day == today, previous == nil {
-            let sorted = updated.values.sorted { $0.day < $1.day }
-            let prior = Set(InsightEngine.observations(in: sorted, through: day.adding(-1)).map(\.id))
+        if day == today, previous == nil, let selectHighlight {
             let shown = Set(try context.fetch(FetchDescriptor<ShownInsight>()).map(\.insightID))
-            highlight = InsightEngine.observations(in: sorted, through: today)
-                .first { !shown.contains($0.id) && !prior.contains($0.id) }
+            highlight = selectHighlight(updated.ordered, shown)
             if let highlight { context.insert(ShownInsight(insightID: highlight.id)) }
         }
 
@@ -83,14 +91,8 @@ final class CheckInStore {
             context.insert(CheckInRecord(entry))
         }
         try context.save()
-        entriesByDay = updated
-        refreshWidget(on: today)
+        snapshot = updated
         return SaveResult(entry: entry, previousEntry: previousEntry, highlight: highlight)
-    }
-
-    func refreshWidget(on day: TideDay) {
-        guard !loadFailed else { return }
-        publishWidgetState(day, entriesByDay[day] != nil)
     }
 
     private func latestRecords(in context: ModelContext) throws -> [TideDay: CheckInRecord] {
@@ -107,14 +109,7 @@ final class CheckInStore {
         return records
     }
 
-    private static func updateWidgetState(on day: TideDay, complete: Bool) {
-        if CheckInWidgetState.update(day: day, complete: complete) {
-            WidgetCenter.shared.reloadTimelines(ofKind: CheckInWidgetState.kind)
-        }
-    }
-
     private static func makeDefaultContainer() throws -> ModelContainer {
-        let schema = Schema([CheckInRecord.self, ShownInsight.self])
         let configuration = ModelConfiguration("Tide", schema: schema, groupContainer: .none,
                                                cloudKitDatabase: .automatic)
         return try ModelContainer(for: schema, configurations: configuration)

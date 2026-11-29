@@ -44,7 +44,7 @@ struct CheckInHistoryMonthTests {
         #expect(middle.anchor(for: oldest.displayedMonth) == oldest.displayedMonth)
     }
 
-    @Test func showsRecordedFutureDaysButSkipsFutureGaps() {
+    @Test func showsRecordedFutureDaysAsReadOnlyButSkipsFutureGaps() {
         let today = day(2024, 2, 27)
         let first = today.adding(-1)
         let future = day(2024, 2, 29)
@@ -52,6 +52,7 @@ struct CheckInHistoryMonthTests {
         let month = CheckInHistoryMonth(entries: entries, today: today, anchor: nil)
 
         #expect(month.rows.map(\.day) == [future, first])
+        #expect(month.rows.map(\.isReadOnly) == [true, false])
     }
 
     @Test func emptyHistoryKeepsTheCurrentMonthWithoutNavigation() {

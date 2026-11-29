@@ -709,6 +709,16 @@
         }
       }
     },
+    "Opens this check-in for viewing." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает этот чек-ин для просмотра."
+          }
+        }
+      }
+    },
     "Opens this check-in." : {
       "localizations" : {
         "ru" : {
@@ -915,6 +925,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Это изменение наблюдалось в обе недели последнего периода."
+          }
+        }
+      }
+    },
+    "This check-in is dated after today. You can edit it when that date arrives." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата этого чек-ина ещё не наступила. Вы сможете изменить его в этот день."
           }
         }
       }

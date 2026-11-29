@@ -5,6 +5,7 @@ struct CheckInHistoryCard: View {
     let day: TideDay
     let entry: CheckIn?
     let isSelected: Bool
+    let isReadOnly: Bool
     let open: () -> Void
 
     var body: some View {
@@ -40,7 +41,12 @@ struct CheckInHistoryCard: View {
         .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
         .accessibilityValue(accessibilitySummary)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-        .accessibilityHint(entry == nil ? "Creates a check-in for this day." : "Opens this check-in.")
+        .accessibilityHint(actionHint)
+    }
+
+    private var actionHint: LocalizedStringKey {
+        if isReadOnly { return "Opens this check-in for viewing." }
+        return entry == nil ? "Creates a check-in for this day." : "Opens this check-in."
     }
 
     private var dateHeader: some View {
@@ -56,24 +62,24 @@ struct CheckInHistoryCard: View {
 
     private func measurements(for entry: CheckIn) -> some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            ForEach(entry.journalSummary, id: \.metric) { metric, value in
-                switch metric {
+            ForEach(entry.journalSummary) { measurement in
+                switch measurement.metric {
                 case .mood:
                     HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
-                        MoodFace(mood: value)
+                        MoodFace(mood: measurement.value)
                             .foregroundStyle(TidePalette.secondary)
-                        Text(metric.display(Double(value)))
+                        Text(measurement.formattedValue)
                             .fontWeight(.medium)
                             .foregroundStyle(TidePalette.ink)
                     }
                 case .sleep:
                     HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
                         Image(systemName: "moon")
-                        Text(Metric.duration(value))
+                        Text(measurement.formattedValue)
                     }
                     .foregroundStyle(TidePalette.secondary)
                 default:
-                    Text("\(metric.title) · \(metric.display(Double(value)))")
+                    measurement.titledValue
                         .foregroundStyle(TidePalette.secondary)
                 }
             }
@@ -83,8 +89,8 @@ struct CheckInHistoryCard: View {
 
     private var accessibilitySummary: Text {
         guard let entry else { return Text("Add check-in") }
-        let values = entry.journalSummary.map { metric, value in
-            "\(metric.title): \(metric.display(Double(value)))"
+        let values = entry.journalSummary.map { measurement in
+            "\(measurement.metric.title): \(measurement.formattedValue)"
         }
         return Text(values.formatted(.list(type: .and)))
     }

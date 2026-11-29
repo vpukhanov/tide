@@ -10,20 +10,18 @@ struct JournalView: View {
     let openCheckIn: (TideDay) -> Void
     let openSettings: () -> Void
 
-    @State private var trends = JournalTrendSelection()
-    @State private var historyMonth: TideDay?
+    @State private var period = JournalTrendPeriod.month
+    @State private var visibleMetrics = Set(Metric.allCases)
+    @State private var cursor = JournalDaySelection()
 
     var body: some View {
         Group {
             if entries.isEmpty {
                 EmptyJournalView(today: today, startCheckIn: checkIn)
             } else {
-                JournalLayout { showCheckIns, inset in
-                    JournalPrimaryPane(entries: entries, today: today, insights: insights, todaySummary: todaySummary,
-                                       history: history, showCheckIns: showCheckIns, inset: inset, trends: $trends)
-                } secondary: { inset in
-                    JournalCheckInsPane(todaySummary: todaySummary, history: history, inset: inset)
-                }
+                JournalContent(entries: entries, today: today, todayEntry: todayEntry, insights: insights,
+                               checkIn: checkIn, openCheckIn: openCheckIn, visibleMetrics: visibleMetrics,
+                               cursor: cursor, period: $period)
             }
         }
         .background(TidePalette.paper.ignoresSafeArea())
@@ -39,23 +37,20 @@ struct JournalView: View {
                 Button("Settings", systemImage: "gearshape", action: openSettings)
             }
         }
-        .onChange(of: trends.period) { trends.selectedDate = nil }
-        .onChange(of: trends.selectedDay) { _, day in
-            if let day { historyMonth = day }
-        }
-        .onChange(of: today) { trends.selectedDate = nil }
+        .onChange(of: period) { cursor.select(nil) }
+        .onChange(of: today) { cursor.select(nil) }
     }
 
     private var metricsMenu: some View {
         Menu("Metrics", systemImage: "line.3.horizontal.decrease") {
             ForEach(Metric.allCases) { metric in
                 Toggle(metric.title, isOn: Binding(
-                    get: { trends.visibleMetrics.contains(metric) },
+                    get: { visibleMetrics.contains(metric) },
                     set: { isVisible in
                         if isVisible {
-                            trends.visibleMetrics.insert(metric)
+                            visibleMetrics.insert(metric)
                         } else {
-                            trends.visibleMetrics.remove(metric)
+                            visibleMetrics.remove(metric)
                         }
                     }
                 ))
@@ -65,12 +60,4 @@ struct JournalView: View {
         .accessibilityIdentifier("trend-metrics")
     }
 
-    private var todaySummary: TodaySummary {
-        TodaySummary(day: today, entry: todayEntry, action: checkIn)
-    }
-
-    private var history: CheckInHistory {
-        CheckInHistory(entries: entries, today: today, selectedDay: trends.selectedDay,
-                       monthAnchor: $historyMonth, open: openCheckIn)
-    }
 }

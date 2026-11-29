@@ -24,7 +24,7 @@ struct TodaySummary: View {
         .padding(.vertical, TideSpacing.xl)
         .padding(.horizontal, typeSize.isAccessibilitySize ? TideSpacing.lg : TideSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { JournalCardBackground(cornerRadius: TideSpacing.xl) }
+        .background { cardBackground }
     }
 
     private var dateHeader: some View {
@@ -62,21 +62,21 @@ struct TodaySummary: View {
         let measurements = entry.journalSummary
         return VStack(alignment: .leading, spacing: TideSpacing.xs) {
             if let first = measurements.first {
-                heading(summaryLabel(first.metric, value: first.value))
+                heading(summaryLabel(first))
             }
             if measurements.count > 1, let second = measurements.last {
-                summaryLabel(second.metric, value: second.value)
+                summaryLabel(second)
                     .font(.subheadline)
                     .foregroundStyle(TidePalette.foam)
             }
         }
     }
 
-    private func summaryLabel(_ metric: Metric, value: Int) -> Text {
-        switch metric {
-        case .mood: Text(metric.display(Double(value)))
-        case .sleep: Text("\(Metric.duration(value)) sleep")
-        default: Text("\(metric.title) · \(metric.display(Double(value)))")
+    private func summaryLabel(_ measurement: JournalMeasurement) -> Text {
+        switch measurement.metric {
+        case .mood: Text(measurement.formattedValue)
+        case .sleep: Text("\(measurement.formattedValue) sleep")
+        default: measurement.titledValue
         }
     }
 
@@ -140,6 +140,15 @@ struct TodaySummary: View {
             .padding(.vertical, TideSpacing.sm)
             .frame(minHeight: TideSpacing.touchTarget)
             .contentShape(.capsule)
+    }
+
+    private var cardBackground: some View {
+        let shape = RoundedRectangle(cornerRadius: TideSpacing.xl)
+        return shape.fill(TidePalette.sea.gradient)
+            .overlay {
+                shape.fill(RadialGradient(colors: [TidePalette.foam.opacity(0.17), .clear],
+                                          center: .topTrailing, startRadius: 0, endRadius: 320))
+            }
     }
 }
 

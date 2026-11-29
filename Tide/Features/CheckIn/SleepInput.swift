@@ -11,16 +11,7 @@ struct SleepInput: View {
     @State private var didEditDuration = false
     @State private var showingDurationPicker = false
 
-    private var newEntrySleep: Binding<Int?>? {
-        guard isNewEntry, !didEditDuration else { return nil }
-        return Binding {
-            minutes
-        } set: { duration in
-            guard !didEditDuration else { return }
-            minutes = duration
-            wasImported = duration != nil
-        }
-    }
+    private var canImportSleep: Bool { automaticallyImportSleep && isNewEntry && !didEditDuration && minutes == nil }
 
     init(day: TideDay, health: any SleepHealthAccess, isNewEntry: Bool, minutes: Binding<Int?>) {
         self.isNewEntry = isNewEntry
@@ -66,18 +57,24 @@ struct SleepInput: View {
             .accessibilityIdentifier("sleep-manual")
         }
         .sheet(isPresented: $showingDurationPicker) {
-            SleepDurationPicker(initialMinutes: minutes) { duration in
-                if duration != minutes {
-                    didEditDuration = true
-                    wasImported = false
-                    minutes = duration
-                }
-            }
+            SleepDurationPicker(initialMinutes: minutes, apply: applyManualDuration)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
-        .task {
-            await sleepImport.importIfNeeded(automaticallyImport: automaticallyImportSleep, newEntrySleep: newEntrySleep)
-        }
+        .task { await importDuration() }
+    }
+
+    private func importDuration() async {
+        guard let duration = await sleepImport.importIfNeeded(whileEligible: { canImportSleep }),
+              canImportSleep, !Task.isCancelled else { return }
+        minutes = duration
+        wasImported = true
+    }
+
+    private func applyManualDuration(_ duration: Int?) {
+        didEditDuration = true
+        guard duration != minutes else { return }
+        minutes = duration
+        wasImported = false
     }
 }

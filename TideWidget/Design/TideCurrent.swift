@@ -3,7 +3,7 @@ import TideShared
 
 /// An abstract current drawn at the view's native resolution.
 struct TideCurrent: View {
-    var strength: Double = 0.30
+    private let strength = 0.30
 
     var body: some View {
         Canvas { context, size in

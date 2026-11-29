@@ -7,17 +7,17 @@ struct CheckInHistory: View {
 
     let entries: [CheckIn]
     let today: TideDay
-    let selectedDay: TideDay?
-    @Binding var monthAnchor: TideDay?
+    let selection: JournalDaySelection
     let open: (TideDay) -> Void
 
     var body: some View {
-        let month = CheckInHistoryMonth(entries: entries, today: today, anchor: monthAnchor)
+        let month = CheckInHistoryMonth(entries: entries, today: today, anchor: selection.historyMonth)
+        let selectedDay = selection.selectedDay
 
         LazyVStack(alignment: .leading, spacing: 0) {
             historyHeader(month)
                 .padding(.bottom, TideSpacing.sm)
-            historyCards(month.rows)
+            historyCards(month.rows, selectedDay: selectedDay)
         }
     }
 
@@ -61,7 +61,7 @@ struct CheckInHistory: View {
                              in month: CheckInHistoryMonth) -> some View {
         Button {
             guard let destination else { return }
-            monthAnchor = month.anchor(for: destination)
+            selection.historyMonth = month.anchor(for: destination)
         } label: {
             Image(systemName: symbol)
                 .font(.subheadline.weight(.semibold))
@@ -81,23 +81,23 @@ struct CheckInHistory: View {
     }
 
     @ViewBuilder
-    private func historyCards(_ rows: [CheckInHistoryMonth.Row]) -> some View {
+    private func historyCards(_ rows: [CheckInHistoryMonth.Row], selectedDay: TideDay?) -> some View {
         if rows.isEmpty {
             Text("No check-ins this month.")
                 .font(.subheadline)
                 .foregroundStyle(TidePalette.secondary)
         } else if typeSize.isAccessibilitySize {
-            historyList(rows)
+            historyList(rows, selectedDay: selectedDay)
         } else {
             ViewThatFits(in: .horizontal) {
                 LazyVGrid(columns: historyColumns, alignment: .leading, spacing: TideSpacing.sm) {
                     ForEach(rows) { row in
-                        card(row)
+                        card(row, selectedDay: selectedDay)
                     }
                 }
                 .frame(minWidth: 2 * minimumCardWidth + TideSpacing.sm)
 
-                historyList(rows)
+                historyList(rows, selectedDay: selectedDay)
             }
         }
     }
@@ -107,16 +107,17 @@ struct CheckInHistory: View {
         return [column, column]
     }
 
-    private func historyList(_ rows: [CheckInHistoryMonth.Row]) -> some View {
+    private func historyList(_ rows: [CheckInHistoryMonth.Row], selectedDay: TideDay?) -> some View {
         LazyVStack(spacing: TideSpacing.sm) {
             ForEach(rows) { row in
-                card(row)
+                card(row, selectedDay: selectedDay)
             }
         }
     }
 
-    private func card(_ row: CheckInHistoryMonth.Row) -> some View {
-        CheckInHistoryCard(day: row.day, entry: row.entry, isSelected: row.day == selectedDay) {
+    private func card(_ row: CheckInHistoryMonth.Row, selectedDay: TideDay?) -> some View {
+        CheckInHistoryCard(day: row.day, entry: row.entry, isSelected: row.day == selectedDay,
+                           isReadOnly: row.isReadOnly) {
             open(row.day)
         }
     }
@@ -131,8 +132,8 @@ struct CheckInHistory: View {
                 restedness: 3, sleep: 405, revision: 1)
     }
     ScrollView {
-        CheckInHistory(entries: entries, today: today.adding(1), selectedDay: today.adding(-1),
-                       monthAnchor: .constant(nil), open: { _ in })
+        CheckInHistory(entries: entries, today: today.adding(1),
+                       selection: JournalDaySelection(selectedDay: today.adding(-1)), open: { _ in })
             .padding(.horizontal, TideSpacing.gutter)
     }
     .background(TidePalette.paper)
