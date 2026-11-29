@@ -20,7 +20,7 @@ struct TideSheetContent: View {
                     ReadOnlyCheckInView(entry: entry)
                 }
             case .settings:
-                SettingsView(health: health, reminder: reminder)
+                SettingsView(health: health, reminder: reminder, store: store)
             }
         }
         .tint(TidePalette.accent)

@@ -14,9 +14,11 @@ public final class CheckInRecord {
     private var restedness = 0
     private var sleep = 0
     public private(set) var revision = 0
+    public private(set) var deletionRevision = 0
 
-    public init(_ entry: CheckIn) {
+    public init(_ entry: CheckIn, deletionRevision: Int = 0) {
         dayDate = entry.day.chartDate
+        self.deletionRevision = deletionRevision
         update(with: entry)
     }
 

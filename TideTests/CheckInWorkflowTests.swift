@@ -71,6 +71,29 @@ struct CheckInWorkflowTests {
         #expect(published == [false, true])
     }
 
+    @Test func deletingTodaysEntryUpdatesTheWidgetAndReminders() throws {
+        let store = makeStore()
+        let today = TideDay(utcDate(2026, 6, 15), in: .gmt)
+        let draft = CheckInDraft(makeCheckIn(on: today))
+        _ = try store.save(draft, on: today, today: today)
+
+        var publishedSavedStates: [Bool] = []
+        var reminderRefreshCount = 0
+        let workflow = CheckInWorkflow(store: store, refreshReminders: {
+            #expect(store[today] == nil)
+            reminderRefreshCount += 1
+        }, publishWidgetState: { day, saved in
+            #expect(day == today)
+            publishedSavedStates.append(saved)
+        })
+
+        try workflow.delete(on: today, today: today)
+
+        #expect(store[today] == nil)
+        #expect(publishedSavedStates == [false])
+        #expect(reminderRefreshCount == 1)
+    }
+
     @Test func aFailedMoodRemovalCanBeRetriedWithoutResavingTheJournal() async throws {
         let store = makeStore()
         let day = TideDay(utcDate(2026, 6, 15), in: .gmt)

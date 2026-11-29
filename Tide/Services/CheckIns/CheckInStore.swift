@@ -16,7 +16,33 @@ final class CheckInStore {
         }
     }
 
-    private static let models: [any PersistentModel.Type] = [CheckInRecord.self, ShownInsight.self]
+    private struct Records {
+        let all: [CheckInRecord]
+        let latest: [TideDay: CheckInRecord]
+        let deletedThrough: [TideDay: Int]
+
+        init(in context: ModelContext) throws {
+            let deletions = try context.fetch(FetchDescriptor<DeletedCheckIn>())
+            deletedThrough = Dictionary(deletions.map { ($0.day, $0.revision) }, uniquingKeysWith: max)
+            all = try context.fetch(FetchDescriptor<CheckInRecord>())
+            var latest: [TideDay: CheckInRecord] = [:]
+            for record in all {
+                let day = record.day
+                // A check-in made or edited without seeing a deletion cannot bring back that day.
+                if let deleted = deletedThrough[day], record.deletionRevision < deleted { continue }
+                // CloudKit can import separate records created for the same day while offline.
+                if let current = latest[day],
+                   (current.deletionRevision, current.revision, current.recordID.uuidString)
+                    >= (record.deletionRevision, record.revision, record.recordID.uuidString) {
+                    continue
+                }
+                latest[day] = record
+            }
+            self.latest = latest
+        }
+    }
+
+    private static let models: [any PersistentModel.Type] = [CheckInRecord.self, ShownInsight.self, DeletedCheckIn.self]
     static let schema = Schema(models)
 
     private var snapshot = Snapshot([:])
@@ -44,8 +70,8 @@ final class CheckInStore {
                 historyObserver = try? HistoryObserver(observedModels: Self.models,
                                                        modelContainer: container)
             }
-            let records = try latestRecords(in: ModelContext(container))
-            let entries = records.mapValues(\.entry)
+            let records = try Records(in: ModelContext(container))
+            let entries = records.latest.mapValues(\.entry)
             if snapshot.byDay != entries { snapshot = Snapshot(entries) }
             loadFailed = false
         } catch {
@@ -67,15 +93,14 @@ final class CheckInStore {
               selectHighlight: (([CheckIn], Set<String>) -> TideInsight?)? = nil) throws -> SaveResult {
         guard !loadFailed, let container else { throw SaveError.unavailable }
         let context = ModelContext(container)
-        let records = try latestRecords(in: context)
-        let previous = records[day]
-        let timestamp = Int(Date().timeIntervalSince1970 * 1_000)
-        let revision = max(timestamp, (previous?.revision ?? 0) + 1)
+        let records = try Records(in: context)
+        let previous = records.latest[day]
+        let revision = nextRevision(after: previous?.revision ?? records.deletedThrough[day] ?? 0)
         guard day <= today, let entry = draft.entry(for: day, revision: revision) else {
             throw SaveError.invalidEntry
         }
 
-        var entriesByDay = records.mapValues(\.entry)
+        var entriesByDay = records.latest.mapValues(\.entry)
         let previousEntry = entriesByDay.updateValue(entry, forKey: day)
         let updated = Snapshot(entriesByDay)
         var highlight: TideInsight?
@@ -88,25 +113,31 @@ final class CheckInStore {
         if let previous {
             previous.update(with: entry)
         } else {
-            context.insert(CheckInRecord(entry))
+            context.insert(CheckInRecord(entry, deletionRevision: records.deletedThrough[day] ?? 0))
         }
         try context.save()
         snapshot = updated
         return SaveResult(entry: entry, previousEntry: previousEntry, highlight: highlight)
     }
 
-    private func latestRecords(in context: ModelContext) throws -> [TideDay: CheckInRecord] {
-        var records: [TideDay: CheckInRecord] = [:]
-        for record in try context.fetch(FetchDescriptor<CheckInRecord>()) {
-            let day = record.day
-            // CloudKit can import separate records created for the same day while offline.
-            if let current = records[day],
-               (current.revision, current.recordID.uuidString) >= (record.revision, record.recordID.uuidString) {
-                continue
+    func delete(on day: TideDay) throws {
+        guard !loadFailed, let container else { throw SaveError.unavailable }
+        let context = ModelContext(container)
+        let records = try Records(in: context)
+        var entries = records.latest.mapValues(\.entry)
+        if let entry = entries.removeValue(forKey: day) {
+            context.insert(DeletedCheckIn(day: day, revision: nextRevision(after: entry.revision)))
+            for record in records.all where record.day == day {
+                context.delete(record)
             }
-            records[day] = record
+            try context.save()
         }
-        return records
+        if snapshot.byDay != entries { snapshot = Snapshot(entries) }
+    }
+
+    private func nextRevision(after revision: Int) -> Int {
+        let timestamp = Int(Date().timeIntervalSince1970 * 1_000)
+        return max(timestamp, revision + 1)
     }
 
     private static func makeDefaultContainer() throws -> ModelContainer {

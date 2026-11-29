@@ -195,6 +195,16 @@
         }
       }
     },
+    "Check-in couldn’t be deleted" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить запись"
+          }
+        }
+      }
+    },
     "Check-in couldn’t be saved" : {
       "localizations" : {
         "ru" : {
@@ -231,6 +241,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите показатель для графика."
+          }
+        }
+      }
+    },
+    "Choose month" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать месяц"
           }
         }
       }
@@ -305,6 +325,36 @@
         }
       }
     },
+    "Delete" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Delete check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись"
+          }
+        }
+      }
+    },
+    "Delete check-in?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись?"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "ru" : {
@@ -345,6 +395,26 @@
         }
       }
     },
+    "Export" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт"
+          }
+        }
+      }
+    },
+    "Export Journal as CSV" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать дневник в CSV"
+          }
+        }
+      }
+    },
     "Feeling less rested" : {
       "localizations" : {
         "ru" : {
@@ -381,6 +451,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пять коротких вопросов о том, как вы спали и как себя чувствовали."
+          }
+        }
+      }
+    },
+    "From" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С"
           }
         }
       }
@@ -655,6 +735,16 @@
         }
       }
     },
+    "No check-ins to export." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет записей для экспорта."
+          }
+        }
+      }
+    },
     "Not answered" : {
       "localizations" : {
         "ru" : {
@@ -765,6 +855,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запрашиваем доступ…"
+          }
+        }
+      }
+    },
+    "Return to current month" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуться к текущему месяцу"
           }
         }
       }
@@ -939,6 +1039,26 @@
         }
       }
     },
+    "This removes the check-in from Tide on all your synced devices." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись будет удалена из Tide на всех синхронизированных устройствах."
+          }
+        }
+      }
+    },
+    "Tide Journal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневник Tide"
+          }
+        }
+      }
+    },
     "Tide couldn’t open your saved check-ins." : {
       "localizations" : {
         "ru" : {
@@ -989,6 +1109,16 @@
         }
       }
     },
+    "To" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По"
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "ru" : {
@@ -1015,6 +1145,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить"
+          }
+        }
+      }
+    },
+    "Try deleting the check-in again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте удалить запись ещё раз."
           }
         }
       }

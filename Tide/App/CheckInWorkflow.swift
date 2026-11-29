@@ -33,6 +33,12 @@ struct CheckInWorkflow {
         return result
     }
 
+    func delete(on day: TideDay, today: TideDay) throws {
+        try store.delete(on: day)
+        publishWidgetState?(today, store[today] != nil)
+        refreshReminders?()
+    }
+
     func refresh() -> TideDay {
         store.reload()
         let current = TideDay.today

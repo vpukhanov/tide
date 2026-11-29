@@ -33,7 +33,7 @@ struct TideRootView: View {
                 JournalUnavailableView(retry: refreshDay)
             } else {
                 JournalView(entries: entries, today: today, todayEntry: store[today], insights: insights,
-                            checkIn: openToday, openCheckIn: openCheckIn,
+                            checkIn: openToday, openCheckIn: openCheckIn, deleteCheckIn: deleteCheckIn,
                             openSettings: { presentation.sheet = .settings })
             }
         }
@@ -81,6 +81,12 @@ struct TideRootView: View {
 
     private func openCheckIn(_ day: TideDay) {
         presentation.openCheckIn(on: day)
+    }
+
+    private func deleteCheckIn(_ day: TideDay) throws {
+        let current = TideDay.today
+        try workflow.delete(on: day, today: current)
+        presentation.updateDay(current)
     }
 
     private func openRequestedCheckIn() {

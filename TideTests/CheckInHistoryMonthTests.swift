@@ -27,10 +27,12 @@ struct CheckInHistoryMonthTests {
         let current = CheckInHistoryMonth(entries: entries, today: today, anchor: today.adding(31))
 
         #expect(oldest.displayedMonth == day(2025, 12, 1))
+        #expect(!oldest.isCurrentMonth)
         #expect(oldest.previousMonth == nil)
         #expect(oldest.nextMonth == day(2026, 1, 1))
         #expect(oldest.rows.map(\.day) == [first.adding(1), first])
         #expect(current.displayedMonth == today)
+        #expect(current.isCurrentMonth)
         #expect(current.previousMonth == day(2026, 1, 1))
         #expect(current.nextMonth == nil)
         #expect(current.rows.isEmpty)
@@ -42,6 +44,17 @@ struct CheckInHistoryMonthTests {
         #expect(middle.nextMonth == today)
         #expect(middle.anchor(for: today) == nil)
         #expect(middle.anchor(for: oldest.displayedMonth) == oldest.displayedMonth)
+    }
+
+    @Test func listsOnlyDistinctMonthsWithCheckInsNewestFirst() {
+        let today = day(2026, 6, 15)
+        let entries = [day(2025, 12, 30), day(2026, 4, 3), day(2026, 4, 28)].map {
+            makeCheckIn(on: $0)
+        }
+        let month = CheckInHistoryMonth(entries: entries, today: today, anchor: nil)
+
+        #expect(month.monthsWithEntries == [day(2026, 4, 1), day(2025, 12, 1)])
+        #expect(month.previousMonth == day(2026, 5, 1))
     }
 
     @Test func showsRecordedFutureDaysAsReadOnlyButSkipsFutureGaps() {

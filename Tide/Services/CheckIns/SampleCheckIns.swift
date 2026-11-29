@@ -17,6 +17,8 @@ enum SampleCheckIns {
         let today = TideDay.today
         // These check-ins seed multiple Insights for the debug Journal.
         let samples: [(daysAgo: Int, mood: Int, energy: Int, irritability: Int, restedness: Int, sleep: Int)] = [
+            (67, 3, 2, 3, 3, 450),
+            (48, 4, 3, 1, 4, 480),
             (26, 3, 2, 2, 3, 465),
             (24, 4, 3, 1, 3, 500),
             (22, 3, 2, 2, 3, 485),

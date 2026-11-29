@@ -104,6 +104,7 @@ struct CheckInStoreTests {
             #expect(throws: (any Error).self) {
                 try store.save(CheckInDraft(makeCheckIn(on: today, mood: 5)), on: today, today: today)
             }
+            #expect(throws: (any Error).self) { try store.delete(on: today) }
             #expect(store.entries == [saved.entry])
             #expect(self.store(at: url)[today] == saved.entry)
         }
@@ -154,6 +155,41 @@ struct CheckInStoreTests {
             #expect(edit.entry.revision > imported.revision)
             #expect(self.store(at: url).entries == [edit.entry])
             #expect(try context.fetchCount(FetchDescriptor<CheckInRecord>()) == 2)
+        }
+    }
+
+    @Test func deletesDuplicateRecordsAndIgnoresLaterOfflineCopies() throws {
+        try withStoreURL { url in
+            let container = try container(at: url)
+            let store = CheckInStore(makeContainer: { container })
+            let yesterday = today.adding(-1)
+            let kept = try store.save(CheckInDraft(makeCheckIn(on: yesterday)), on: yesterday, today: today)
+            let saved = try store.save(CheckInDraft(makeCheckIn(on: today)), on: today, today: today)
+
+            let imports = ModelContext(container)
+            imports.insert(CheckInRecord(CheckIn(day: today, mood: 5, revision: saved.entry.revision + 1)))
+            try imports.save()
+
+            try store.delete(on: today)
+            try store.delete(on: today)
+            #expect(store.entries == [kept.entry])
+            #expect(try imports.fetchCount(FetchDescriptor<CheckInRecord>()) == 1)
+            let deletions = try imports.fetch(FetchDescriptor<DeletedCheckIn>())
+            #expect(deletions.count == 1)
+            let deletion = try #require(deletions.first)
+
+            let offlineRevision = deletion.revision + 100
+            imports.insert(CheckInRecord(CheckIn(day: today, mood: 2, revision: offlineRevision)))
+            try imports.save()
+            store.reload()
+            #expect(store[today] == nil)
+            #expect(self.store(at: url)[today] == nil)
+
+            let loggedAgain = try store.save(CheckInDraft(CheckIn(day: today, mood: 4, revision: 0)),
+                                             on: today, today: today)
+            #expect(loggedAgain.previousEntry == nil)
+            #expect(loggedAgain.entry.revision > deletion.revision)
+            #expect(self.store(at: url).entries == [kept.entry, loggedAgain.entry])
         }
     }
 }

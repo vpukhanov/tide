@@ -8,11 +8,14 @@ struct JournalView: View {
     let insights: JournalInsights
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
+    let deleteCheckIn: (TideDay) throws -> Void
     let openSettings: () -> Void
 
     @State private var period = JournalTrendPeriod.month
     @State private var visibleMetrics = Set(Metric.allCases)
     @State private var cursor = JournalDaySelection()
+    @State private var dayToDelete: TideDay?
+    @State private var deletionFailed = false
 
     var body: some View {
         Group {
@@ -20,7 +23,8 @@ struct JournalView: View {
                 EmptyJournalView(today: today, startCheckIn: checkIn)
             } else {
                 JournalContent(entries: entries, today: today, todayEntry: todayEntry, insights: insights,
-                               checkIn: checkIn, openCheckIn: openCheckIn, visibleMetrics: visibleMetrics,
+                               checkIn: checkIn, openCheckIn: openCheckIn, confirmDeletion: { dayToDelete = $0 },
+                               visibleMetrics: visibleMetrics,
                                cursor: cursor, period: $period)
             }
         }
@@ -39,6 +43,34 @@ struct JournalView: View {
         }
         .onChange(of: period) { cursor.select(nil) }
         .onChange(of: today) { cursor.select(nil) }
+        .alert("Delete check-in?", isPresented: showsDeletionConfirmation, presenting: dayToDelete) { day in
+            Button("Delete", role: .destructive) { delete(day) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This removes the check-in from Tide on all your synced devices.")
+        }
+        .alert("Check-in couldn’t be deleted", isPresented: $deletionFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Try deleting the check-in again.")
+        }
+    }
+
+    private var showsDeletionConfirmation: Binding<Bool> {
+        Binding {
+            dayToDelete != nil
+        } set: { isPresented in
+            if !isPresented { dayToDelete = nil }
+        }
+    }
+
+    private func delete(_ day: TideDay) {
+        do {
+            try deleteCheckIn(day)
+            if cursor.selectedDay == day { cursor.select(nil) }
+        } catch {
+            deletionFailed = true
+        }
     }
 
     private var metricsMenu: some View {

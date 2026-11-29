@@ -9,6 +9,7 @@ struct CheckInHistory: View {
     let today: TideDay
     let selection: JournalDaySelection
     let open: (TideDay) -> Void
+    let confirmDeletion: (TideDay) -> Void
 
     var body: some View {
         let month = CheckInHistoryMonth(entries: entries, today: today, anchor: selection.historyMonth)
@@ -23,7 +24,7 @@ struct CheckInHistory: View {
 
     private func historyHeader(_ month: CheckInHistoryMonth) -> some View {
         let title = TideSectionTitle("Check-ins")
-        let navigation = monthNavigation(month)
+        let navigation = CheckInHistoryMonthNavigation(month: month, selectMonth: { selection.historyMonth = $0 })
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: TideSpacing.sm) {
                 title.fixedSize(horizontal: true, vertical: false)
@@ -36,48 +37,6 @@ struct CheckInHistory: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
-    }
-
-    private func monthNavigation(_ month: CheckInHistoryMonth) -> some View {
-        let canChangeMonth = month.previousMonth != nil || month.nextMonth != nil
-        return HStack(spacing: 0) {
-            if canChangeMonth {
-                monthButton("Previous month", symbol: "chevron.backward", destination: month.previousMonth, in: month)
-            }
-            Text(month.displayedMonth.formatted(.dateTime.month(.abbreviated).year()))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(TidePalette.ink)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: TideSpacing.touchTarget)
-                .accessibilityLabel(month.displayedMonth.formatted(.dateTime.month(.wide).year()))
-            if canChangeMonth {
-                monthButton("Next month", symbol: "chevron.forward", destination: month.nextMonth, in: month)
-            }
-        }
-    }
-
-    private func monthButton(_ label: LocalizedStringKey, symbol: String, destination: TideDay?,
-                             in month: CheckInHistoryMonth) -> some View {
-        Button {
-            guard let destination else { return }
-            selection.historyMonth = month.anchor(for: destination)
-        } label: {
-            Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(TidePalette.accent)
-                .frame(width: 32, height: 32)
-                .background(TidePalette.accent.opacity(0.12), in: .circle)
-                .overlay {
-                    Circle().strokeBorder(TidePalette.accent.opacity(0.18), lineWidth: 1)
-                }
-                .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .disabled(destination == nil)
-        .opacity(destination == nil ? 0.4 : 1)
-        .accessibilityLabel(label)
     }
 
     @ViewBuilder
@@ -115,10 +74,22 @@ struct CheckInHistory: View {
         }
     }
 
+    @ViewBuilder
     private func card(_ row: CheckInHistoryMonth.Row, selectedDay: TideDay?) -> some View {
-        CheckInHistoryCard(day: row.day, entry: row.entry, isSelected: row.day == selectedDay,
-                           isReadOnly: row.isReadOnly) {
+        let card = CheckInHistoryCard(day: row.day, entry: row.entry, isSelected: row.day == selectedDay,
+                                      isReadOnly: row.isReadOnly) {
             open(row.day)
+        }
+        if row.entry != nil {
+            card
+                .contextMenu {
+                    Button("Delete check-in", systemImage: "trash", role: .destructive) {
+                        confirmDeletion(row.day)
+                    }
+                }
+                .accessibilityAction(named: Text("Delete check-in")) { confirmDeletion(row.day) }
+        } else {
+            card
         }
     }
 }
@@ -133,7 +104,8 @@ struct CheckInHistory: View {
     }
     ScrollView {
         CheckInHistory(entries: entries, today: today.adding(1),
-                       selection: JournalDaySelection(selectedDay: today.adding(-1)), open: { _ in })
+                       selection: JournalDaySelection(selectedDay: today.adding(-1)), open: { _ in },
+                       confirmDeletion: { _ in })
             .padding(.horizontal, TideSpacing.gutter)
     }
     .background(TidePalette.paper)

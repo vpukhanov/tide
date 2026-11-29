@@ -12,8 +12,11 @@ struct CheckInHistoryMonth {
     let displayedMonth: TideDay
     let previousMonth: TideDay?
     let nextMonth: TideDay?
+    let monthsWithEntries: [TideDay]
     let rows: [Row]
     private let currentMonth: TideDay
+
+    var isCurrentMonth: Bool { displayedMonth == currentMonth }
 
     /// Entries are unique by day and ordered from oldest to newest.
     init(entries: [CheckIn], today: TideDay, anchor: TideDay?) {
@@ -34,6 +37,7 @@ struct CheckInHistoryMonth {
         displayedMonth = day(displayed)
         previousMonth = displayed > oldest ? calendar.date(byAdding: .month, value: -1, to: displayed).map(day) : nil
         nextMonth = displayed < newest ? calendar.date(byAdding: .month, value: 1, to: displayed).map(day) : nil
+        monthsWithEntries = Set(entries.map { day(month(containing: $0.day).start) }).sorted(by: >)
 
         guard let first, let last else {
             rows = []
