@@ -85,4 +85,34 @@ struct InsightEngineTests {
 
         #expect(findings.map(\.id) == ["energy-variability"])
     }
+
+    @Test func comparesAnsweredMoodWithoutRequiringTheOtherMetrics() {
+        let earlier = (-27 ... -14).map { CheckIn(day: today.adding($0), mood: 3, revision: 1) }
+        let recent = (-13 ... 0).map { offset in
+            let day = today.adding(offset)
+            return offset.isMultiple(of: 2)
+                ? CheckIn(day: day, mood: 5, revision: 1)
+                : CheckIn(day: day, energy: 3, revision: 1)
+        }
+
+        #expect(InsightEngine.observations(in: earlier + recent, through: today).map(\.id) == ["mood-higher"])
+    }
+
+    @Test func unrelatedAnswersDoNotMakeStaleMoodAnswersRecent() {
+        let recentMood = (-13 ... -4).map { CheckIn(day: today.adding($0), mood: 5, revision: 1) }
+        let recentEnergy = (-3 ... 0).map { CheckIn(day: today.adding($0), energy: 3, revision: 1) }
+
+        #expect(InsightEngine.observations(in: baseline() + recentMood + recentEnergy, through: today).isEmpty)
+    }
+
+    @Test func requiresEnoughCheckInsWithBothAnswersToReportAPairing() {
+        let recent = (-13 ... 0).enumerated().map { index, offset in
+            CheckIn(day: today.adding(offset), energy: index % 7 <= 3 ? 4 : nil,
+                    sleep: index % 7 >= 3 ? 420 : nil, revision: 1)
+        }
+
+        let findings = InsightEngine.observations(in: baseline() + recent, through: today)
+
+        #expect(findings.map(\.id) == ["energy-higher", "sleep-lower"])
+    }
 }

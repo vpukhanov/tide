@@ -3,21 +3,13 @@ import TideShared
 
 enum InsightEngine {
     static func observations(in entries: [CheckIn], through day: TideDay) -> [TideInsight] {
-        guard let latest = entries.last(where: { $0.day <= day }),
-              latest.day.distance(to: day) <= 3 else { return [] }
         let recentDays = day.adding(-13)...day
         let earlierDays = day.adding(-27)...day.adding(-14)
         let recent = entries.filter { recentDays.contains($0.day) }
         let earlier = entries.filter { earlierDays.contains($0.day) }
-        // Require coverage across each two-week window, especially both halves of the recent one.
-        let firstHalf = recent.filter { $0.day <= day.adding(-7) }
-        let secondHalf = recent.filter { $0.day > day.adding(-7) }
-        guard hasCoverage(earlier), hasCoverage(recent),
-              firstHalf.count >= 3, secondHalf.count >= 3 else { return [] }
 
-        let comparisons = Metric.allCases.map { metric in
-            Comparison(metric: metric, earlier: earlier, recent: recent,
-                       firstHalf: firstHalf, secondHalf: secondHalf)
+        let comparisons = Metric.allCases.compactMap { metric in
+            Comparison(metric: metric, earlier: earlier, recent: recent, through: day)
         }
         let comparisonsByMetric = Dictionary(uniqueKeysWithValues: comparisons.map { ($0.metric, $0) })
         func observation(_ id: String, _ title: LocalizedStringResource, _ summary: LocalizedStringResource) -> TideInsight {
@@ -25,26 +17,32 @@ enum InsightEngine {
                         comparisonDays: earlierDays.lowerBound...recentDays.upperBound)
         }
 
-        let mood = comparisonsByMetric[.mood]!
-        let energy = comparisonsByMetric[.energy]!
-        let restedness = comparisonsByMetric[.restedness]!
-        let sleep = comparisonsByMetric[.sleep]!
+        let mood = comparisonsByMetric[.mood]
+        let energy = comparisonsByMetric[.energy]
+        let restedness = comparisonsByMetric[.restedness]
+        let sleep = comparisonsByMetric[.sleep]
         var findings: [TideInsight] = []
         var paired: Set<Metric> = []
-        if sleep.direction == .lower, energy.direction == .higher,
-           coincide(sleep, energy, in: recent) {
+        if let sleep, let energy, sleep.direction == .lower, energy.direction == .higher,
+           showsTogether(.sleep, .energy, in: recent, through: day,
+                         matching: { sleep.matches($0) && energy.matches($0) }) {
             findings.append(observation("sleep-energy", "Shorter sleep, more energy",
                                         "Shorter sleep and higher energy often appeared on the same check-ins."))
             paired.formUnion([.sleep, .energy])
         }
-        if mood.direction == .lower, energy.direction == .lower,
-           coincide(mood, energy, in: recent) {
+        if let mood, let energy, mood.direction == .lower, energy.direction == .lower,
+           showsTogether(.mood, .energy, in: recent, through: day,
+                         matching: { mood.matches($0) && energy.matches($0) }) {
             findings.append(observation("mood-energy", "Lower mood, less energy",
                                         "Less pleasant mood and lower energy often appeared on the same check-ins."))
             paired.formUnion([.mood, .energy])
         }
-        if sleep.direction == .lower, restedness.before >= 3, restedness.after >= 3,
-           recent.count(where: { sleep.matches($0) && $0.restedness >= 3 }) * 3 >= recent.count * 2 {
+        if let sleep, let restedness, sleep.direction == .lower, restedness.before >= 3, restedness.after >= 3,
+           showsTogether(.sleep, .restedness, in: recent, through: day,
+                         matching: { entry in
+                             guard let restedness = entry.restedness else { return false }
+                             return sleep.matches(entry) && restedness >= 3
+                         }) {
             findings.append(observation("sleep-restedness", "Shorter sleep, still rested",
                                         "You often felt mostly or completely rested on days when you recorded shorter sleep."))
             paired.formUnion([.sleep, .restedness])
@@ -69,9 +67,9 @@ enum InsightEngine {
         }
 
         // A wider middle half in both weeks helps distinguish variability from isolated extremes.
-        if earlier.count >= 8, firstHalf.count >= 4, secondHalf.count >= 4,
+        if let energy, energy.earlierCount >= 8,
            energy.spreadAfter >= energy.spreadBefore + 1.5,
-           energy.recentHalves.allSatisfy({ middleSpread($0) >= energy.spreadBefore + 1 }) {
+           energy.recentHalves.allSatisfy({ $0.count >= 4 && middleSpread($0) >= energy.spreadBefore + 1 }) {
             findings.append(observation("energy-variability", "More variation in energy",
                                         "Your middle half of recorded energy levels covered a wider range in both recent weeks."))
         }
@@ -83,8 +81,17 @@ enum InsightEngine {
         return first.day.distance(to: last.day) >= 8
     }
 
-    private static func coincide(_ first: Comparison, _ second: Comparison, in entries: [CheckIn]) -> Bool {
-        entries.count(where: { first.matches($0) && second.matches($0) }) * 3 >= entries.count * 2
+    private static func hasRecentCoverage(_ entries: [CheckIn], through day: TideDay) -> Bool {
+        guard hasCoverage(entries), let last = entries.last, last.day.distance(to: day) <= 3 else { return false }
+        let weekBoundary = day.adding(-7)
+        let firstHalfCount = entries.count(where: { $0.day <= weekBoundary })
+        return firstHalfCount >= 3 && entries.count - firstHalfCount >= 3
+    }
+
+    private static func showsTogether(_ first: Metric, _ second: Metric, in recent: [CheckIn],
+                                      through day: TideDay, matching: (CheckIn) -> Bool) -> Bool {
+        let paired = recent.filter { $0[first] != nil && $0[second] != nil }
+        return hasRecentCoverage(paired, through: day) && paired.count(where: matching) * 3 >= paired.count * 2
     }
 
     private enum Direction { case lower, higher }
@@ -96,14 +103,25 @@ enum InsightEngine {
         let direction: Direction?
         let spreadBefore: Double
         let spreadAfter: Double
+        let earlierCount: Int
         let recentHalves: [[Double]]
 
-        init(metric: Metric, earlier: [CheckIn], recent: [CheckIn],
-             firstHalf: [CheckIn], secondHalf: [CheckIn]) {
+        init?(metric: Metric, earlier: [CheckIn], recent: [CheckIn], through day: TideDay) {
+            let earlierAnswers = earlier.filter { $0[metric] != nil }
+            let recentAnswers = recent.filter { $0[metric] != nil }
+            guard InsightEngine.hasCoverage(earlierAnswers),
+                  InsightEngine.hasRecentCoverage(recentAnswers, through: day) else { return nil }
+
             self.metric = metric
-            let earlierValues = earlier.map { Double($0[metric]) }.sorted()
-            let recentValues = recent.map { Double($0[metric]) }.sorted()
-            let halves = [firstHalf, secondHalf].map { $0.map { Double($0[metric]) }.sorted() }
+            let weekBoundary = day.adding(-7)
+            let firstHalf = recentAnswers.filter { $0.day <= weekBoundary }
+            let secondHalf = recentAnswers.filter { $0.day > weekBoundary }
+            let earlierValues = earlierAnswers.compactMap { $0[metric].map(Double.init) }.sorted()
+            let recentValues = recentAnswers.compactMap { $0[metric].map(Double.init) }.sorted()
+            let halves = [firstHalf, secondHalf].map { entries in
+                entries.compactMap { $0[metric].map(Double.init) }.sorted()
+            }
+            earlierCount = earlierValues.count
             recentHalves = halves
             let baseline = InsightEngine.quantile(earlierValues, at: 0.5)
             let recentMedian = InsightEngine.quantile(recentValues, at: 0.5)
@@ -123,8 +141,8 @@ enum InsightEngine {
         }
 
         func matches(_ entry: CheckIn) -> Bool {
-            guard let direction else { return false }
-            let change = Double(entry[metric]) - before
+            guard let direction, let value = entry[metric] else { return false }
+            let change = Double(value) - before
             return (direction == .higher ? change : -change) >= metric.unitChange * 0.5
         }
     }

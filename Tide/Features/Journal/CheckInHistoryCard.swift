@@ -56,27 +56,35 @@ struct CheckInHistoryCard: View {
 
     private func measurements(for entry: CheckIn) -> some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
-                MoodFace(mood: entry.mood)
+            ForEach(entry.journalSummary, id: \.metric) { metric, value in
+                switch metric {
+                case .mood:
+                    HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
+                        MoodFace(mood: value)
+                            .foregroundStyle(TidePalette.secondary)
+                        Text(metric.display(Double(value)))
+                            .fontWeight(.medium)
+                            .foregroundStyle(TidePalette.ink)
+                    }
+                case .sleep:
+                    HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
+                        Image(systemName: "moon")
+                        Text(Metric.duration(value))
+                    }
                     .foregroundStyle(TidePalette.secondary)
-                Text(Metric.mood.display(Double(entry.mood)))
-                    .fontWeight(.medium)
-                    .foregroundStyle(TidePalette.ink)
+                default:
+                    Text("\(metric.title) · \(metric.display(Double(value)))")
+                        .foregroundStyle(TidePalette.secondary)
+                }
             }
-            HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
-                Image(systemName: "moon")
-                Text(Metric.duration(entry.sleep))
-            }
-            .foregroundStyle(TidePalette.secondary)
         }
         .font(.caption)
     }
 
     private var accessibilitySummary: Text {
         guard let entry else { return Text("Add check-in") }
-        let metrics: [Metric] = [.mood, .sleep]
-        let values = metrics.map { metric in
-            "\(metric.title): \(metric.display(Double(entry[metric])))"
+        let values = entry.journalSummary.map { metric, value in
+            "\(metric.title): \(metric.display(Double(value)))"
         }
         return Text(values.formatted(.list(type: .and)))
     }

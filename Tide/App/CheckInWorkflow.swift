@@ -12,12 +12,15 @@ struct CheckInWorkflow {
         let result = try store.save(draft, on: day, today: today)
         didSaveCheckIn?(day)
 
-        if shareMood, let writeMood {
+        // A mood-free edit can retry removal of a previously shared sample.
+        if shareMood, result.entry.mood != nil || result.previousEntry != nil, let writeMood {
             Task {
                 do {
                     try await writeMood(result.entry)
                 } catch {
-                    onMoodShareFailure()
+                    if result.entry.mood != nil || result.previousEntry?.mood != nil {
+                        onMoodShareFailure()
+                    }
                 }
             }
         }

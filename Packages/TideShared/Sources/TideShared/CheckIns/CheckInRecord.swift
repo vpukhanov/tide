@@ -3,6 +3,9 @@ import SwiftData
 
 @Model
 public final class CheckInRecord {
+    // Preserve the existing SwiftData and CloudKit integer fields. Every metric has a nonnegative scale.
+    private static let unansweredValue = -1
+
     public private(set) var recordID: UUID = UUID()
     private var dayDate: Date = Date.distantPast
     private var mood = 0
@@ -20,17 +23,21 @@ public final class CheckInRecord {
     public var day: TideDay { TideDay(dayDate, in: TideDay.calendar.timeZone) }
 
     public var entry: CheckIn {
-        CheckIn(day: day, mood: mood, energy: energy, irritability: irritability,
-                restedness: restedness, sleep: sleep, revision: revision)
+        CheckIn(day: day, mood: answer(mood), energy: answer(energy), irritability: answer(irritability),
+                restedness: answer(restedness), sleep: answer(sleep), revision: revision)
     }
 
     public func update(with entry: CheckIn) {
         precondition(day == entry.day)
-        mood = entry.mood
-        energy = entry.energy
-        irritability = entry.irritability
-        restedness = entry.restedness
-        sleep = entry.sleep
+        mood = entry.mood ?? Self.unansweredValue
+        energy = entry.energy ?? Self.unansweredValue
+        irritability = entry.irritability ?? Self.unansweredValue
+        restedness = entry.restedness ?? Self.unansweredValue
+        sleep = entry.sleep ?? Self.unansweredValue
         revision = entry.revision
+    }
+
+    private func answer(_ value: Int) -> Int? {
+        value == Self.unansweredValue ? nil : value
     }
 }

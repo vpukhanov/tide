@@ -1,6 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%@ history" : {
       "localizations" : {
         "ru" : {
@@ -218,6 +231,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите показатель для графика."
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
+    "Clears this answer." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирает этот ответ."
+          }
+        }
+      }
+    },
+    "Couldn’t update mood in Apple Health" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить данные о настроении в приложении «Здоровье»"
           }
         }
       }
@@ -522,16 +565,6 @@
         }
       }
     },
-    "Mood couldn’t be shared" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось передать данные о настроении"
-          }
-        }
-      }
-    },
     "Mood sharing is off. You can allow Tide to share State of Mind in Apple Health." : {
       "localizations" : {
         "ru" : {
@@ -582,6 +615,16 @@
         }
       }
     },
+    "No answers in this range." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За этот период ответов нет."
+          }
+        }
+      }
+    },
     "No check-in" : {
       "localizations" : {
         "ru" : {
@@ -608,6 +651,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "За этот месяц чек-инов нет."
+          }
+        }
+      }
+    },
+    "Not answered" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без ответа"
           }
         }
       }
@@ -736,16 +789,6 @@
         }
       }
     },
-    "Send your mood to Apple Health when you save." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Передавать данные о настроении в приложение «Здоровье» при сохранении чек-ина."
-          }
-        }
-      }
-    },
     "Settings" : {
       "localizations" : {
         "ru" : {
@@ -762,6 +805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Передача данных о настроении"
+          }
+        }
+      }
+    },
+    "Share your mood with Apple Health when it’s included in a check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передавать данные о настроении в приложение «Здоровье», если этот показатель указан в чек-ине."
           }
         }
       }

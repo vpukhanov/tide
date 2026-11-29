@@ -75,7 +75,7 @@ struct MetricInput: View {
         let value = index + 1
         let selected = selection == value
         return Button {
-            selection = value
+            selection = selected ? nil : value
         } label: {
             if typeSize.isAccessibilitySize {
                 HStack(spacing: TideSpacing.md) {
@@ -106,6 +106,7 @@ struct MetricInput: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(metric.title), \(label)")
+        .accessibilityHint(selected ? Text("Clears this answer.") : Text(""))
         .accessibilityAddTraits(selected ? [.isSelected] : [])
         .accessibilityIdentifier("metric-\(metric.rawValue)-\(value)")
     }

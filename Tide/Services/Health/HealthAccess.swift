@@ -25,6 +25,7 @@ final class HealthAccess: CheckInHealthAccess {
     private let store = HKHealthStore()
     private let sleepType = HKCategoryType(.sleepAnalysis)
     private let moodType = HKObjectType.stateOfMindType()
+    private var moodUpdates: [TideDay: (revision: Int, task: Task<Void, Error>)] = [:]
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
@@ -69,16 +70,39 @@ final class HealthAccess: CheckInHealthAccess {
     }
 
     func shareMood(_ entry: CheckIn) async throws {
+        // A stale write could restore a mood after it was cleared.
+        let previous = moodUpdates[entry.day]
+        if let previous, previous.revision > entry.revision { return }
+        let update = Task {
+            _ = await previous?.task.result
+            try await updateMood(for: entry)
+        }
+        moodUpdates[entry.day] = (entry.revision, update)
+        try await update.value
+    }
+
+    private func updateMood(for entry: CheckIn) async throws {
         guard isAvailable else { throw AccessError.unavailable }
         guard store.authorizationStatus(for: moodType) == .sharingAuthorized else {
             throw AccessError.moodSharingDenied
         }
+        let identifier = "tide-daily-mood-\(entry.day.key)"
+        guard let mood = entry.mood else {
+            let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                HKQuery.predicateForObjects(from: HKSource.default()),
+                HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: [identifier]),
+                HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncVersion,
+                                            operatorType: .lessThan, value: NSNumber(value: entry.revision))
+            ])
+            _ = try await store.deleteObjects(of: moodType, predicate: predicate)
+            return
+        }
         let date = min(.now, entry.day.date(hour: 12))
-        let mood = HKStateOfMind(date: date, kind: .dailyMood, valence: Double(entry.mood - 3) * 0.5,
-                                 labels: [], associations: [], metadata: [
-            HKMetadataKeySyncIdentifier: "tide-daily-mood-\(entry.day.key)",
+        let sample = HKStateOfMind(date: date, kind: .dailyMood, valence: Double(mood - 3) * 0.5,
+                                   labels: [], associations: [], metadata: [
+            HKMetadataKeySyncIdentifier: identifier,
             HKMetadataKeySyncVersion: entry.revision
         ])
-        try await store.save(mood)
+        try await store.save(sample)
     }
 }

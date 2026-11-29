@@ -33,10 +33,10 @@ struct TrendsSection: View {
         let range = days
         let series = JournalTrendSeries(entries: entries, days: range)
         let selectedDay = selection.selectedDay
-        let selectedEntry = series.points.first { $0.id == selectedDay }?.entry
+        let selectedEntry = series.entries.first { $0.day == selectedDay }
         let metrics = Metric.allCases.filter(selection.visibleMetrics.contains)
 
-        if series.points.isEmpty {
+        if series.entries.isEmpty {
             trendStatus("No check-ins in this range.")
         } else if metrics.isEmpty {
             trendStatus("Choose a metric to plot.")
@@ -46,7 +46,7 @@ struct TrendsSection: View {
             }
             VStack(alignment: .leading, spacing: TideSpacing.md) {
                 ForEach(metrics) { metric in
-                    MetricChart(metric: metric, days: range, points: series.points,
+                    MetricChart(metric: metric, days: range, points: series.points(for: metric),
                                 selectedDay: selectedDay, selectedEntry: selectedEntry,
                                 selection: $selection.selectedDate)
                 }

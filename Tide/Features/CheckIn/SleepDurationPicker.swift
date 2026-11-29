@@ -4,8 +4,9 @@ import TideShared
 struct SleepDurationPicker: View {
     @Environment(\.dismiss) private var dismiss
 
-    let apply: (Int) -> Void
+    let apply: (Int?) -> Void
 
+    private let canClear: Bool
     @State private var hours: Int
     @State private var minutes: Int
 
@@ -14,8 +15,9 @@ struct SleepDurationPicker: View {
         return (range.lowerBound / 60)...(range.upperBound / 60)
     }
 
-    init(initialMinutes: Int?, apply: @escaping (Int) -> Void) {
+    init(initialMinutes: Int?, apply: @escaping (Int?) -> Void) {
         let duration = initialMinutes ?? 8 * 60
+        canClear = initialMinutes != nil
         _hours = State(initialValue: duration / 60)
         _minutes = State(initialValue: duration % 60)
         self.apply = apply
@@ -44,6 +46,14 @@ struct SleepDurationPicker: View {
             .navigationTitle("Sleep duration")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if canClear {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Clear") {
+                            apply(nil)
+                            dismiss()
+                        }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         apply(hours * 60 + minutes)

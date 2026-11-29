@@ -8,6 +8,7 @@ public enum TidePalette {
     public static let stroke = adaptive(0xD9E0D7, 0x34504A)
     public static let accent = adaptive(0x176158, 0x8DE0CA)
     public static let onAccent = adaptive(0xFFFFFF, 0x123930)
+    public static let warning = adaptive(0xEEB463, 0xEBC68F)
     public static let sea = Color(rgb: 0x153C3A)
     public static let foam = Color(rgb: 0xB8E4D3)
 

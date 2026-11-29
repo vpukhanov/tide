@@ -77,8 +77,12 @@ struct CheckInEditor: View {
 
     private var saveBar: some View {
         let total = Metric.allCases.count
+        let answered = draft.answeredCount
+        let canSave = draft.canSave
+        let isComplete = answered == total
+        let labelColor = isComplete ? TidePalette.onAccent : TidePalette.sea
         return VStack(spacing: TideSpacing.sm) {
-            Text("\(total - draft.remaining) of \(total) answered")
+            Text("\(answered) of \(total) answered")
                 .font(.caption)
                 .foregroundStyle(TidePalette.secondary)
                 .multilineTextAlignment(.center)
@@ -86,7 +90,7 @@ struct CheckInEditor: View {
 
             Button(action: saveDraft) {
                 Text("Save check-in")
-                    .foregroundStyle(draft.remaining > 0 ? TidePalette.secondary : TidePalette.onAccent)
+                    .foregroundStyle(canSave ? labelColor : TidePalette.secondary)
                     .font(.body.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -95,7 +99,8 @@ struct CheckInEditor: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .buttonBorderShape(.capsule)
-            .disabled(draft.remaining > 0)
+            .tint(canSave && !isComplete ? TidePalette.warning : TidePalette.accent)
+            .disabled(!canSave)
             .accessibilityIdentifier("check-in-save")
         }
         .padding(.horizontal, TideSpacing.gutter)

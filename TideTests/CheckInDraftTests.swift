@@ -7,7 +7,8 @@ struct CheckInDraftTests {
 
     @Test func completingDraftSavesEachMetricOnTheRequestedDay() throws {
         var draft = CheckInDraft(nil)
-        #expect(draft.remaining == 5)
+        #expect(draft.answeredCount == 0)
+        #expect(!draft.canSave)
 
         draft[.mood] = 1
         draft[.energy] = 5
@@ -15,7 +16,8 @@ struct CheckInDraftTests {
         draft[.restedness] = 3
         draft[.sleep] = 0
 
-        #expect(draft.remaining == 0)
+        #expect(draft.answeredCount == 5)
+        #expect(draft.canSave)
         let entry = try #require(draft.entry(for: day, revision: 42))
         #expect(entry == CheckIn(day: day, mood: 1, energy: 5, irritability: 4,
                                  restedness: 3, sleep: 0, revision: 42))
@@ -24,13 +26,31 @@ struct CheckInDraftTests {
     }
 
     @Test(arguments: Metric.allCases)
-    func clearingAnyMetricPreventsSaving(_ metric: Metric) {
+    func clearingOneMetricPreservesOtherAnswers(_ metric: Metric) throws {
         var draft = CheckInDraft(makeCheckIn(on: day))
         draft[metric] = nil
 
-        #expect(draft[metric] == nil)
-        #expect(draft.remaining == 1)
-        #expect(draft.entry(for: day, revision: 2) == nil)
+        #expect(draft.answeredCount == 4)
+        #expect(draft.canSave)
+        let entry = try #require(draft.entry(for: day, revision: 2))
+        #expect(entry[metric] == nil)
+        #expect(CheckInDraft(entry) == draft)
+    }
+
+    @Test(arguments: Metric.allCases)
+    func oneAnswerIsEnoughToSave(_ metric: Metric) throws {
+        var draft = CheckInDraft(nil)
+        draft[metric] = metric.validValues.lowerBound
+
+        #expect(draft.answeredCount == 1)
+        #expect(draft.canSave)
+        let entry = try #require(draft.entry(for: day, revision: 2))
+        #expect(entry[metric] == metric.validValues.lowerBound)
+        #expect(CheckInDraft(entry) == draft)
+
+        draft[metric] = nil
+        #expect(!draft.canSave)
+        #expect(draft.entry(for: day, revision: 3) == nil)
     }
 
     @Test(arguments: [Metric.mood, .energy, .irritability], [0, 6])

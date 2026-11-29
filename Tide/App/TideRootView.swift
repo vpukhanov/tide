@@ -69,7 +69,7 @@ struct TideRootView: View {
             }
             .tint(TidePalette.accent)
         }
-        .alert("Mood couldn’t be shared", isPresented: $moodShareFailed) {
+        .alert("Couldn’t update mood in Apple Health", isPresented: $moodShareFailed) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Your check-in is saved in Tide. You can review Tide’s permissions in Apple Health.")

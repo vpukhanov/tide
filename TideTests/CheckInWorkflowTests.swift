@@ -15,8 +15,9 @@ struct CheckInWorkflowTests {
             reminderDays.append(savedDay)
         })
 
-        let saved = try workflow.save(CheckInDraft(makeCheckIn(on: day)), on: day, today: current,
-                                      shareMood: false, onMoodShareFailure: {})
+        var draft = CheckInDraft(nil)
+        draft.energy = 3
+        let saved = try workflow.save(draft, on: day, today: current, shareMood: false, onMoodShareFailure: {})
 
         #expect(store[day] == saved.entry)
         #expect(reminderDays == [day])

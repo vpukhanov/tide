@@ -21,7 +21,7 @@ struct MetricChart: View {
         }
         let minimumHours = Double(range.lowerBound) / 60
         let maximumHours = Double(range.upperBound) / 60
-        let values = points.map { value($0.entry) }
+        let values = points.map { chartValue($0.value) }
         let minimum = values.min() ?? minimumHours
         let maximum = values.max() ?? maximumHours
         let low = max(minimumHours, (minimum / 2).rounded(.down) * 2 - 2)
@@ -37,18 +37,18 @@ struct MetricChart: View {
 
             Chart {
                 ForEach(points) { point in
-                    LineMark(x: .value("Date", point.entry.day.chartDate),
-                             y: .value(metric.title, value(point.entry)),
+                    LineMark(x: .value("Date", point.day.chartDate),
+                             y: .value(metric.title, chartValue(point.value)),
                              series: .value("Adjacent days", point.segment))
                         .foregroundStyle(metric.color)
                         .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round))
                         .accessibilityHidden(true)
-                    PointMark(x: .value("Date", point.entry.day.chartDate),
-                              y: .value(metric.title, value(point.entry)))
+                    PointMark(x: .value("Date", point.day.chartDate),
+                              y: .value(metric.title, chartValue(point.value)))
                         .foregroundStyle(metric.color)
-                        .symbolSize(point.entry.day == selectedDay ? 48 : 13)
-                        .accessibilityLabel(point.entry.day.formatted(.dateTime.month(.wide).day().year()))
-                        .accessibilityValue(metric.display(Double(point.entry[metric])))
+                        .symbolSize(point.day == selectedDay ? 48 : 13)
+                        .accessibilityLabel(point.day.formatted(.dateTime.month(.wide).day().year()))
+                        .accessibilityValue(metric.display(Double(point.value)))
                 }
                 if let selectedDay, days.contains(selectedDay) {
                     RuleMark(x: .value("Selected date", selectedDay.chartDate))
@@ -88,6 +88,14 @@ struct MetricChart: View {
             .chartXAxis(.hidden)
             .frame(height: plotHeight)
             .accessibilityLabel("\(metric.title) history")
+            .overlay {
+                if points.isEmpty {
+                    Text("No answers in this range.")
+                        .font(.caption)
+                        .foregroundStyle(TidePalette.secondary)
+                        .allowsHitTesting(false)
+                }
+            }
         }
         .onChange(of: touchedDate) { _, date in
             selection = date.map {
@@ -119,17 +127,17 @@ struct MetricChart: View {
             .foregroundStyle(metric.color)
             .accessibilityAddTraits(.isHeader)
         if let selectedEntry {
-            let value = Text(metric.display(Double(selectedEntry[metric])))
-                .foregroundStyle(TidePalette.secondary)
+            let value = selectedEntry[metric].map { Text(metric.display(Double($0))) } ?? Text("Not answered")
+            let styledValue = value.foregroundStyle(TidePalette.secondary)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: TideSpacing.sm) {
                     title.fixedSize()
                     Spacer(minLength: 0)
-                    value.fixedSize()
+                    styledValue.fixedSize()
                 }
                 VStack(alignment: .leading, spacing: TideSpacing.xs) {
                     title
-                    value
+                    styledValue
                 }
             }
         } else {
@@ -137,7 +145,7 @@ struct MetricChart: View {
         }
     }
 
-    private func value(_ entry: CheckIn) -> Double {
-        Double(entry[metric]) / (metric == .sleep ? 60 : 1)
+    private func chartValue(_ value: Int) -> Double {
+        Double(value) / (metric == .sleep ? 60 : 1)
     }
 }

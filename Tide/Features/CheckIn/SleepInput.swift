@@ -8,13 +8,15 @@ struct SleepInput: View {
     @Binding private var minutes: Int?
     @State private var sleepImport: SleepImport
     @State private var wasImported = false
+    @State private var didEditDuration = false
     @State private var showingDurationPicker = false
 
     private var newEntrySleep: Binding<Int?>? {
-        guard isNewEntry else { return nil }
+        guard isNewEntry, !didEditDuration else { return nil }
         return Binding {
             minutes
         } set: { duration in
+            guard !didEditDuration else { return }
             minutes = duration
             wasImported = duration != nil
         }
@@ -65,8 +67,11 @@ struct SleepInput: View {
         }
         .sheet(isPresented: $showingDurationPicker) {
             SleepDurationPicker(initialMinutes: minutes) { duration in
-                if duration != minutes { wasImported = false }
-                minutes = duration
+                if duration != minutes {
+                    didEditDuration = true
+                    wasImported = false
+                    minutes = duration
+                }
             }
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)

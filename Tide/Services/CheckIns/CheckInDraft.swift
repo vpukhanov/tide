@@ -36,14 +36,17 @@ struct CheckInDraft: Equatable {
         }
     }
 
-    var remaining: Int { Metric.allCases.count { self[$0] == nil } }
+    var answeredCount: Int { Metric.allCases.count { self[$0] != nil } }
+
+    var canSave: Bool {
+        answeredCount > 0 && Metric.allCases.allSatisfy { metric in
+            guard let value = self[metric] else { return true }
+            return metric.validValues.contains(value)
+        }
+    }
 
     func entry(for day: TideDay, revision: Int) -> CheckIn? {
-        guard let mood, Metric.mood.validValues.contains(mood),
-              let energy, Metric.energy.validValues.contains(energy),
-              let irritability, Metric.irritability.validValues.contains(irritability),
-              let restedness, Metric.restedness.validValues.contains(restedness),
-              let sleep, Metric.sleep.validValues.contains(sleep) else { return nil }
+        guard canSave else { return nil }
         return CheckIn(day: day, mood: mood, energy: energy, irritability: irritability,
                        restedness: restedness, sleep: sleep, revision: revision)
     }

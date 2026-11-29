@@ -45,6 +45,7 @@ final class CheckInStore {
 
     struct SaveResult {
         let entry: CheckIn
+        let previousEntry: CheckIn?
         let highlight: TideInsight?
     }
 
@@ -64,6 +65,7 @@ final class CheckInStore {
         }
 
         var updated = records.mapValues(\.entry)
+        let previousEntry = updated[day]
         updated[day] = entry
         var highlight: TideInsight?
         if day == today, previous == nil {
@@ -83,7 +85,7 @@ final class CheckInStore {
         try context.save()
         entriesByDay = updated
         refreshWidget(on: today)
-        return SaveResult(entry: entry, highlight: highlight)
+        return SaveResult(entry: entry, previousEntry: previousEntry, highlight: highlight)
     }
 
     func refreshWidget(on day: TideDay) {

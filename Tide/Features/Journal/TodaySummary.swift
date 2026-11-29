@@ -59,11 +59,24 @@ struct TodaySummary: View {
     }
 
     private func savedEntry(_ entry: CheckIn) -> some View {
-        VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            heading(Text(Metric.mood.display(Double(entry.mood))))
-            Text("\(Metric.duration(entry.sleep)) sleep")
-                .font(.subheadline)
-                .foregroundStyle(TidePalette.foam)
+        let measurements = entry.journalSummary
+        return VStack(alignment: .leading, spacing: TideSpacing.xs) {
+            if let first = measurements.first {
+                heading(summaryLabel(first.metric, value: first.value))
+            }
+            if measurements.count > 1, let second = measurements.last {
+                summaryLabel(second.metric, value: second.value)
+                    .font(.subheadline)
+                    .foregroundStyle(TidePalette.foam)
+            }
+        }
+    }
+
+    private func summaryLabel(_ metric: Metric, value: Int) -> Text {
+        switch metric {
+        case .mood: Text(metric.display(Double(value)))
+        case .sleep: Text("\(Metric.duration(value)) sleep")
+        default: Text("\(metric.title) · \(metric.display(Double(value)))")
         }
     }
 

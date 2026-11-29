@@ -17,7 +17,7 @@ struct AppleHealthSettingsSection: View {
             }
             TideDivider()
             Toggle(isOn: Binding(get: { shareMood }, set: changeMoodPreference)) {
-                SettingsLabel("Share Daily Mood", detail: "Send your mood to Apple Health when you save.")
+                SettingsLabel("Share Daily Mood", detail: "Share your mood with Apple Health when it’s included in a check-in.")
             }
             if requesting { ProgressView("Requesting access…") }
             if let permissionMessage {
