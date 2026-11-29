@@ -39,7 +39,8 @@ struct TideRootView: View {
         }
         .tint(TidePalette.accent)
         .sheet(item: $presentation.sheet, onDismiss: openRequestedCheckIn) { destination in
-            TideSheetContent(destination: destination, store: store, health: health, reminder: reminder, save: save)
+            TideSheetContent(destination: destination, store: store, health: health, reminder: reminder, save: save,
+                             delete: { try deleteCheckIn($0, contents: .medications) })
         }
         .alert("Couldn’t update mood in Apple Health", isPresented: moodFailure) {
             Button("Try Again") { workflow.retryMoodSharing(shareMood: shareMood) }
@@ -83,9 +84,9 @@ struct TideRootView: View {
         presentation.openCheckIn(on: day)
     }
 
-    private func deleteCheckIn(_ day: TideDay) throws {
+    private func deleteCheckIn(_ day: TideDay, contents: CheckInStore.DeleteContents) throws {
         let current = TideDay.today
-        try workflow.delete(on: day, today: current)
+        try workflow.delete(on: day, today: current, contents: contents)
         presentation.updateDay(current)
     }
 

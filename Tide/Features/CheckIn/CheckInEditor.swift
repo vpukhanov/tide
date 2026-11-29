@@ -7,25 +7,36 @@ struct CheckInEditor: View {
 
     let day: TideDay
     let entry: CheckIn?
+    let previousMedications: [Medication]?
     let health: any SleepHealthAccess
     let save: (CheckInDraft) throws -> Void
+    let delete: () throws -> Void
 
     @State private var draft: CheckInDraft
-    @State private var saveFailed = false
+    @State private var failure: PersistenceFailure?
 
-    init(day: TideDay, entry: CheckIn?, health: any SleepHealthAccess, save: @escaping (CheckInDraft) throws -> Void) {
+    init(day: TideDay, entry: CheckIn?, previousMedications: [Medication]?, health: any SleepHealthAccess,
+         save: @escaping (CheckInDraft) throws -> Void, delete: @escaping () throws -> Void) {
         self.day = day
         self.entry = entry
+        self.previousMedications = previousMedications
         self.health = health
         self.save = save
+        self.delete = delete
         _draft = State(initialValue: CheckInDraft(entry))
     }
 
-    private var hasChanges: Bool { draft != CheckInDraft(entry) }
+    private var removeMedicationAction: (() -> Void)? {
+        guard entry?.medications != nil, entry?.answers.isEmpty == true, draft.answers.isEmpty else { return nil }
+        return { removeMedicationOnlyCheckIn() }
+    }
 
     var body: some View {
         ScrollView {
-            CheckInForm(day: day, health: health, isNewEntry: entry == nil, draft: $draft)
+            CheckInForm(day: day, health: health, isNewEntry: entry == nil,
+                        previousMedications: previousMedications,
+                        removeMedicationOnlyCheckIn: removeMedicationAction,
+                        draft: $draft)
             if typeSize.isAccessibilitySize {
                 saveBar
             }
@@ -41,24 +52,50 @@ struct CheckInEditor: View {
                 Button("Cancel") { dismiss() }
             }
         }
-        .interactiveDismissDisabled(hasChanges)
-        .alert("Check-in couldn’t be saved", isPresented: $saveFailed) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Try saving again.")
+        .interactiveDismissDisabled(draft.hasChanges)
+        .alert(item: $failure) { failure in
+            Alert(title: failure.title, message: failure.message, dismissButton: .cancel(Text("OK")))
         }
     }
 
     private var saveBar: some View {
-        CheckInSaveBar(answered: draft.answeredCount, total: Metric.allCases.count,
-                       canSave: draft.canSave, save: saveDraft)
+        CheckInSaveBar(canSave: draft.canSave, save: saveDraft)
     }
 
     private func saveDraft() {
         do {
             try save(draft)
         } catch {
-            saveFailed = true
+            failure = .save
+        }
+    }
+
+    private func removeMedicationOnlyCheckIn() {
+        do {
+            try delete()
+            dismiss()
+        } catch {
+            failure = .delete
+        }
+    }
+
+    private enum PersistenceFailure: Identifiable {
+        case save, delete
+
+        var id: Self { self }
+
+        var title: Text {
+            switch self {
+            case .save: Text("Check-in couldn’t be saved")
+            case .delete: Text("Check-in couldn’t be deleted")
+            }
+        }
+
+        var message: Text {
+            switch self {
+            case .save: Text("Try saving again.")
+            case .delete: Text("Try deleting the check-in again.")
+            }
         }
     }
 }

@@ -4,16 +4,6 @@
     "" : {
 
     },
-    "%@ · %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
     "%@ history" : {
       "localizations" : {
         "ru" : {
@@ -44,6 +34,26 @@
         }
       }
     },
+    "%@: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@/day" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ в день"
+          }
+        }
+      }
+    },
     "%lld hr" : {
       "localizations" : {
         "ru" : {
@@ -60,16 +70,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld мин"
-          }
-        }
-      }
-    },
-    "%lld of %lld answered" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответы: %1$lld из %2$lld"
           }
         }
       }
@@ -114,6 +114,26 @@
         }
       }
     },
+    "Add medication" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить лекарство"
+          }
+        }
+      }
+    },
+    "Added, %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавлено, %@"
+          }
+        }
+      }
+    },
     "Adjacent days" : {
       "localizations" : {
         "ru" : {
@@ -144,6 +164,26 @@
         }
       }
     },
+    "Amount" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество"
+          }
+        }
+      }
+    },
+    "Answer any questions you’d like about your day." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите, на какие вопросы о своём дне ответить."
+          }
+        }
+      }
+    },
     "Apple Health" : {
       "localizations" : {
         "ru" : {
@@ -160,6 +200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отмена"
+          }
+        }
+      }
+    },
+    "Changed from %@ to %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменено с %1$@ на %2$@"
           }
         }
       }
@@ -265,6 +315,16 @@
         }
       }
     },
+    "Clear medication change" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить изменение лекарств"
+          }
+        }
+      }
+    },
     "Clears this answer." : {
       "localizations" : {
         "ru" : {
@@ -355,6 +415,56 @@
         }
       }
     },
+    "Delete medication entry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись о лекарствах"
+          }
+        }
+      }
+    },
+    "Delete medication entry?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись о лекарствах?"
+          }
+        }
+      }
+    },
+    "Did your medications change on %@?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменился ли список лекарств за %@?"
+          }
+        }
+      }
+    },
+    "Did your medications change today?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня изменились лекарства или их дозы?"
+          }
+        }
+      }
+    },
+    "Do you take any medications you’d like to track?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хотите отслеживать лекарства, которые принимаете?"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "ru" : {
@@ -375,6 +485,16 @@
         }
       }
     },
+    "Edit medication list" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить список лекарств"
+          }
+        }
+      }
+    },
     "Edit today’s check-in" : {
       "localizations" : {
         "ru" : {
@@ -391,6 +511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Указать длительность"
+          }
+        }
+      }
+    },
+    "Enter the total amount of each medication you take in a day." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите, сколько каждого лекарства вы обычно принимаете за день."
           }
         }
       }
@@ -441,16 +571,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматически заполнять длительность сна при создании чек-ина."
-          }
-        }
-      }
-    },
-    "Five quick questions about how you slept and felt." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пять коротких вопросов о том, как вы спали и как себя чувствовали."
           }
         }
       }
@@ -545,6 +665,16 @@
         }
       }
     },
+    "Keep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить"
+          }
+        }
+      }
+    },
     "Less irritability" : {
       "localizations" : {
         "ru" : {
@@ -611,6 +741,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Менее приятное настроение, меньше энергии"
+          }
+        }
+      }
+    },
+    "Medication changes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения в лекарствах"
+          }
+        }
+      }
+    },
+    "Medication changes on %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения в лекарствах за %@"
+          }
+        }
+      }
+    },
+    "Medication history" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История приёма лекарств"
+          }
+        }
+      }
+    },
+    "Medication list" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список лекарств"
+          }
+        }
+      }
+    },
+    "Medication list on %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список лекарств за %@"
+          }
+        }
+      }
+    },
+    "Medication name" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название лекарства"
+          }
+        }
+      }
+    },
+    "Medications" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лекарства"
+          }
+        }
+      }
+    },
+    "Medications changed" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лекарства изменились"
           }
         }
       }
@@ -745,6 +955,16 @@
         }
       }
     },
+    "No daily medications" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет лекарств для ежедневного приёма"
+          }
+        }
+      }
+    },
     "Not answered" : {
       "localizations" : {
         "ru" : {
@@ -849,6 +1069,46 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить %@"
+          }
+        }
+      }
+    },
+    "Remove medication" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить лекарство"
+          }
+        }
+      }
+    },
+    "Remove medication change for this date?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить изменение лекарств за этот день?"
+          }
+        }
+      }
+    },
     "Requesting access…" : {
       "localizations" : {
         "ru" : {
@@ -885,6 +1145,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено"
+          }
+        }
+      }
+    },
+    "See medication changes alongside your check-ins." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрите изменения лекарств вместе с записями в журнале."
           }
         }
       }
@@ -999,6 +1269,26 @@
         }
       }
     },
+    "Starting %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@"
+          }
+        }
+      }
+    },
+    "Stopped, %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приём прекращён, %@"
+          }
+        }
+      }
+    },
     "Take a moment to log how you’re feeling today." : {
       "localizations" : {
         "ru" : {
@@ -1039,12 +1329,42 @@
         }
       }
     },
+    "This check-in only has a medication answer. Removing it deletes the check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой записи есть только ответ о лекарствах. Если удалить ответ, запись тоже удалится."
+          }
+        }
+      }
+    },
+    "This removes the check-in answers from Tide on all your synced devices. The medication entry stays." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы будут удалены из Tide на всех синхронизируемых устройствах. Запись о лекарствах сохранится."
+          }
+        }
+      }
+    },
     "This removes the check-in from Tide on all your synced devices." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запись будет удалена из Tide на всех синхронизированных устройствах."
+          }
+        }
+      }
+    },
+    "This removes the medication entry from Tide on all your synced devices." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись о лекарствах будет удалена из Tide на всех синхронизируемых устройствах."
           }
         }
       }
@@ -1129,6 +1449,26 @@
         }
       }
     },
+    "Total per day" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всего за день"
+          }
+        }
+      }
+    },
+    "Track medications" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отслеживать лекарства"
+          }
+        }
+      }
+    },
     "Trends" : {
       "localizations" : {
         "ru" : {
@@ -1165,6 +1505,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попробуйте сохранить ещё раз."
+          }
+        }
+      }
+    },
+    "Unit" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Единица измерения"
+          }
+        }
+      }
+    },
+    "Unit (e.g. mg)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Единица (напр., мг)"
           }
         }
       }

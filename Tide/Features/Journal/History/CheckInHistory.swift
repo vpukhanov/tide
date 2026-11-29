@@ -6,6 +6,7 @@ struct CheckInHistory: View {
     @ScaledMetric(relativeTo: .caption) private var minimumCardWidth: CGFloat = 128
 
     let entries: [CheckIn]
+    let medications: MedicationTimeline
     let today: TideDay
     let selection: JournalDaySelection
     let open: (TideDay) -> Void
@@ -76,18 +77,23 @@ struct CheckInHistory: View {
 
     @ViewBuilder
     private func card(_ row: CheckInHistoryMonth.Row, selectedDay: TideDay?) -> some View {
-        let card = CheckInHistoryCard(day: row.day, entry: row.entry, isSelected: row.day == selectedDay,
+        let card = CheckInHistoryCard(day: row.day, entry: row.entry, medicationEvent: medications.event(on: row.day),
+                                      isSelected: row.day == selectedDay,
                                       isReadOnly: row.isReadOnly) {
             open(row.day)
         }
-        if row.entry != nil {
+        if let entry = row.entry {
+            let title: LocalizedStringResource = entry.answers.isEmpty && entry.medications != nil
+                ? "Delete medication entry" : "Delete check-in"
             card
                 .contextMenu {
-                    Button("Delete check-in", systemImage: "trash", role: .destructive) {
+                    Button(role: .destructive) {
                         confirmDeletion(row.day)
+                    } label: {
+                        Label { Text(title) } icon: { Image(systemName: "trash") }
                     }
                 }
-                .accessibilityAction(named: Text("Delete check-in")) { confirmDeletion(row.day) }
+                .accessibilityAction(named: Text(title)) { confirmDeletion(row.day) }
         } else {
             card
         }
@@ -103,7 +109,7 @@ struct CheckInHistory: View {
                 restedness: 3, sleep: 405, revision: 1)
     }
     ScrollView {
-        CheckInHistory(entries: entries, today: today.adding(1),
+        CheckInHistory(entries: entries, medications: MedicationTimeline(entries: entries), today: today.adding(1),
                        selection: JournalDaySelection(selectedDay: today.adding(-1)), open: { _ in },
                        confirmDeletion: { _ in })
             .padding(.horizontal, TideSpacing.gutter)

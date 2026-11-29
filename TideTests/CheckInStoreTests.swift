@@ -34,10 +34,11 @@ struct CheckInStoreTests {
             #expect(!store.loadFailed)
             #expect(store.entries.isEmpty)
 
-            let first = try store.save(CheckInDraft(makeCheckIn(on: today)), on: today, today: today)
-            let backfillDraft = CheckInDraft(CheckIn(day: yesterday, sleep: 0, revision: 0))
+            let firstDraft = makeCheckInDraft(answers: makeCheckIn(on: today).answers)
+            let first = try store.save(firstDraft, on: today, today: today)
+            let backfillDraft = makeCheckInDraft(answers: CheckInAnswers(sleep: 0))
             let backfill = try store.save(backfillDraft, on: yesterday, today: today)
-            let updatedDraft = CheckInDraft(CheckIn(day: today, mood: 5, revision: 0))
+            let updatedDraft = makeCheckInDraft(answers: CheckInAnswers(mood: 5), editing: first.entry)
             let updated = try store.save(updatedDraft, on: today, today: today)
 
             #expect(updated.entry.revision > first.entry.revision)
@@ -57,7 +58,7 @@ struct CheckInStoreTests {
         try withStoreURL { url in
             let store = store(at: url)
             let tomorrow = today.adding(1)
-            let completed = CheckInDraft(makeCheckIn(on: tomorrow))
+            let completed = makeCheckInDraft(answers: makeCheckIn(on: tomorrow).answers)
 
             #expect(throws: CheckInStore.SaveError.invalidEntry) {
                 try store.save(completed, on: tomorrow, today: today)
@@ -72,7 +73,7 @@ struct CheckInStoreTests {
 
     @Test func recoversAfterTheStoreBecomesAvailable() throws {
         try withStoreURL { url in
-            let draft = CheckInDraft(makeCheckIn(on: today))
+            let draft = makeCheckInDraft(answers: makeCheckIn(on: today).answers)
             let saved = try store(at: url).save(draft, on: today, today: today)
             var shouldFail = true
             let store = CheckInStore(makeContainer: {
@@ -96,13 +97,14 @@ struct CheckInStoreTests {
 
     @Test func aFailedWritePreservesTheExistingEntry() throws {
         try withStoreURL { url in
-            let draft = CheckInDraft(makeCheckIn(on: today))
+            let draft = makeCheckInDraft(answers: makeCheckIn(on: today).answers)
             let saved = try store(at: url).save(draft, on: today, today: today)
             let store = CheckInStore(makeContainer: { try container(at: url, allowsSave: false) })
 
             #expect(!store.loadFailed)
             #expect(throws: (any Error).self) {
-                try store.save(CheckInDraft(makeCheckIn(on: today, mood: 5)), on: today, today: today)
+                try store.save(makeCheckInDraft(answers: makeCheckIn(on: today, mood: 5).answers, editing: saved.entry),
+                               on: today, today: today)
             }
             #expect(throws: (any Error).self) { try store.delete(on: today) }
             #expect(store.entries == [saved.entry])
@@ -118,9 +120,9 @@ struct CheckInStoreTests {
             }
             for offset in -27 ... -14 {
                 let day = today.adding(offset)
-                _ = try store.save(CheckInDraft(makeCheckIn(on: day)), on: day, today: today)
+                _ = try store.save(makeCheckInDraft(answers: makeCheckIn(on: day).answers), on: day, today: today)
             }
-            let improvedMood = CheckInDraft(makeCheckIn(on: today, mood: 5))
+            let improvedMood = makeCheckInDraft(answers: makeCheckIn(on: today, mood: 5).answers)
             for offset in [-13, -11, -9, -6, -4] {
                 let backfill = try store.save(improvedMood, on: today.adding(offset), today: today,
                                               selectHighlight: selectHighlight)
@@ -133,7 +135,8 @@ struct CheckInStoreTests {
             #expect(persisted.map(\.insightID) == ["mood-higher"])
 
             let reopened = self.store(at: url)
-            let edit = try reopened.save(improvedMood, on: today, today: today, selectHighlight: selectHighlight)
+            let edit = try reopened.save(CheckInDraft(reopened[today]), on: today, today: today,
+                                         selectHighlight: selectHighlight)
             #expect(edit.highlight == nil)
         }
     }
@@ -142,19 +145,67 @@ struct CheckInStoreTests {
         try withStoreURL { url in
             let container = try container(at: url)
             let store = CheckInStore(makeContainer: { container })
-            let saved = try store.save(CheckInDraft(makeCheckIn(on: today)), on: today, today: today)
+            let draft = makeCheckInDraft(answers: makeCheckIn(on: today).answers)
+            let saved = try store.save(draft, on: today, today: today)
             let imported = try #require(CheckInDraft(makeCheckIn(on: today, mood: 5))
                 .entry(for: today, revision: saved.entry.revision + 1))
             let context = ModelContext(container)
-            context.insert(CheckInRecord(imported))
+            context.insert(try CheckInRecord(imported))
             try context.save()
 
             store.reload()
             #expect(store.entries == [imported])
-            let edit = try store.save(CheckInDraft(makeCheckIn(on: today, mood: 4)), on: today, today: today)
+            var editedDraft = CheckInDraft(store[today])
+            editedDraft[.mood] = 4
+            let edit = try store.save(editedDraft, on: today, today: today)
             #expect(edit.entry.revision > imported.revision)
             #expect(self.store(at: url).entries == [edit.entry])
             #expect(try context.fetchCount(FetchDescriptor<CheckInRecord>()) == 2)
+        }
+    }
+
+    @Test func savingAnOpenMedicationDraftPreservesAnswersSyncedInTheMeantime() throws {
+        try withStoreURL { url in
+            let container = try container(at: url)
+            let store = CheckInStore(makeContainer: { container })
+            var draft = CheckInDraft(store[today])
+            let medication = Medication(name: "Medication A", amount: 5, unit: "mg")
+            draft.medications = [medication]
+
+            let imports = ModelContext(container)
+            let imported = CheckIn(day: today, mood: 4, sleep: 0, revision: 1)
+            imports.insert(try CheckInRecord(imported))
+            try imports.save()
+
+            let saved = try store.save(draft, on: today, today: today)
+            #expect(saved.entry.answers == imported.answers)
+            #expect(saved.entry.medications == [medication])
+            #expect(self.store(at: url)[today] == saved.entry)
+        }
+    }
+
+    @Test func concurrentSavePreservesUneditedAnswersAndAppliesLocalChangesAndClears() throws {
+        try withStoreURL { url in
+            let container = try container(at: url)
+            let store = CheckInStore(makeContainer: { container })
+            var initial = CheckInDraft(nil)
+            initial[.mood] = 2
+            initial[.energy] = 3
+            initial[.sleep] = 420
+            let original = try store.save(initial, on: today, today: today).entry
+            var draft = CheckInDraft(original)
+            draft[.mood] = nil
+            draft[.energy] = 5
+
+            let imports = ModelContext(container)
+            let imported = CheckIn(day: today, mood: 4, energy: 1, irritability: 2, sleep: 0,
+                                   revision: original.revision + 1)
+            imports.insert(try CheckInRecord(imported))
+            try imports.save()
+
+            let saved = try store.save(draft, on: today, today: today)
+            #expect(saved.entry.answers == CheckInAnswers(energy: 5, irritability: 2, sleep: 0))
+            #expect(self.store(at: url)[today] == saved.entry)
         }
     }
 
@@ -163,11 +214,12 @@ struct CheckInStoreTests {
             let container = try container(at: url)
             let store = CheckInStore(makeContainer: { container })
             let yesterday = today.adding(-1)
-            let kept = try store.save(CheckInDraft(makeCheckIn(on: yesterday)), on: yesterday, today: today)
-            let saved = try store.save(CheckInDraft(makeCheckIn(on: today)), on: today, today: today)
+            let draft = makeCheckInDraft(answers: makeCheckIn(on: today).answers)
+            let kept = try store.save(draft, on: yesterday, today: today)
+            let saved = try store.save(draft, on: today, today: today)
 
             let imports = ModelContext(container)
-            imports.insert(CheckInRecord(CheckIn(day: today, mood: 5, revision: saved.entry.revision + 1)))
+            imports.insert(try CheckInRecord(CheckIn(day: today, mood: 5, revision: saved.entry.revision + 1)))
             try imports.save()
 
             try store.delete(on: today)
@@ -179,13 +231,13 @@ struct CheckInStoreTests {
             let deletion = try #require(deletions.first)
 
             let offlineRevision = deletion.revision + 100
-            imports.insert(CheckInRecord(CheckIn(day: today, mood: 2, revision: offlineRevision)))
+            imports.insert(try CheckInRecord(CheckIn(day: today, mood: 2, revision: offlineRevision)))
             try imports.save()
             store.reload()
             #expect(store[today] == nil)
             #expect(self.store(at: url)[today] == nil)
 
-            let loggedAgain = try store.save(CheckInDraft(CheckIn(day: today, mood: 4, revision: 0)),
+            let loggedAgain = try store.save(makeCheckInDraft(answers: CheckInAnswers(mood: 4)),
                                              on: today, today: today)
             #expect(loggedAgain.previousEntry == nil)
             #expect(loggedAgain.entry.revision > deletion.revision)

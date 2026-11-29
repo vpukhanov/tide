@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medication tracking · Tide design prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fafaf6;
+      --inset: #eff1ea;
+      --ink: #172c2b;
+      --secondary: #4d6260;
+      --stroke: #d9e0d7;
+      --accent: #176158;
+      --tint: #e8f0e8;
+      --mood: #176158;
+      --energy: #8b591f;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #e9eee6; }
+    button, input { font: inherit; }
+    button { cursor: pointer; color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    h1, h2, h3, p, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    .board { max-width: 980px; margin: auto; padding: 33px 26px 25px; }
+    .board-header { text-align: center; margin-bottom: 22px; }
+    .board-header h1 { font: 400 35px/1.12 ui-serif, Georgia, serif; letter-spacing: -.6px; }
+    .board-header p { margin-top: 8px; color: var(--secondary); font-size: 14px; }
+    .variant-picker {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 auto 21px;
+    }
+    .variant-picker a {
+      padding: 9px 13px;
+      color: var(--accent);
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .variant-picker a[aria-current="page"] { color: white; background: var(--accent); }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 390px));
+      justify-content: center;
+      gap: 30px;
+    }
+    figure { margin: 0; min-width: 0; }
+    figcaption { color: var(--secondary); text-align: center; font-size: 13px; margin: 0 0 10px; }
+    .phone {
+      height: 728px;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 1px solid #bdcbc1;
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 11px 26px #213b2e13;
+    }
+    .top { padding: 14px 24px 0; }
+    .status { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 650; }
+    .island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 77px;
+      height: 24px;
+      border-radius: 20px;
+      background: #172522;
+    }
+    .status-end { font-size: 12px; letter-spacing: 1px; display: flex; gap: 4px; align-items: center; }
+    .battery { width: 19px; height: 9px; border: 1px solid var(--secondary); border-radius: 3px; display: inline-grid; padding: 1px; }
+    .battery::before { content: ""; background: var(--ink); border-radius: 1px; }
+    .navbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 53px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .nav-left, .nav-right { position: absolute; display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+    .nav-left { left: 0; font-weight: 500; }
+    .nav-right { right: 0; gap: 13px; font: 21px/1 system-ui, sans-serif; }
+    .content { padding: 0 23px; min-height: 0; overflow: auto; flex: 1; scrollbar-width: none; }
+    .content::-webkit-scrollbar { display: none; }
+    .checkin { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 22px; }
+    .question { padding: 0 0 17px; }
+    .question + .question { border-top: 1px solid var(--stroke); padding-top: 14px; }
+    .question strong { font-size: 15px; font-weight: 650; }
+    .rating-word { font-size: 12px; color: var(--accent); margin-left: 9px; font-weight: 650; }
+    .rating, .segmented { display: flex; padding: 4px; background: var(--inset); border-radius: 12px; margin: 8px 0 4px; }
+    .rating span, .segmented span {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      min-height: 37px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .rating .active { background: var(--accent); color: white; }
+    .rating-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--secondary); }
+    .serif { font: 400 25px/1.1 ui-serif, Georgia, serif; letter-spacing: -.3px; }
+    .med-section { border-top: 1px solid var(--stroke); padding-top: 15px; }
+    .med-section h2 { margin-bottom: 11px; }
+    .med-section h3 { font-size: 16px; line-height: 1.25; margin-bottom: 4px; }
+    .eyeline { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+    .optional { color: var(--secondary); font-size: 12px; align-self: start; padding-top: 5px; }
+    .muted { font-size: 13px; line-height: 1.42; color: var(--secondary); }
+    .med-list { margin-top: 8px; }
+    .med-list li, .diff li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .med-list li { padding: 6px 0; font-size: 14px; }
+    .med-list li span:last-child, .diff li span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+    .med-list li span:last-child { color: var(--secondary); }
+    .text-button, .outline, .primary, .quiet-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .text-button, .quiet-button { border: 0; background: transparent; color: var(--accent); padding: 0; }
+    .outline { border: 1px solid #c9d8ce; background: transparent; color: var(--accent); padding: 0 13px; }
+    .primary { border: 0; background: var(--accent); color: white; width: 100%; min-height: 45px; }
+    .pill {
+      display: inline-block;
+      width: 16px;
+      height: 9px;
+      border: 1.5px solid currentColor;
+      border-radius: 5px;
+      transform: rotate(-40deg);
+      flex: none;
+      position: relative;
+    }
+    .pill::after { content: ""; position: absolute; inset: 0 auto 0 50%; border-left: 1.5px solid currentColor; }
+    .footer { padding: 9px 23px 10px; border-top: 1px solid var(--stroke); text-align: center; }
+    .footer p { font-size: 12px; color: var(--secondary); margin: 0 0 6px; }
+    .home { width: 112px; height: 4px; border-radius: 5px; background: #23342d; margin: 10px auto 0; }
+    .med-card { border: 1px solid var(--stroke); background: #f0f3eb; border-radius: 17px; padding: 13px 14px 11px; }
+    .med-card .med-list { margin-top: 9px; padding-top: 4px; border-top: 1px solid var(--stroke); }
+    .answer-row { display: flex; gap: 7px; margin-top: 9px; }
+    .answer-row a, .answer-row button { flex: 1; }
+    .answer-row .selected { background: var(--tint); }
+    .summary-row { margin: 9px 0 4px; border-block: 1px solid var(--stroke); padding: 10px 0; display: flex; gap: 11px; align-items: center; }
+    .summary-row .pill { color: var(--accent); margin: 0 5px; }
+    .summary-row .med-list { flex: 1; margin-top: 0; }
+    .summary-row .med-list li span:last-child { padding-left: 6px; }
+    .trends { padding-top: 13px; }
+    .segmented { margin: 13px 0 14px; }
+    .segmented span { min-height: 28px; font-size: 12px; }
+    .segmented .active { background: var(--paper); box-shadow: 0 1px 3px #183d2a20; }
+    .plot { padding-top: 10px; margin-bottom: 4px; }
+    .plot h3 { font-size: 14px; padding-bottom: 5px; font-weight: 650; }
+    .plot h3::before { display: inline-block; content: ""; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--line); vertical-align: 2px; }
+    .grid { height: 85px; position: relative; padding-left: 23px; }
+    .grid canvas { width: 100%; height: 100%; display: block; }
+    .ticks { color: var(--secondary); font-size: 10px; display: grid; align-content: space-between; height: 100%; padding: 3px 0 2px; position: absolute; left: 5px; top: 0; }
+    .legend-dates { font-size: 11px; color: var(--secondary); margin: 2px 0 0 23px; display: flex; justify-content: space-between; }
+    .lane-label { font-size: 11px; color: var(--secondary); margin: 8px 0 0 23px; }
+    .markers { position: relative; height: 44px; margin: 0 0 0 23px; background: linear-gradient(var(--stroke), var(--stroke)) center/100% 1px no-repeat; }
+    .markers.inline { position: absolute; inset: 21px 0 auto 23px; margin: 0; background: none; height: 44px; }
+    .marker {
+      position: absolute;
+      left: var(--position);
+      top: 0;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      color: var(--accent);
+      transform: translateX(-50%);
+    }
+    .marker i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--tint); border: 1px solid #d2e1d7; }
+    .marker[aria-pressed="true"] i { background: var(--accent); color: white; border-color: var(--accent); }
+    .marker[aria-pressed="true"] i { outline: 1px solid var(--accent); outline-offset: 2px; }
+    .annotation { background: var(--tint); border: 1px solid #d8e4d9; border-radius: 15px; padding: 12px 13px; margin: 10px 0 0; }
+    .annotation time, .list-date { color: var(--secondary); font-size: 11px; font-weight: 550; }
+    .annotation h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 5px 0 6px; }
+    .annotation h3 .pill { color: var(--accent); }
+    .diff li { font-size: 13px; line-height: 1.32; padding: 3px 0; }
+    .diff li span:last-child { color: var(--accent); font-weight: 600; }
+    .annotation .text-button { margin-bottom: -5px; }
+    .drink { margin-bottom: 9px; }
+    .journal .footer { border: 0; padding-top: 0; }
+    .journal .home { margin-top: 0; }
+    .events { margin-top: 16px; }
+    .events h3 { font: 400 21px/1.2 ui-serif, Georgia, serif; margin-bottom: 7px; }
+    .event-row {
+      display: flex;
+      text-align: left;
+      align-items: center;
+      width: 100%;
+      gap: 11px;
+      min-height: 50px;
+      border: 0;
+      border-top: 1px solid var(--stroke);
+      padding: 6px 8px;
+      background: transparent;
+      border-radius: 5px;
+    }
+    .event-row[aria-pressed="true"] { background: var(--tint); }
+    .event-row .pill, .event-row .arrow { color: var(--accent); }
+    .event-row strong { display: block; font-size: 13px; }
+    .event-row .arrow { margin-left: auto; }
+    .sheet {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 7px 23px 13px;
+      background: var(--paper);
+      border-radius: 24px 24px 0 0;
+      border-top: 1px solid #d1ded3;
+      box-shadow: 0 -5px 25px #20382c22;
+    }
+    .sheet::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 4px; background: #c6d0c6; margin: 0 auto 13px; }
+    .sheet .annotation { margin: 0; border: 0; background: transparent; padding: 0 0 10px; }
+    .sheet .home { margin-top: 5px; }
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; }
+    .sheet-header .quiet-button { min-height: 40px; }
+    .setup-controls { padding-top: 22px; }
+    .setup-controls .outline { padding-inline: 16px; }
+    .setup-controls .muted { margin: 8px 0 11px; }
+    .setup-controls .text-button { display: flex; width: max-content; }
+    .edit-content { padding-top: 20px; }
+    .edit-content > .muted { margin: 9px 0 17px; }
+    .edit-item { border-radius: 15px; border: 1px solid var(--stroke); padding: 12px 13px; margin-bottom: 10px; }
+    .edit-item label { display: block; font-size: 12px; color: var(--secondary); }
+    .edit-item input, .unit {
+      min-width: 0;
+      padding: 8px 9px;
+      width: 100%;
+      border: 1px solid var(--stroke);
+      background: var(--inset);
+      color: var(--ink);
+      border-radius: 8px;
+      margin-top: 4px;
+      line-height: 19px;
+      font-size: 14px;
+    }
+    .edit-values { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .unit { display: flex; justify-content: space-between; }
+    .edit-title { display: flex; justify-content: space-between; align-items: center; }
+    .edit-title .quiet-button { min-height: 19px; font-size: 12px; }
+    .edit-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 13px; }
+    @media (max-width: 710px) {
+      .screens { grid-template-columns: minmax(0, 390px); gap: 25px; }
+      .board { padding-inline: 12px; }
+      .board-header h1 { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="board-header">
+      <h1 id="title"></h1>
+      <p id="subtitle"></p>
+    </header>
+    <nav class="variant-picker" aria-label="Prototype options">
+      <a href="#a">A · Compact</a>
+      <a href="#b">B · Inline card</a>
+      <a href="#c">C · Change history</a>
+      <a href="#setup">Opt-in and editing</a>
+    </nav>
+    <div class="screens" id="screens"></div>
+  </main>
+  <script>
+    const variants = {
+      a: ["A · Compact check-in", "A short prompt and one shared date row for every chart."],
+      b: ["B · Inline medication card", "Two explicit answers and pill markers inside each chart."],
+      c: ["C · Change history", "A compact summary and a dated list to revisit medication changes."],
+      setup: ["Opt-in and editing", "The same setup and date-specific editor work with all three layouts."]
+    };
+    const today = "Sun, Nov 29, 2026";
+    const changeDate = "Fri, Nov 27, 2026";
+    const firstDate = "Fri, Nov 20, 2026";
+    const pill = '<span class="pill" aria-hidden="true"></span>';
+    const list = '<ul class="med-list"><li><span>Medication A</span><span>10 mg/day</span></li><li><span>Medication B</span><span>1 tablet/day</span></li></ul>';
+    const changes = {
+      baseline: { date: firstDate, title: "Medication tracking started", rows: [["Medication A", "5 mg/day"], ["Medication C", "1 capsule/day"]], day: 20 },
+      change: { date: changeDate, title: "Medications changed", rows: [["Medication A", "5 → 10 mg/day"], ["Medication B", "Added · 1 tablet/day"], ["Medication C", "Stopped"]], day: 27 }
+    };
+    const chartPoints = [
+      [2, 2, 3, 2, 3, 2, 2, 3, 3, 2, 2, 3, 2, 1, 2, 3, 2, 3, 2, 3, 3, 2, 3, 2, 3, 4, 3, 4, 3, 4],
+      [2, 3, 2, 2, 3, 3, 2, 3, 2, 3, 4, 3, 2, 3, 3, 2, 2, 3, 3, 4, 3, 2, 3, 4, 3, 2, 3, 4, 3, 3]
+    ];
+    let selected = "change";
+    let sheetOpen = false;
+    const outline = (label, url = "#setup") => '<a class="outline" href="' + url + '">' + label + '</a>';
+    const editLink = (label, url = "#today-edit") => '<a class="text-button" href="' + url + '">' + label + '</a>';
+    const home = '<div class="home" aria-hidden="true"></div>';
+
+    function phone(title, contents, options = {}) {
+      const nav = options.journal ? '<span class="nav-right" aria-hidden="true">☷ ⚙</span>' : '<span class="nav-left">' + (options.back || "Cancel") + '</span>';
+      const footer = options.footer || home;
+      return '<div class="phone ' + (options.journal ? 'journal' : '') + '"><div class="top"><div class="status" aria-hidden="true"><span>9:41</span><span class="island"></span><span class="status-end">▴ ◔ <i class="battery"></i></span></div><div class="navbar">' + nav + title + '</div></div>' + contents + '<div class="footer">' + footer + '</div>' + (options.overlay || '') + '</div>';
+    }
+
+    function figure(label, contents) {
+      return '<figure><figcaption>' + label + '</figcaption>' + contents + '</figure>';
+    }
+
+    function rating(question, word, value, low, high) {
+      const numbers = [1, 2, 3, 4, 5].map(number => '<span class="' + (number === value ? 'active' : '') + '">' + number + '</span>').join('');
+      return '<section class="question"><strong>' + question + '</strong><span class="rating-word">' + word + '</span><div class="rating">' + numbers + '</div><div class="rating-ends"><span>' + low + '</span><span>' + high + '</span></div></section>';
+    }
+
+    function metricQuestions() {
+      return '<h2 class="serif drink">Mood &amp; Energy</h2>'
+        + rating("How much energy did you have?", "Moderate", 3, "Exhausted", "Very energetic")
+        + rating("How irritable did you feel?", "Mild", 2, "None", "Extreme");
+    }
+
+    function checkInFooter() {
+      return '<p>5 of 5 answered</p><span class="primary">Save check-in</span>' + home;
+    }
+
+    function dailyCheckIn(variant) {
+      const heading = '<div class="eyeline"><h2 class="serif">Medications</h2><span class="optional">Optional</span></div>';
+      const daily = '<h3>Did your medications change today?</h3><p class="muted">Skip to keep yesterday’s list.</p>';
+      let details;
+      if (variant === "b") {
+        details = '<div class="med-card">' + daily + list + '<div class="answer-row"><button class="outline" id="same" type="button" aria-pressed="false">No change</button>' + outline("Yes, edit list", "#today-edit") + '</div></div>';
+      } else if (variant === "c") {
+        details = daily + '<div class="summary-row">' + pill + list + '</div>' + editLink("Review or edit medications ›");
+      } else {
+        details = daily + list + editLink(pill + " Edit medication list");
+      }
+      return phone(today, '<div class="content checkin">' + metricQuestions() + '<section class="med-section">' + heading + details + '</section></div>', { footer: checkInFooter() });
+    }
+
+    function markers(inline = false) {
+      return '<div class="markers ' + (inline ? 'inline' : '') + '">' + Object.entries(changes).map(([key, event]) =>
+        '<button class="marker" type="button" data-event="' + key + '" aria-label="' + event.title + ', November ' + event.day + '" aria-pressed="' + (key === selected) + '" style="--position:' + chartPosition(event.day) + '%"><i>' + pill + '</i></button>'
+      ).join('') + '</div>';
+    }
+
+    function chartPosition(index) { return 3.5 + (index / 29) * 93; }
+
+    function plot(index, inline) {
+      const metric = index === 0 ? "Mood" : "Energy";
+      const color = index === 0 ? "var(--mood)" : "var(--energy)";
+      return '<section class="plot" style="--line:' + color + '"><h3>' + metric + '</h3><div class="grid"><div class="ticks" aria-hidden="true"><span>5</span><span>3</span><span>1</span></div><canvas data-chart="' + index + '" role="img" aria-label="Sample ' + metric.toLowerCase() + ' chart from October 31 to November 29"></canvas>' + (inline ? markers(true) : '') + '</div></section>';
+    }
+
+    function annotation() {
+      const event = changes[selected];
+      const diff = event.rows.map(([name, detail]) => '<li><span>' + name + '</span><span>' + detail + '</span></li>').join('');
+      const editor = selected === "baseline" ? "#baseline-edit" : "#setup";
+      return '<section class="annotation" aria-live="polite"><time>' + event.date + '</time><h3>' + pill + event.title + '</h3><ul class="diff">' + diff + '</ul>' + editLink("Edit medication entry ›", editor) + '</section>';
+    }
+
+    function timeline() {
+      return '<section class="events"><h3>Medication changes</h3>' + ["change", "baseline"].map(key => {
+        const event = changes[key];
+        return '<button class="event-row" data-event="' + key + '" aria-pressed="' + (selected === key) + '" type="button">' + pill + '<span><span class="list-date">Nov ' + event.day + '</span><strong>' + event.title + '</strong></span><span class="arrow" aria-hidden="true">›</span></button>';
+      }).join('') + '</section>';
+    }
+
+    function trendScreen(variant) {
+      const cards = plot(0, variant === "b") + plot(1, variant === "b");
+      const dateRange = '<div class="legend-dates"><span>Oct 31</span><span>Nov 29</span></div>';
+      const rangeControl = '<div class="segmented" aria-label="30 day chart range"><span class="active">30 days</span><span>90 days</span><span>All</span></div>';
+      const sheet = variant === "c" && sheetOpen
+        ? '<section class="sheet" aria-label="Selected medication change"><div class="sheet-header"><span></span><button class="quiet-button" type="button" id="close-sheet">Done</button></div>' + annotation() + home + '</section>'
+        : '';
+      const laneLabel = variant === "a" ? '<p class="lane-label">Medication changes</p>' : '';
+      const events = (variant === "b" ? '' : laneLabel + markers()) + dateRange + (variant === "c" ? timeline() : annotation());
+      return phone("Journal", '<div class="content trends"><h2 class="serif">Trends</h2>' + rangeControl + cards + events + '</div>', { journal: true, overlay: sheet });
+    }
+
+    function onboarding() {
+      const prompt = '<section class="med-section"><div class="eyeline"><h2 class="serif">Medications</h2><span class="optional">Optional</span></div><h3>Do you take any medications you’d like to track?</h3><p class="muted">Record your daily list to see changes in your journal. Medication history is stored on this device.</p>' + outline("Track medications", "#first-edit") + '</section>';
+      return phone(firstDate, '<div class="content checkin setup-controls">' + metricQuestions() + prompt + '</div>', { footer: checkInFooter() });
+    }
+
+    function editItem(name, amount, unit) {
+      return '<section class="edit-item"><div class="edit-title"><label>Medication name</label><span class="quiet-button">Remove</span></div><input aria-label="Medication name" value="' + name + '" readonly><div class="edit-values"><label>Total per day<input value="' + amount + '" readonly></label><label>Unit<span class="unit">' + unit + '<span aria-hidden="true">⌄</span></span></label></div></section>';
+    }
+
+    function listEditor(route) {
+      const isFirst = route === "first-edit";
+      const isBaseline = route === "baseline-edit";
+      const fields = isFirst
+        ? editItem("", "", "Choose unit")
+        : isBaseline
+          ? editItem("Medication A", "5", "mg") + editItem("Medication C", "1", "capsule")
+          : editItem("Medication A", "10", "mg") + editItem("Medication B", "1", "tablet");
+      const date = isFirst || isBaseline ? "Friday, November 20" : route === "today-edit" ? "Sunday, November 29" : "Friday, November 27";
+      const actions = '<div class="edit-actions"><span class="text-button">+ Add medication</span></div>';
+      return phone(isFirst ? "Track medications" : "Edit medication list", '<div class="content edit-content"><h2 class="serif">Daily medication list</h2><p class="muted">Starting ' + date + '. Enter the total you usually take each day.</p>' + fields + actions + '</div>', { back: "Back", footer: '<p>Applied when you save the check-in.</p><span class="primary">Done</span>' + home });
+    }
+
+    function drawCharts() {
+      for (const canvas of document.querySelectorAll("[data-chart]")) {
+        const index = Number(canvas.dataset.chart);
+        const scale = devicePixelRatio;
+        const { width, height } = canvas.getBoundingClientRect();
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+        const x = dayIndex => width * chartPosition(dayIndex) / 100;
+        const y = value => 7 + (5 - value) * (height - 14) / 4;
+        ctx.strokeStyle = "#d9e0d7";
+        for (const level of [1, 3, 5]) {
+          ctx.beginPath();
+          ctx.moveTo(0, y(level));
+          ctx.lineTo(width, y(level));
+          ctx.stroke();
+        }
+        const chosen = changes[selected].day;
+        ctx.strokeStyle = "#9baea0";
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x(chosen), 2);
+        ctx.lineTo(x(chosen), height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const color = getComputedStyle(canvas).getPropertyValue(index === 0 ? "--mood" : "--energy").trim();
+        const points = chartPoints[index];
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        points.forEach((point, dayIndex) => {
+          if (dayIndex === 0 || dayIndex === 13 || dayIndex === 14) ctx.moveTo(x(dayIndex), y(point));
+          else ctx.lineTo(x(dayIndex), y(point));
+        });
+        ctx.stroke();
+        points.forEach((point, dayIndex) => {
+          if (dayIndex === 13) return;
+          ctx.beginPath();
+          ctx.arc(x(dayIndex), y(point), dayIndex === chosen ? 3.5 : 1.9, 0, 2 * Math.PI);
+          ctx.fill();
+        });
+      }
+    }
+
+    function render() {
+      const key = location.hash.slice(1);
+      const editorRoutes = {
+        "first-edit": "Adding a first medication",
+        "baseline-edit": "Editing the first recorded list",
+        "today-edit": "Editing today’s list"
+      };
+      const editorLabel = editorRoutes[key];
+      const variant = editorLabel ? "setup" : Object.hasOwn(variants, key) ? key : "a";
+      const [title, subtitle] = variants[variant];
+      document.querySelector("#title").textContent = title;
+      document.querySelector("#subtitle").textContent = subtitle;
+      document.querySelectorAll(".variant-picker a").forEach(link => {
+        if (link.hash === "#" + variant) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      document.querySelector("#screens").innerHTML = variant === "setup"
+        ? figure("First-time question", onboarding()) + figure(editorLabel || "Editing a past date", listEditor(key))
+        : figure("Bottom of today’s check-in", dailyCheckIn(variant)) + figure(variant === "c" ? "Browsing past changes in Trends" : "A past change selected in Trends", trendScreen(variant));
+      drawCharts();
+    }
+
+    document.querySelector("#screens").addEventListener("click", event => {
+      const hit = event.target.closest("button");
+      if (hit?.dataset.event) {
+        selected = hit.dataset.event;
+        sheetOpen = true;
+        render();
+        const focusTarget = document.querySelector("#close-sheet") || document.querySelector('[data-event="' + selected + '"]');
+        focusTarget.focus({ preventScroll: true });
+      } else if (hit?.id === "close-sheet") {
+        sheetOpen = false;
+        render();
+        document.querySelector('.event-row[aria-pressed="true"]').focus({ preventScroll: true });
+      } else if (hit?.id === "same") {
+        hit.classList.toggle("selected");
+        hit.setAttribute("aria-pressed", hit.classList.contains("selected"));
+      }
+    });
+    window.addEventListener("hashchange", () => {
+      selected = "change";
+      sheetOpen = false;
+      render();
+    });
+    window.addEventListener("resize", drawCharts);
+    render();
+  </script>
+</body>
+</html>

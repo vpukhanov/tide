@@ -5,6 +5,8 @@ struct CheckInForm: View {
     let day: TideDay
     let health: any SleepHealthAccess
     let isNewEntry: Bool
+    let previousMedications: [Medication]?
+    let removeMedicationOnlyCheckIn: (() -> Void)?
     @Binding var draft: CheckInDraft
 
     var body: some View {
@@ -24,6 +26,15 @@ struct CheckInForm: View {
                         get: { draft[metric] }, set: { draft[metric] = $0 }
                     ))
                 }
+            }
+            VStack(alignment: .leading, spacing: TideSpacing.md) {
+                TideDivider()
+                MedicationInput(day: day, previousMedications: previousMedications,
+                                medications: Binding(
+                                    get: { draft.medications },
+                                    set: { draft.setMedicationList($0, inherited: previousMedications) }
+                                ),
+                                removeMedicationOnlyCheckIn: removeMedicationOnlyCheckIn)
             }
         }
         .padding(.horizontal, TideSpacing.gutter)

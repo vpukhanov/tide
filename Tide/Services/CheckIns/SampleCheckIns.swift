@@ -39,7 +39,7 @@ enum SampleCheckIns {
             let entry = CheckIn(day: today.adding(-sample.daysAgo), mood: sample.mood,
                                 energy: sample.energy, irritability: sample.irritability,
                                 restedness: sample.restedness, sleep: sample.sleep, revision: 1)
-            context.insert(CheckInRecord(entry))
+            context.insert(try CheckInRecord(entry))
         }
         try context.save()
         return container

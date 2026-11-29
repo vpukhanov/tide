@@ -51,7 +51,7 @@ struct TodaySummary: View {
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
             heading(Text("How are you feeling today?"))
             Text(isFirstCheckIn
-                 ? "Five quick questions about how you slept and felt."
+                 ? "Answer any questions you’d like about your day."
                  : "Take a moment to reflect on your sleep, mood, and energy.")
                 .font(.subheadline)
                 .foregroundStyle(TidePalette.foam)
@@ -63,6 +63,8 @@ struct TodaySummary: View {
         return VStack(alignment: .leading, spacing: TideSpacing.xs) {
             if let first = measurements.first {
                 heading(summaryLabel(first))
+            } else if entry.medications != nil {
+                heading(Text("Medication list"))
             }
             if measurements.count > 1, let second = measurements.last {
                 summaryLabel(second)

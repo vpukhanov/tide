@@ -3,6 +3,7 @@ import TideShared
 
 struct ReadOnlyCheckInView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     let entry: CheckIn
 
@@ -16,6 +17,17 @@ struct ReadOnlyCheckInView: View {
                 ForEach(entry.journalMeasurements) { measurement in
                     TideDivider()
                     LabeledContent(measurement.metric.title, value: measurement.formattedValue)
+                }
+                if let medications = entry.medications {
+                    TideDivider()
+                    TideSectionTitle("Medications")
+                    if medications.isEmpty {
+                        Text("No daily medications")
+                            .foregroundStyle(TidePalette.secondary)
+                    }
+                    ForEach(medications) { medication in
+                        LabeledContent(medication.name, value: medication.formattedDose(locale: locale))
+                    }
                 }
             }
             .padding(TideSpacing.gutter)

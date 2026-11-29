@@ -7,13 +7,18 @@ struct TideSheetContent: View {
     let health: any CheckInHealthAccess
     let reminder: DailyReminder
     let save: (CheckInDraft, TideDay) throws -> Void
+    let delete: (TideDay) throws -> Void
 
     var body: some View {
         NavigationStack {
             switch destination {
             case .editor(let day):
-                CheckInEditor(day: day, entry: store[day], health: health) { draft in
+                let timeline = MedicationTimeline(entries: store.entries)
+                CheckInEditor(day: day, entry: store[day], previousMedications: timeline.previousList(on: day),
+                              health: health) { draft in
                     try save(draft, day)
+                } delete: {
+                    try delete(day)
                 }
             case .readOnlyCheckIn(let day):
                 if let entry = store[day] {

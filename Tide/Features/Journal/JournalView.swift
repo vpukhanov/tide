@@ -8,14 +8,38 @@ struct JournalView: View {
     let insights: JournalInsights
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
-    let deleteCheckIn: (TideDay) throws -> Void
+    let deleteCheckIn: (TideDay, CheckInStore.DeleteContents) throws -> Void
     let openSettings: () -> Void
 
     @State private var period = JournalTrendPeriod.month
     @State private var visibleMetrics = Set(Metric.allCases)
     @State private var cursor = JournalDaySelection()
-    @State private var dayToDelete: TideDay?
+    @State private var deletion: Deletion?
     @State private var deletionFailed = false
+
+    private struct Deletion {
+        let day: TideDay
+        let contents: CheckInStore.DeleteContents
+        let preservesMedication: Bool
+
+        var title: LocalizedStringResource {
+            switch contents {
+            case .checkIn: "Delete check-in?"
+            case .medications: "Delete medication entry?"
+            }
+        }
+
+        var message: LocalizedStringResource {
+            switch contents {
+            case .checkIn:
+                preservesMedication
+                    ? "This removes the check-in answers from Tide on all your synced devices. The medication entry stays."
+                    : "This removes the check-in from Tide on all your synced devices."
+            case .medications:
+                "This removes the medication entry from Tide on all your synced devices."
+            }
+        }
+    }
 
     var body: some View {
         Group {
@@ -23,7 +47,8 @@ struct JournalView: View {
                 EmptyJournalView(today: today, startCheckIn: checkIn)
             } else {
                 JournalContent(entries: entries, today: today, todayEntry: todayEntry, insights: insights,
-                               checkIn: checkIn, openCheckIn: openCheckIn, confirmDeletion: { dayToDelete = $0 },
+                               medications: MedicationTimeline(entries: entries),
+                               checkIn: checkIn, openCheckIn: openCheckIn, confirmDeletion: confirmDeletion,
                                visibleMetrics: visibleMetrics,
                                cursor: cursor, period: $period)
             }
@@ -43,11 +68,12 @@ struct JournalView: View {
         }
         .onChange(of: period) { cursor.select(nil) }
         .onChange(of: today) { cursor.select(nil) }
-        .alert("Delete check-in?", isPresented: showsDeletionConfirmation, presenting: dayToDelete) { day in
-            Button("Delete", role: .destructive) { delete(day) }
+        .alert(Text(deletion?.title ?? "Delete check-in?"), isPresented: showsDeletionConfirmation,
+               presenting: deletion) { request in
+            Button("Delete", role: .destructive) { delete(request) }
             Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("This removes the check-in from Tide on all your synced devices.")
+        } message: { request in
+            Text(request.message)
         }
         .alert("Check-in couldn’t be deleted", isPresented: $deletionFailed) {
             Button("OK", role: .cancel) {}
@@ -58,16 +84,23 @@ struct JournalView: View {
 
     private var showsDeletionConfirmation: Binding<Bool> {
         Binding {
-            dayToDelete != nil
+            deletion != nil
         } set: { isPresented in
-            if !isPresented { dayToDelete = nil }
+            if !isPresented { deletion = nil }
         }
     }
 
-    private func delete(_ day: TideDay) {
+    private func confirmDeletion(_ day: TideDay) {
+        guard let entry = entries.first(where: { $0.day == day }) else { return }
+        let medicationOnly = entry.answers.isEmpty && entry.medications != nil
+        deletion = Deletion(day: day, contents: medicationOnly ? .medications : .checkIn,
+                            preservesMedication: !medicationOnly && entry.medications != nil)
+    }
+
+    private func delete(_ request: Deletion) {
         do {
-            try deleteCheckIn(day)
-            if cursor.selectedDay == day { cursor.select(nil) }
+            try deleteCheckIn(request.day, request.contents)
+            if cursor.selectedDay == request.day { cursor.select(nil) }
         } catch {
             deletionFailed = true
         }

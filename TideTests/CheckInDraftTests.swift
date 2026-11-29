@@ -52,6 +52,39 @@ struct CheckInDraftTests {
         #expect(draft.entry(for: day, revision: 3) == nil)
     }
 
+    @Test(arguments: [false, true])
+    func restoringAnInheritedDoseClearsThePendingChange(_ reentered: Bool) {
+        let inherited = Medication(name: "Medication A", amount: 5, unit: "mg")
+        let changed = Medication(id: inherited.id, name: inherited.name, amount: 10, unit: inherited.unit)
+        let restored = reentered ? Medication(name: inherited.name, amount: inherited.amount, unit: inherited.unit) : inherited
+        var draft = CheckInDraft(nil)
+
+        draft.setMedicationList([changed], inherited: [inherited])
+        #expect(draft.canSave)
+        #expect(draft.hasChanges)
+
+        draft.setMedicationList([restored], inherited: [inherited])
+        #expect(draft.medications == nil)
+        #expect(!draft.canSave)
+        #expect(!draft.hasChanges)
+
+        draft.setMedicationList([], inherited: [inherited])
+        #expect(draft.canSave)
+        #expect(draft.entry(for: day, revision: 1)?.medications == [])
+    }
+
+    @Test func matchingInheritanceKeepsAnAlreadySavedMedicationBoundary() {
+        let inherited = Medication(name: "Medication A", amount: 5, unit: "mg")
+        let changed = Medication(id: inherited.id, name: inherited.name, amount: 10, unit: inherited.unit)
+        var draft = CheckInDraft(CheckIn(day: day, medications: [changed], revision: 1))
+
+        draft.setMedicationList([inherited], inherited: [inherited])
+
+        #expect(draft.medications == [inherited])
+        #expect(draft.canSave)
+        #expect(draft.hasChanges)
+    }
+
     @Test(arguments: [Metric.mood, .energy, .irritability], [0, 6])
     func rejectsScoresOutsideTheFivePointScale(_ metric: Metric, _ value: Int) {
         var draft = CheckInDraft(makeCheckIn(on: day))

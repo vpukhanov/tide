@@ -5,6 +5,7 @@ struct TrendsSection: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     let entries: [CheckIn]
+    let medications: MedicationTimeline
     let today: TideDay
     let viewportHeight: CGFloat
     let visibleMetrics: Set<Metric>
@@ -30,13 +31,15 @@ struct TrendsSection: View {
     private var trendContent: some View {
         let range = period.range(through: today, earliest: entries.first?.day)
         let series = JournalTrendSeries(entries: entries, days: range)
+        let markers = medications.events.filter { range.contains($0.day) }
         if series.isEmpty {
             trendStatus("No check-ins in this range.")
-        } else if visibleMetrics.isEmpty {
+        } else if visibleMetrics.isEmpty, markers.isEmpty {
             trendStatus("Choose a metric to plot.")
         } else {
             TrendCharts(series: series, dates: JournalChartDates(days: range), visibleMetrics: visibleMetrics,
-                        cursor: cursor, viewportHeight: viewportHeight, controlsHeight: controlsHeight)
+                        medications: medications, markers: markers, cursor: cursor,
+                        viewportHeight: viewportHeight, controlsHeight: controlsHeight)
         }
     }
 
@@ -68,6 +71,8 @@ private struct TrendCharts: View {
     let series: JournalTrendSeries
     let dates: JournalChartDates
     let visibleMetrics: Set<Metric>
+    let medications: MedicationTimeline
+    let markers: [MedicationChange]
     let cursor: JournalDaySelection
     let viewportHeight: CGFloat
     let controlsHeight: CGFloat
@@ -77,13 +82,21 @@ private struct TrendCharts: View {
     var body: some View {
         let selectedDay = cursor.selectedDay
         let selectedEntry = selectedDay.flatMap { series[$0] }
+        let medicationEvent = selectedDay.flatMap { medications.event(on: $0) }
+        let plots = series.plots.filter { visibleMetrics.contains($0.metric) }
         if viewportHeight > 0, controlsHeight + TideSpacing.md + chartStackHeight > viewportHeight {
             chartDates.accessibilityHidden(true)
         }
         VStack(alignment: .leading, spacing: TideSpacing.md) {
-            ForEach(series.plots.filter { visibleMetrics.contains($0.metric) }) { plot in
-                MetricChart(plot: plot, dates: dates, selectedDay: selectedDay, selectedEntry: selectedEntry,
-                            selectDay: cursor.select)
+            if !markers.isEmpty, !plots.contains(where: { !$0.points.isEmpty }) {
+                MetricChart(plot: nil, dates: dates, selectedDay: selectedDay, selectedEntry: selectedEntry,
+                            medicationEvent: medicationEvent, medicationMarkers: markers, selectDay: cursor.select)
+            } else {
+                ForEach(plots) { plot in
+                    MetricChart(plot: plot, dates: dates, selectedDay: selectedDay, selectedEntry: selectedEntry,
+                                medicationEvent: medicationEvent, medicationMarkers: plot.id == plots.last?.id ? markers : [],
+                                selectDay: cursor.select)
+                }
             }
             chartDates
         }

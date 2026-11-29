@@ -65,7 +65,7 @@ struct CheckInWorkflowTests {
             published.append(saved)
         })
 
-        let draft = CheckInDraft(CheckIn(day: today, energy: 3, revision: 1))
+        let draft = makeCheckInDraft(answers: CheckInAnswers(energy: 3))
         _ = try workflow.save(draft, on: today.adding(-1), today: today, shareMood: false)
         _ = try workflow.save(draft, on: today, today: today, shareMood: false)
         #expect(published == [false, true])
@@ -74,7 +74,7 @@ struct CheckInWorkflowTests {
     @Test func deletingTodaysEntryUpdatesTheWidgetAndReminders() throws {
         let store = makeStore()
         let today = TideDay(utcDate(2026, 6, 15), in: .gmt)
-        let draft = CheckInDraft(makeCheckIn(on: today))
+        let draft = makeCheckInDraft(answers: makeCheckIn(on: today).answers)
         _ = try store.save(draft, on: today, today: today)
 
         var publishedSavedStates: [Bool] = []
@@ -103,9 +103,10 @@ struct CheckInWorkflowTests {
             if entry.mood == nil, exports.count == 2 { throw ExportError() }
         })
 
-        _ = try workflow.save(CheckInDraft(makeCheckIn(on: day)), on: day, today: day, shareMood: true)
+        let initial = makeCheckInDraft(answers: makeCheckIn(on: day).answers)
+        _ = try workflow.save(initial, on: day, today: day, shareMood: true)
         await workflow.waitForMoodSharing()
-        let draft = CheckInDraft(CheckIn(day: day, energy: 3, revision: 1))
+        let draft = makeCheckInDraft(answers: CheckInAnswers(energy: 3), editing: store[day])
         let saved = try workflow.save(draft, on: day, today: day, shareMood: true)
         await workflow.waitForMoodSharing()
         #expect(workflow.moodShareFailed)
@@ -126,7 +127,7 @@ struct CheckInWorkflowTests {
             exports.append(entry.mood)
             throw ExportError()
         })
-        let draft = CheckInDraft(CheckIn(day: day, energy: 3, revision: 1))
+        let draft = makeCheckInDraft(answers: CheckInAnswers(energy: 3))
 
         _ = try workflow.save(draft, on: day, today: day, shareMood: true)
         await workflow.waitForMoodSharing()
@@ -152,12 +153,15 @@ struct CheckInWorkflowTests {
             }
         })
         updateWhileWriting = {
-            _ = try workflow.save(CheckInDraft(makeCheckIn(on: day, mood: 5)), on: day, today: day, shareMood: true)
-            let draft = CheckInDraft(CheckIn(day: day, energy: 3, revision: 1))
+            var update = CheckInDraft(store[day])
+            update[.mood] = 5
+            _ = try workflow.save(update, on: day, today: day, shareMood: true)
+            let draft = makeCheckInDraft(answers: CheckInAnswers(energy: 3), editing: store[day])
             _ = try workflow.save(draft, on: day, today: day, shareMood: true)
         }
 
-        _ = try workflow.save(CheckInDraft(makeCheckIn(on: day)), on: day, today: day, shareMood: true)
+        let initial = makeCheckInDraft(answers: makeCheckIn(on: day).answers)
+        _ = try workflow.save(initial, on: day, today: day, shareMood: true)
         await workflow.waitForMoodSharing()
         #expect(exports == [3, nil])
         #expect(!workflow.moodShareFailed)
@@ -172,7 +176,7 @@ struct CheckInWorkflowTests {
             exports.append(entry.mood)
             throw ExportError()
         })
-        let draft = CheckInDraft(makeCheckIn(on: day))
+        let draft = makeCheckInDraft(answers: makeCheckIn(on: day).answers)
 
         _ = try workflow.save(draft, on: day, today: day, shareMood: false)
         await workflow.waitForMoodSharing()

@@ -7,7 +7,7 @@ struct JournalMeasurement: Identifiable {
 
     var id: Metric { metric }
     var formattedValue: String { metric.display(value) }
-    var titledValue: Text { Text("\(metric.title) · \(formattedValue)") }
+    var titledValue: Text { Text("\(metric.title): \(formattedValue)") }
 }
 
 extension CheckIn {

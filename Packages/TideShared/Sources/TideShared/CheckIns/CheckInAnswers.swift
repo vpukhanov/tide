@@ -34,4 +34,8 @@ public struct CheckInAnswers: Equatable, Sendable {
             }
         }
     }
+
+    public var isEmpty: Bool {
+        Metric.allCases.allSatisfy { self[$0] == nil }
+    }
 }

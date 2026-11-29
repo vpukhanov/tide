@@ -92,43 +92,65 @@ final class CheckInStore {
     func save(_ draft: CheckInDraft, on day: TideDay, today: TideDay,
               selectHighlight: (([CheckIn], Set<String>) -> TideInsight?)? = nil) throws -> SaveResult {
         guard !loadFailed, let container else { throw SaveError.unavailable }
+        guard day <= today, draft.canSave else { throw SaveError.invalidEntry }
         let context = ModelContext(container)
         let records = try Records(in: context)
         let previous = records.latest[day]
         let revision = nextRevision(after: previous?.revision ?? records.deletedThrough[day] ?? 0)
-        guard day <= today, let entry = draft.entry(for: day, revision: revision) else {
+        var entriesByDay = records.latest.mapValues(\.entry)
+        let previousEntry = entriesByDay[day]
+        let inherited = entriesByDay.values.lazy
+            .filter { $0.day < day && $0.medications != nil }
+            .max { $0.day < $1.day }?.medications
+        let resolvedDraft = draft.resolving(against: previousEntry, inheritedMedications: inherited)
+        guard let entry = resolvedDraft.entry(for: day, revision: revision) else {
             throw SaveError.invalidEntry
         }
 
-        var entriesByDay = records.latest.mapValues(\.entry)
-        let previousEntry = entriesByDay.updateValue(entry, forKey: day)
+        entriesByDay[day] = entry
         let updated = Snapshot(entriesByDay)
         var highlight: TideInsight?
-        if day == today, previous == nil, let selectHighlight {
+        if day == today, previousEntry?.answers.isEmpty != false, !entry.answers.isEmpty, let selectHighlight {
             let shown = Set(try context.fetch(FetchDescriptor<ShownInsight>()).map(\.insightID))
             highlight = selectHighlight(updated.ordered, shown)
             if let highlight { context.insert(ShownInsight(insightID: highlight.id)) }
         }
 
         if let previous {
-            previous.update(with: entry)
+            try previous.update(with: entry)
         } else {
-            context.insert(CheckInRecord(entry, deletionRevision: records.deletedThrough[day] ?? 0))
+            context.insert(try CheckInRecord(entry, deletionRevision: records.deletedThrough[day] ?? 0))
         }
         try context.save()
         snapshot = updated
         return SaveResult(entry: entry, previousEntry: previousEntry, highlight: highlight)
     }
 
-    func delete(on day: TideDay) throws {
+    enum DeleteContents: Equatable {
+        case checkIn, medications
+    }
+
+    func delete(on day: TideDay, contents: DeleteContents = .checkIn) throws {
         guard !loadFailed, let container else { throw SaveError.unavailable }
         let context = ModelContext(container)
         let records = try Records(in: context)
         var entries = records.latest.mapValues(\.entry)
-        if let entry = entries.removeValue(forKey: day) {
-            context.insert(DeletedCheckIn(day: day, revision: nextRevision(after: entry.revision)))
+        if let entry = entries[day],
+           contents == .checkIn ? !entry.answers.isEmpty : entry.medications != nil {
+            let revision = nextRevision(after: entry.revision)
+            let answers = contents == .checkIn ? CheckInAnswers() : entry.answers
+            let medications = contents == .medications ? nil : entry.medications
+            context.insert(DeletedCheckIn(day: day, revision: revision))
             for record in records.all where record.day == day {
                 context.delete(record)
+            }
+            if answers.isEmpty && medications == nil {
+                entries.removeValue(forKey: day)
+            } else {
+                // Retain the other answers in the new deletion generation so offline copies cannot undo the removal.
+                let retained = CheckIn(day: day, answers: answers, medications: medications, revision: revision)
+                context.insert(try CheckInRecord(retained, deletionRevision: revision))
+                entries[day] = retained
             }
             try context.save()
         }

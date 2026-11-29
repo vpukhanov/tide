@@ -50,7 +50,7 @@ struct DailyReminderTests {
         #expect(fixture.center.pending.count == 60)
         #expect(reminder.shouldPresent(fixture.todayIdentifier))
 
-        let draft = CheckInDraft(CheckIn(day: fixture.today, energy: 3, revision: 1))
+        let draft = makeCheckInDraft(answers: CheckInAnswers(energy: 3))
         _ = try fixture.store.save(draft, on: fixture.today, today: fixture.today)
         reminder.checkInSaved(on: fixture.today)
         await reminder.waitForUpdates()

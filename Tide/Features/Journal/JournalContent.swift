@@ -9,6 +9,7 @@ struct JournalContent: View {
     let today: TideDay
     let todayEntry: CheckIn?
     let insights: JournalInsights
+    let medications: MedicationTimeline
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
     let confirmDeletion: (TideDay) -> Void
@@ -85,7 +86,7 @@ struct JournalContent: View {
                         .id(ScrollTarget.top)
                         TideDivider()
                     }
-                    TrendsSection(entries: entries, today: today, viewportHeight: viewportHeight,
+                    TrendsSection(entries: entries, medications: medications, today: today, viewportHeight: viewportHeight,
                                   visibleMetrics: visibleMetrics, cursor: cursor, period: $period)
                     if !insights.observations.isEmpty {
                         TideDivider()
@@ -132,7 +133,7 @@ struct JournalContent: View {
     }
 
     private var history: some View {
-        CheckInHistory(entries: entries, today: today, selection: cursor, open: openCheckIn,
+        CheckInHistory(entries: entries, medications: medications, today: today, selection: cursor, open: openCheckIn,
                        confirmDeletion: confirmDeletion)
     }
 }

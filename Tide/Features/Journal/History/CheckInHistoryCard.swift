@@ -2,8 +2,11 @@ import SwiftUI
 import TideShared
 
 struct CheckInHistoryCard: View {
+    @ScaledMetric(relativeTo: .caption) private var iconWidth: CGFloat = 17
+
     let day: TideDay
     let entry: CheckIn?
+    let medicationEvent: MedicationChange?
     let isSelected: Bool
     let isReadOnly: Bool
     let open: () -> Void
@@ -16,7 +19,7 @@ struct CheckInHistoryCard: View {
                 if let entry {
                     measurements(for: entry)
                 } else {
-                    Label("Add check-in", systemImage: "plus.circle")
+                    summaryRow(Text("Add check-in")) { Image(systemName: "plus.circle") }
                         .font(.caption.weight(.medium))
                         .foregroundStyle(TidePalette.accent)
                 }
@@ -63,35 +66,48 @@ struct CheckInHistoryCard: View {
     private func measurements(for entry: CheckIn) -> some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
             ForEach(entry.journalSummary) { measurement in
-                switch measurement.metric {
-                case .mood:
-                    HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
+                let isMood = measurement.metric == .mood
+                let value = Text(measurement.formattedValue)
+                    .fontWeight(isMood ? .medium : nil)
+                    .foregroundStyle(isMood ? TidePalette.ink : TidePalette.secondary)
+                summaryRow(value) {
+                    if isMood {
                         MoodFace(mood: measurement.value)
-                            .foregroundStyle(TidePalette.secondary)
-                        Text(measurement.formattedValue)
-                            .fontWeight(.medium)
-                            .foregroundStyle(TidePalette.ink)
+                    } else {
+                        Image(systemName: measurement.metric.symbolName)
                     }
-                case .sleep:
-                    HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
-                        Image(systemName: "moon")
-                        Text(measurement.formattedValue)
-                    }
-                    .foregroundStyle(TidePalette.secondary)
-                default:
-                    measurement.titledValue
-                        .foregroundStyle(TidePalette.secondary)
                 }
+            }
+            if let medicationLabel {
+                summaryRow(Text(medicationLabel)) { Image(systemName: "pill") }
             }
         }
         .font(.caption)
+        .foregroundStyle(TidePalette.secondary)
+    }
+
+    private func summaryRow<Icon: View>(_ value: Text, @ViewBuilder icon: () -> Icon) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
+            icon()
+                .frame(width: iconWidth)
+                .accessibilityHidden(true)
+            value
+        }
+    }
+
+    private var medicationLabel: LocalizedStringResource? {
+        guard let entry, entry.journalSummary.count < 2 else { return nil }
+        if let medicationEvent { return medicationEvent.isBaseline ? "Medication list" : "Medication changes" }
+        if entry.answers.isEmpty, entry.medications != nil { return "Medication list" }
+        return nil
     }
 
     private var accessibilitySummary: Text {
         guard let entry else { return Text("Add check-in") }
-        let values = entry.journalSummary.map { measurement in
-            "\(measurement.metric.title): \(measurement.formattedValue)"
+        var values = entry.journalSummary.map { measurement in
+            String(localized: "\(measurement.metric.title): \(measurement.formattedValue)")
         }
+        if let medicationLabel { values.append(String(localized: medicationLabel)) }
         return Text(values.formatted(.list(type: .and)))
     }
 }
@@ -103,7 +119,7 @@ private struct MoodFace: View {
     var body: some View {
         Group {
             if (4...5).contains(mood) {
-                Image(systemName: "face.smiling")
+                Image(systemName: Metric.mood.symbolName)
             } else {
                 MoodFaceOutline(isSad: (1...2).contains(mood))
                     .stroke(style: StrokeStyle(lineWidth: size / 11, lineCap: .round))
