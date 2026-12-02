@@ -27,7 +27,7 @@ struct CheckInHistoryMonthTests {
         let current = CheckInHistoryMonth(entries: entries, today: today, anchor: today.adding(31))
 
         #expect(oldest.displayedMonth == day(2025, 12, 1))
-        #expect(!oldest.isCurrentMonth)
+        #expect(oldest.isCurrentMonth == false)
         #expect(oldest.previousMonth == nil)
         #expect(oldest.nextMonth == day(2026, 1, 1))
         #expect(oldest.rows.map(\.day) == [first.adding(1), first])

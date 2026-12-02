@@ -45,6 +45,13 @@ final class MoodSharing {
         startWorker()
     }
 
+    func discard(on day: TideDay) {
+        pending.removeValue(forKey: day)
+        failedDays.remove(day)
+        if current?.entry.day == day { current = nil }
+        if failedDays.isEmpty { showsFailure = false }
+    }
+
     func retry(latestEntry: (TideDay) -> CheckIn?) {
         guard isEnabled else { return }
         for day in failedDays {
@@ -81,7 +88,7 @@ final class MoodSharing {
             do {
                 try await write(update.entry)
             } catch {
-                if generation == self.generation, pending[day] == nil, update.reportsFailure {
+                if current != nil, generation == self.generation, pending[day] == nil, update.reportsFailure {
                     failedDays.insert(day)
                     showsFailure = true
                 }

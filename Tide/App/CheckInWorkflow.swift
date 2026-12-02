@@ -35,16 +35,15 @@ struct CheckInWorkflow {
 
     func delete(on day: TideDay, today: TideDay, contents: CheckInStore.DeleteContents = .checkIn) throws {
         try store.delete(on: day, contents: contents)
+        if contents == .checkIn { moodSharing?.discard(on: day) }
         publishWidgetState?(today, store[today] != nil)
         refreshReminders?()
     }
 
-    func refresh() -> TideDay {
+    func refresh(on day: TideDay) {
         store.reload()
-        let current = TideDay.today
-        if !store.loadFailed { publishWidgetState?(current, store[current] != nil) }
+        if !store.loadFailed { publishWidgetState?(day, store[day] != nil) }
         refreshReminders?()
-        return current
     }
 
     func setMoodSharingEnabled(_ enabled: Bool) {

@@ -265,6 +265,16 @@
         }
       }
     },
+    "Check-in unavailable" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин недоступен"
+          }
+        }
+      }
+    },
     "Check-ins" : {
       "localizations" : {
         "ru" : {

@@ -2,7 +2,6 @@ import SwiftUI
 import TideShared
 
 struct ReadOnlyCheckInView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
     let entry: CheckIn
@@ -34,11 +33,8 @@ struct ReadOnlyCheckInView: View {
             .frame(maxWidth: TideSpacing.formWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(TidePalette.paper.ignoresSafeArea())
-        .navigationTitle(entry.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()))
+        .navigationTitle(entry.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()
+            .locale(locale)))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-        }
     }
 }

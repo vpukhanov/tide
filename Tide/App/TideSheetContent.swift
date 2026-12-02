@@ -2,10 +2,14 @@ import SwiftUI
 import TideShared
 
 struct TideSheetContent: View {
+    @Environment(\.dismiss) private var dismiss
+
     let destination: TidePresentation.Sheet
     let store: CheckInStore
     let health: any CheckInHealthAccess
     let reminder: DailyReminder
+    let today: TideDay
+    let journalSelection: JournalDaySelection
     let save: (CheckInDraft, TideDay) throws -> Void
     let delete: (TideDay) throws -> Void
 
@@ -13,21 +17,34 @@ struct TideSheetContent: View {
         NavigationStack {
             switch destination {
             case .editor(let day):
-                let timeline = MedicationTimeline(entries: store.entries)
-                CheckInEditor(day: day, entry: store[day], previousMedications: timeline.previousList(on: day),
+                let previousMedications = store.entries.last { $0.day < day && $0.medications != nil }?.medications
+                CheckInEditor(day: day, entry: store[day], previousMedications: previousMedications,
                               health: health) { draft in
                     try save(draft, day)
                 } delete: {
                     try delete(day)
                 }
             case .readOnlyCheckIn(let day):
-                if let entry = store[day] {
-                    ReadOnlyCheckInView(entry: entry)
+                Group {
+                    if let entry = store[day] {
+                        ReadOnlyCheckInView(entry: entry)
+                    } else {
+                        ContentUnavailableView("Check-in unavailable", systemImage: "calendar.badge.exclamationmark")
+                    }
                 }
+                .background(TidePalette.paper.ignoresSafeArea())
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                }
+            case .historyMonth:
+                let month = CheckInHistoryMonth(entries: store.entries, today: today,
+                                                anchor: journalSelection.historyMonth)
+                CheckInHistoryMonthPicker(month: month, selectMonth: journalSelection.browseHistory)
             case .settings:
                 SettingsView(health: health, reminder: reminder, store: store)
             }
         }
         .tint(TidePalette.accent)
+        .presentationDetents(destination == .historyMonth ? [.medium, .large] : [.large])
     }
 }

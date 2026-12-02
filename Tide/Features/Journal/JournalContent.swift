@@ -13,6 +13,7 @@ struct JournalContent: View {
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
     let confirmDeletion: (TideDay) -> Void
+    let chooseHistoryMonth: () -> Void
     let visibleMetrics: Set<Metric>
     let cursor: JournalDaySelection
     @Binding var period: JournalTrendPeriod
@@ -134,6 +135,6 @@ struct JournalContent: View {
 
     private var history: some View {
         CheckInHistory(entries: entries, medications: medications, today: today, selection: cursor, open: openCheckIn,
-                       confirmDeletion: confirmDeletion)
+                       confirmDeletion: confirmDeletion, chooseMonth: chooseHistoryMonth)
     }
 }

@@ -2,11 +2,15 @@ import Foundation
 import TideShared
 
 enum InsightEngine {
-    static func observations(in entries: [CheckIn], through day: TideDay) -> [TideInsight] {
+    static func observations(in orderedEntries: [CheckIn], through day: TideDay) -> [TideInsight] {
         let recentDays = day.adding(-13)...day
         let earlierDays = day.adding(-27)...day.adding(-14)
-        let recent = entries.filter { recentDays.contains($0.day) }
-        let earlier = entries.filter { earlierDays.contains($0.day) }
+        let comparisonEntries = orderedEntries.reversed()
+            .drop { $0.day > day }
+            .prefix { $0.day >= earlierDays.lowerBound }
+            .reversed()
+        let recent = comparisonEntries.filter { $0.day >= recentDays.lowerBound }
+        let earlier = comparisonEntries.filter { $0.day <= earlierDays.upperBound }
 
         let comparisons = Metric.allCases.compactMap { metric in
             Comparison(metric: metric, earlier: earlier, recent: recent, through: day)

@@ -42,8 +42,7 @@ final class CheckInStore {
         }
     }
 
-    private static let models: [any PersistentModel.Type] = [CheckInRecord.self, ShownInsight.self, DeletedCheckIn.self]
-    static let schema = Schema(models)
+    static let schema = Schema([CheckInRecord.self, ShownInsight.self, DeletedCheckIn.self])
 
     private var snapshot = Snapshot([:])
     private var container: ModelContainer?
@@ -67,12 +66,12 @@ final class CheckInStore {
             let container = try container ?? makeContainer()
             self.container = container
             if historyObserver == nil {
-                historyObserver = try? HistoryObserver(observedModels: Self.models,
+                historyObserver = try? HistoryObserver(observedModels: [CheckInRecord.self, DeletedCheckIn.self],
                                                        modelContainer: container)
             }
             let records = try Records(in: ModelContext(container))
             let entries = records.latest.mapValues(\.entry)
-            if snapshot.byDay != entries { snapshot = Snapshot(entries) }
+            updateSnapshot(with: entries)
             loadFailed = false
         } catch {
             loadFailed = true
@@ -105,6 +104,13 @@ final class CheckInStore {
         let resolvedDraft = draft.resolving(against: previousEntry, inheritedMedications: inherited)
         guard let entry = resolvedDraft.entry(for: day, revision: revision) else {
             throw SaveError.invalidEntry
+        }
+
+        // An unchanged save must not outrank a real edit from a device that has yet to sync.
+        if let previousEntry, previousEntry.answers == entry.answers,
+           Medication.sameList(previousEntry.medications, entry.medications) {
+            updateSnapshot(with: entriesByDay)
+            return SaveResult(entry: previousEntry, previousEntry: previousEntry, highlight: nil)
         }
 
         entriesByDay[day] = entry
@@ -154,6 +160,10 @@ final class CheckInStore {
             }
             try context.save()
         }
+        updateSnapshot(with: entries)
+    }
+
+    private func updateSnapshot(with entries: [TideDay: CheckIn]) {
         if snapshot.byDay != entries { snapshot = Snapshot(entries) }
     }
 

@@ -11,7 +11,9 @@ struct SleepInput: View {
     @State private var didEditDuration = false
     @State private var showingDurationPicker = false
 
-    private var canImportSleep: Bool { automaticallyImportSleep && isNewEntry && !didEditDuration && minutes == nil }
+    private var canImportSleep: Bool {
+        automaticallyImportSleep && isNewEntry && !showingDurationPicker && !didEditDuration && minutes == nil
+    }
 
     init(day: TideDay, health: any SleepHealthAccess, isNewEntry: Bool, minutes: Binding<Int?>) {
         self.isNewEntry = isNewEntry
@@ -61,7 +63,7 @@ struct SleepInput: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
-        .task { await importDuration() }
+        .task(id: canImportSleep) { await importDuration() }
     }
 
     private func importDuration() async {

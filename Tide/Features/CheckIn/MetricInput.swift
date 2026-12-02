@@ -2,45 +2,63 @@ import SwiftUI
 import TideShared
 
 struct MetricInput: View {
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.dynamicTypeSize) private var typeSize
     let metric: Metric
     @Binding var selection: Int?
 
     var body: some View {
         let levels = metric.levels
-        VStack(alignment: .leading, spacing: TideSpacing.sm) {
+        Group {
             if typeSize.isAccessibilitySize {
-                MetricQuestionHeader(metric: metric)
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(levels.indices, id: \.self) { index in
-                        option(index, label: levels[index])
-                    }
-                }
+                levelList(levels)
             } else {
-                questionAndAnswer(levels)
-                HStack(spacing: 0) {
-                    ForEach(levels.indices, id: \.self) { index in
-                        option(index, label: levels[index])
-                    }
+                let scaleWidth = TideSpacing.touchTarget * CGFloat(levels.count) + TideSpacing.xs * 2
+                ViewThatFits(in: .horizontal) {
+                    scale(levels)
+                        .frame(minWidth: scaleWidth, idealWidth: scaleWidth)
+                    levelList(levels)
                 }
-                .padding(TideSpacing.xs)
-                .background(TidePalette.inset, in: .rect(cornerRadius: 12))
-
-                HStack(alignment: .top, spacing: TideSpacing.sm) {
-                    Text(levels.first ?? "")
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(levels.last ?? "")
-                        .multilineTextAlignment(.trailing)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-                .font(.caption)
-                .foregroundStyle(TidePalette.secondary)
-                .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private func levelList(_ levels: [String]) -> some View {
+        VStack(alignment: .leading, spacing: TideSpacing.sm) {
+            MetricQuestionHeader(metric: metric)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(levels.indices, id: \.self) { index in
+                    option(index, label: levels[index], showsLevelName: true)
+                }
+            }
+        }
+    }
+
+    private func scale(_ levels: [String]) -> some View {
+        VStack(alignment: .leading, spacing: TideSpacing.sm) {
+            questionAndAnswer(levels)
+            HStack(spacing: 0) {
+                ForEach(levels.indices, id: \.self) { index in
+                    option(index, label: levels[index], showsLevelName: false)
+                }
+            }
+            .padding(TideSpacing.xs)
+            .background(TidePalette.inset, in: .rect(cornerRadius: TideSpacing.md))
+
+            HStack(alignment: .top, spacing: TideSpacing.sm) {
+                Text(levels.first ?? "")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(levels.last ?? "")
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .font(.caption)
+            .foregroundStyle(TidePalette.secondary)
+            .accessibilityHidden(true)
+        }
     }
 
     private func questionAndAnswer(_ levels: [String]) -> some View {
@@ -71,13 +89,13 @@ struct MetricInput: View {
         }
     }
 
-    private func option(_ index: Int, label: String) -> some View {
+    private func option(_ index: Int, label: String, showsLevelName: Bool) -> some View {
         let value = index + 1
         let selected = selection == value
         return Button {
             selection = selected ? nil : value
         } label: {
-            if typeSize.isAccessibilitySize {
+            if showsLevelName {
                 HStack(spacing: TideSpacing.md) {
                     Text(label)
                     Spacer(minLength: 0)
@@ -91,14 +109,18 @@ struct MetricInput: View {
                 .frame(minHeight: TideSpacing.touchTarget)
                 .contentShape(.rect)
             } else {
-                Text(String(value))
+                Text(value, format: .number)
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .frame(maxWidth: .infinity, minHeight: TideSpacing.touchTarget)
                     .foregroundStyle(selected ? TidePalette.onAccent : TidePalette.ink)
-                    .background {
-                        if selected {
-                            RoundedRectangle(cornerRadius: 8).fill(TidePalette.accent)
+                    .background(selected ? TidePalette.accent : .clear, in: .rect(cornerRadius: TideSpacing.sm))
+                    .overlay {
+                        if selected, differentiateWithoutColor {
+                            RoundedRectangle(cornerRadius: TideSpacing.xs)
+                                .strokeBorder(TidePalette.onAccent, lineWidth: 2)
+                                .padding(TideSpacing.xs)
+                                .allowsHitTesting(false)
                         }
                     }
                     .contentShape(.rect)

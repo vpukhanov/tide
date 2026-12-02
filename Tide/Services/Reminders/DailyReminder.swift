@@ -127,7 +127,7 @@ final class DailyReminder {
 
     func shouldPresent(_ identifier: String) -> Bool {
         let today = TideDay(now(), in: calendar().timeZone)
-        return isEnabled && identifier == Self.identifier(for: today) && store[today] == nil
+        return isEnabled && !store.loadFailed && identifier == Self.identifier(for: today) && store[today] == nil
     }
 
     private static func identifier(for day: TideDay) -> String {

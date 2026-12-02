@@ -2,6 +2,8 @@ import SwiftUI
 import TideShared
 
 struct CheckInHistoryCard: View {
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .caption) private var iconWidth: CGFloat = 17
 
     let day: TideDay
@@ -35,13 +37,14 @@ struct CheckInHistoryCard: View {
                 }
             }
             .overlay {
-                shape.strokeBorder(isSelected ? TidePalette.accent.opacity(0.45) : TidePalette.stroke)
+                shape.strokeBorder(isSelected ? TidePalette.accent.opacity(0.45) : TidePalette.stroke,
+                                   lineWidth: isSelected && differentiateWithoutColor ? 3 : 1)
                     .allowsHitTesting(false)
             }
             .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
+        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).month(.wide).day().year().locale(locale)))
         .accessibilityValue(accessibilitySummary)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .accessibilityHint(actionHint)
@@ -54,10 +57,10 @@ struct CheckInHistoryCard: View {
 
     private var dateHeader: some View {
         HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
-            Text(day.formatted(.dateTime.day()))
+            Text(day.formatted(.dateTime.day().locale(locale)))
                 .font(.headline.monospacedDigit())
                 .foregroundStyle(isSelected ? TidePalette.accent : TidePalette.ink)
-            Text(day.formatted(.dateTime.weekday(.abbreviated)))
+            Text(day.formatted(.dateTime.weekday(.abbreviated).locale(locale)))
                 .font(.caption)
                 .foregroundStyle(TidePalette.secondary)
         }
@@ -105,10 +108,13 @@ struct CheckInHistoryCard: View {
     private var accessibilitySummary: Text {
         guard let entry else { return Text("Add check-in") }
         var values = entry.journalSummary.map { measurement in
-            String(localized: "\(measurement.metric.title): \(measurement.formattedValue)")
+            String(localized: "\(measurement.metric.title): \(measurement.formattedValue)", locale: locale)
         }
-        if let medicationLabel { values.append(String(localized: medicationLabel)) }
-        return Text(values.formatted(.list(type: .and)))
+        if var medicationLabel {
+            medicationLabel.locale = locale
+            values.append(String(localized: medicationLabel))
+        }
+        return Text(verbatim: values.formatted(.list(type: .and).locale(locale)))
     }
 }
 

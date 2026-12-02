@@ -44,14 +44,22 @@ struct TrendsSection: View {
     }
 
     private var dateRangeControl: some View {
-        ViewThatFits(in: .horizontal) {
-            if !typeSize.isAccessibilitySize {
-                periodPicker.pickerStyle(.segmented)
-                    .frame(minWidth: 180, minHeight: TideSpacing.touchTarget)
+        Group {
+            if typeSize.isAccessibilitySize {
+                dateRangeMenu
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    periodPicker.pickerStyle(.segmented)
+                        .frame(minWidth: 180, minHeight: TideSpacing.touchTarget)
+                    dateRangeMenu
+                }
             }
-            periodPicker.pickerStyle(.menu)
-                .frame(minHeight: TideSpacing.touchTarget)
         }
+    }
+
+    private var dateRangeMenu: some View {
+        periodPicker.pickerStyle(.menu)
+            .frame(minHeight: TideSpacing.touchTarget)
     }
 
     private var periodPicker: some View {
@@ -68,6 +76,8 @@ struct TrendsSection: View {
 }
 
 private struct TrendCharts: View {
+    @Environment(\.locale) private var locale
+
     let series: JournalTrendSeries
     let dates: JournalChartDates
     let visibleMetrics: Set<Metric>
@@ -112,8 +122,8 @@ private struct TrendCharts: View {
         let style: Date.FormatStyle = days.lowerBound.year == days.upperBound.year
             ? .dateTime.month(.abbreviated).day()
             : .dateTime.month(.abbreviated).day().year()
-        let start = days.lowerBound.formatted(style)
-        let end = days.upperBound.formatted(style)
+        let start = days.lowerBound.formatted(style.locale(locale))
+        let end = days.upperBound.formatted(style.locale(locale))
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: TideSpacing.sm) {
                 Text(start).fixedSize()
@@ -128,6 +138,6 @@ private struct TrendCharts: View {
         .font(.caption)
         .foregroundStyle(TidePalette.secondary)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(days.dateRangeLabel)
+        .accessibilityLabel(days.dateRangeLabel(locale: locale))
     }
 }

@@ -33,6 +33,8 @@ struct InsightsSection: View {
 }
 
 private struct InsightCard: View {
+    @Environment(\.locale) private var locale
+
     let insight: TideInsight
 
     var body: some View {
@@ -43,7 +45,7 @@ private struct InsightCard: View {
                 .accessibilityAddTraits(.isHeader)
             Text(insight.summary)
                 .font(.subheadline)
-            Text(insight.comparisonDays.dateRangeLabel)
+            Text(insight.comparisonDays.dateRangeLabel(locale: locale))
                 .font(.footnote)
         }
         .foregroundStyle(TidePalette.secondary)

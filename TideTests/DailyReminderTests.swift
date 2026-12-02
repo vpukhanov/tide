@@ -41,7 +41,7 @@ struct DailyReminderTests {
     }
 
     @Test func enablingSchedulesAndSavingRemovesOnlyThatDaysReminder() async throws {
-        let fixture = Fixture()
+        let fixture = try Fixture()
         let reminder = fixture.reminder
         reminder.setEnabled(true)
         await reminder.waitForUpdates()
@@ -55,14 +55,14 @@ struct DailyReminderTests {
         reminder.checkInSaved(on: fixture.today)
         await reminder.waitForUpdates()
 
-        #expect(!reminder.shouldPresent(fixture.todayIdentifier))
+        #expect(reminder.shouldPresent(fixture.todayIdentifier) == false)
         #expect(fixture.center.pending[fixture.todayIdentifier] == nil)
         #expect(fixture.center.pending.count == 59)
         #expect(fixture.center.removedDelivered == [fixture.todayIdentifier])
     }
 
-    @Test func disablingDuringAnEnqueueRemovesTheStaleRequestAndKeepsUnrelatedNotifications() async {
-        let fixture = Fixture()
+    @Test func disablingDuringAnEnqueueRemovesTheStaleRequestAndKeepsUnrelatedNotifications() async throws {
+        let fixture = try Fixture()
         let reminder = fixture.reminder
         fixture.center.pending["unrelated"] = UNNotificationRequest(
             identifier: "unrelated", content: UNMutableNotificationContent(), trigger: nil
@@ -72,13 +72,13 @@ struct DailyReminderTests {
         reminder.setEnabled(true)
         await reminder.waitForUpdates()
 
-        #expect(!reminder.isEnabled)
-        #expect(!reminder.shouldPresent(fixture.todayIdentifier))
+        #expect(reminder.isEnabled == false)
+        #expect(reminder.shouldPresent(fixture.todayIdentifier) == false)
         #expect(Set(fixture.center.pending.keys) == ["unrelated"])
     }
 
     @Test func updatesRequestsWhenTimeOrInterruptionLevelChanges() async throws {
-        let fixture = Fixture()
+        let fixture = try Fixture()
         let reminder = fixture.reminder
         reminder.setEnabled(true)
         await reminder.waitForUpdates()
@@ -93,8 +93,8 @@ struct DailyReminderTests {
         #expect(request.content.interruptionLevel == .timeSensitive)
     }
 
-    @Test func revokedPermissionClearsTideRequests() async {
-        let fixture = Fixture()
+    @Test func revokedPermissionClearsTideRequests() async throws {
+        let fixture = try Fixture()
         let reminder = fixture.reminder
         reminder.setEnabled(true)
         await reminder.waitForUpdates()
@@ -108,7 +108,7 @@ struct DailyReminderTests {
     }
 
     @Test func failedTimeChangeDropsTheStaleRequestAndRetriesOnRefresh() async throws {
-        let fixture = Fixture()
+        let fixture = try Fixture()
         let reminder = fixture.reminder
         reminder.setEnabled(true)
         await reminder.waitForUpdates()
@@ -127,18 +127,36 @@ struct DailyReminderTests {
         #expect(trigger.dateComponents.hour == 21)
     }
 
+    @Test func anUnreadableJournalSuppressesForegroundReminders() async throws {
+        struct StoreUnavailable: Error {}
+        let store = CheckInStore(makeContainer: { throw StoreUnavailable() })
+        let fixture = try Fixture(store: store)
+        fixture.reminder.setEnabled(true)
+        await fixture.reminder.waitForUpdates()
+
+        try #require(store.loadFailed)
+        #expect(fixture.reminder.shouldPresent(fixture.todayIdentifier) == false)
+    }
+
     @MainActor
     private final class Fixture {
         let center = NotificationCenterStub()
         let now = utcDate(2026, 6, 15, hour: 18)
-        let store = CheckInStore(makeContainer: {
-            let schema = CheckInStore.schema
-            let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            return try ModelContainer(for: schema, configurations: config)
-        })
+        let store: CheckInStore
+        let reminder: DailyReminder
         private let defaultsDomain = "tide-reminder-tests-\(UUID())"
-        lazy var reminder = DailyReminder(store: store, defaults: UserDefaults(suiteName: defaultsDomain)!,
-                                          center: center, now: { [now] in now }, calendar: { TideDay.calendar })
+
+        init(store: CheckInStore? = nil) throws {
+            let store = store ?? CheckInStore(makeContainer: {
+                let schema = CheckInStore.schema
+                let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+                return try ModelContainer(for: schema, configurations: config)
+            })
+            let defaults = try #require(UserDefaults(suiteName: defaultsDomain))
+            self.store = store
+            reminder = DailyReminder(store: store, defaults: defaults, center: center,
+                                     now: { [now] in now }, calendar: { TideDay.calendar })
+        }
 
         var today: TideDay { TideDay(now, in: .gmt) }
         var todayIdentifier: String { "daily-check-in.\(today.key)" }

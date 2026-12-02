@@ -6,14 +6,15 @@ struct JournalView: View {
     let today: TideDay
     let todayEntry: CheckIn?
     let insights: JournalInsights
+    let cursor: JournalDaySelection
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
     let deleteCheckIn: (TideDay, CheckInStore.DeleteContents) throws -> Void
+    let chooseHistoryMonth: () -> Void
     let openSettings: () -> Void
 
     @State private var period = JournalTrendPeriod.month
     @State private var visibleMetrics = Set(Metric.allCases)
-    @State private var cursor = JournalDaySelection()
     @State private var deletion: Deletion?
     @State private var deletionFailed = false
 
@@ -49,6 +50,7 @@ struct JournalView: View {
                 JournalContent(entries: entries, today: today, todayEntry: todayEntry, insights: insights,
                                medications: MedicationTimeline(entries: entries),
                                checkIn: checkIn, openCheckIn: openCheckIn, confirmDeletion: confirmDeletion,
+                               chooseHistoryMonth: chooseHistoryMonth,
                                visibleMetrics: visibleMetrics,
                                cursor: cursor, period: $period)
             }
@@ -57,36 +59,25 @@ struct JournalView: View {
         .navigationTitle("Journal")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if !entries.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    metricsMenu
-                }
+            ToolbarItem(placement: .topBarTrailing) {
+                metricsMenu
             }
+            .hidden(entries.isEmpty)
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Settings", systemImage: "gearshape", action: openSettings)
             }
         }
         .onChange(of: period) { cursor.select(nil) }
         .onChange(of: today) { cursor.select(nil) }
-        .alert(Text(deletion?.title ?? "Delete check-in?"), isPresented: showsDeletionConfirmation,
-               presenting: deletion) { request in
+        .alert(deletion?.title ?? "Delete check-in?", item: $deletion) { request in
             Button("Delete", role: .destructive) { delete(request) }
             Button("Cancel", role: .cancel) {}
         } message: { request in
             Text(request.message)
         }
         .alert("Check-in couldn’t be deleted", isPresented: $deletionFailed) {
-            Button("OK", role: .cancel) {}
         } message: {
             Text("Try deleting the check-in again.")
-        }
-    }
-
-    private var showsDeletionConfirmation: Binding<Bool> {
-        Binding {
-            deletion != nil
-        } set: { isPresented in
-            if !isPresented { deletion = nil }
         }
     }
 

@@ -3,7 +3,7 @@ import TideShared
 
 struct TodaySummary: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .title) private var titleSize = 32.0
+    @Environment(\.locale) private var locale
 
     let day: TideDay
     let entry: CheckIn?
@@ -29,7 +29,7 @@ struct TodaySummary: View {
 
     private var dateHeader: some View {
         let today = Text("Today").fontWeight(.semibold).foregroundStyle(.white)
-        let date = Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+        let date = Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale)))
             .foregroundStyle(TidePalette.foam)
 
         return ViewThatFits(in: .horizontal) {
@@ -84,7 +84,7 @@ struct TodaySummary: View {
 
     private func heading(_ title: Text) -> some View {
         title
-            .font(typeSize.isAccessibilitySize ? .system(.title2, design: .serif) : .system(size: titleSize, design: .serif))
+            .font(.system(typeSize.isAccessibilitySize ? .title2 : .largeTitle, design: .serif))
             .foregroundStyle(.white)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)

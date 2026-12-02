@@ -65,3 +65,11 @@ struct CheckInHistoryMonth {
         destination == currentMonth ? nil : destination
     }
 }
+
+extension TideDay {
+    var startOfMonth: Self {
+        let calendar = Self.calendar
+        guard let start = calendar.dateInterval(of: .month, for: chartDate)?.start else { return self }
+        return Self(start, in: calendar.timeZone)
+    }
+}

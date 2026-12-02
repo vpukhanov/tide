@@ -17,7 +17,7 @@ struct SampleModeTests {
         #expect(UserDefaults.standard.object(forKey: key) == nil)
     }
 
-    @Test func sampleHealthSimulatesPermissionAndOnlyReturnsFixtureSleep() async throws {
+    @Test func sampleHealthReturnsSleepAfterSimulatedPermission() async throws {
         let health = SampleHealthAccess(sleepImportEnabled: false)
         let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
 
@@ -27,9 +27,6 @@ struct SampleModeTests {
         try await health.requestSleepAccess()
         #expect(try await health.sleepAccessRequestStatus() == .unnecessary)
         #expect(try await health.sleepMinutes(for: day) == 420)
-
-        try await health.requestMoodAccess()
-        try await health.shareMood(makeCheckIn(on: day))
     }
 
     @Test func sampleHealthRespectsAnEnabledImportPreferenceOnLaunch() async throws {

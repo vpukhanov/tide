@@ -27,6 +27,35 @@ struct CheckInStoreTests {
         CheckInStore(makeContainer: { try container(at: url) })
     }
 
+    @Test func opensAnExistingStoreWithoutMedicationData() throws {
+        try withStoreURL { url in
+            let entry = CheckIn(day: today, mood: 3, sleep: 0, revision: 7)
+            let deletedDay = today.adding(-1)
+            try seedStoreBeforeMedicationTracking(at: url, entry: entry, deletedDay: deletedDay)
+
+            let store = store(at: url)
+            try #require(!store.loadFailed)
+            #expect(store.entries == [entry])
+
+            let context = ModelContext(try container(at: url))
+            let deletion = try #require(context.fetch(FetchDescriptor<DeletedCheckIn>()).first)
+            #expect(deletion.day == deletedDay)
+            #expect(deletion.revision == 6)
+            #expect(try context.fetch(FetchDescriptor<ShownInsight>()).map(\.insightID) == ["mood-higher"])
+        }
+    }
+
+    private func seedStoreBeforeMedicationTracking(at url: URL, entry: CheckIn, deletedDay: TideDay) throws {
+        let schema = Schema([PreMedication.CheckInRecord.self, DeletedCheckIn.self, ShownInsight.self])
+        let configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, configurations: configuration)
+        let context = ModelContext(container)
+        context.insert(PreMedication.CheckInRecord(entry))
+        context.insert(DeletedCheckIn(day: deletedDay, revision: 6))
+        context.insert(ShownInsight(insightID: "mood-higher"))
+        try context.save()
+    }
+
     @Test func savesAndReloadsOneEntryPerDayInDateOrder() throws {
         try withStoreURL { url in
             let store = store(at: url)
@@ -68,6 +97,33 @@ struct CheckInStoreTests {
             }
             #expect(store.entries.isEmpty)
             #expect(self.store(at: url).entries.isEmpty)
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func savingAnUnchangedDraftKeepsThePersistedRevision(afterSync: Bool) throws {
+        try withStoreURL { url in
+            let container = try container(at: url)
+            let store = CheckInStore(makeContainer: { container })
+            let original = try store.save(makeCheckInDraft(answers: CheckInAnswers(mood: 3)),
+                                          on: today, today: today).entry
+            let draft = CheckInDraft(original)
+
+            var latest = original
+            if afterSync {
+                latest = CheckIn(day: today, mood: 4, revision: original.revision + 1)
+                let imported = ModelContext(container)
+                imported.insert(try CheckInRecord(latest))
+                try imported.save()
+            }
+
+            let result = try store.save(draft, on: today, today: today)
+
+            #expect(result.entry == latest)
+            #expect(result.previousEntry == latest)
+            #expect(result.highlight == nil)
+            #expect(store[today] == latest)
+            #expect(self.store(at: url)[today] == latest)
         }
     }
 
@@ -242,6 +298,31 @@ struct CheckInStoreTests {
             #expect(loggedAgain.previousEntry == nil)
             #expect(loggedAgain.entry.revision > deletion.revision)
             #expect(self.store(at: url).entries == [kept.entry, loggedAgain.entry])
+        }
+    }
+}
+
+private enum PreMedication {
+    // This matches the stored check-in shape before medicationData was added.
+    @Model final class CheckInRecord {
+        var recordID: UUID = UUID()
+        var dayDate: Date = Date.distantPast
+        var mood = 0
+        var energy = 0
+        var irritability = 0
+        var restedness = 0
+        var sleep = 0
+        var revision = 0
+        var deletionRevision = 0
+
+        init(_ entry: CheckIn) {
+            dayDate = entry.day.chartDate
+            mood = entry.mood ?? -1
+            energy = entry.energy ?? -1
+            irritability = entry.irritability ?? -1
+            restedness = entry.restedness ?? -1
+            sleep = entry.sleep ?? -1
+            revision = entry.revision
         }
     }
 }

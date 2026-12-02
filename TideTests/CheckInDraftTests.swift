@@ -8,7 +8,7 @@ struct CheckInDraftTests {
     @Test func completingDraftSavesEachMetricOnTheRequestedDay() throws {
         var draft = CheckInDraft(nil)
         #expect(draft.answeredCount == 0)
-        #expect(!draft.canSave)
+        #expect(draft.canSave == false)
 
         draft[.mood] = 1
         draft[.energy] = 5
@@ -26,14 +26,17 @@ struct CheckInDraftTests {
 
     @Test(arguments: Metric.allCases)
     func clearingOneMetricPreservesOtherAnswers(_ metric: Metric) throws {
-        var draft = CheckInDraft(makeCheckIn(on: day))
+        let original = makeCheckIn(on: day)
+        var draft = CheckInDraft(original)
         draft[metric] = nil
 
         #expect(draft.answeredCount == 4)
         #expect(draft.canSave)
         let entry = try #require(draft.entry(for: day, revision: 2))
         #expect(entry[metric] == nil)
-        #expect(CheckInDraft(entry) == draft)
+        for otherMetric in Metric.allCases where otherMetric != metric {
+            #expect(entry[otherMetric] == original[otherMetric])
+        }
     }
 
     @Test(arguments: Metric.allCases)
@@ -48,7 +51,7 @@ struct CheckInDraftTests {
         #expect(CheckInDraft(entry) == draft)
 
         draft[metric] = nil
-        #expect(!draft.canSave)
+        #expect(draft.canSave == false)
         #expect(draft.entry(for: day, revision: 3) == nil)
     }
 
@@ -65,8 +68,8 @@ struct CheckInDraftTests {
 
         draft.setMedicationList([restored], inherited: [inherited])
         #expect(draft.medications == nil)
-        #expect(!draft.canSave)
-        #expect(!draft.hasChanges)
+        #expect(draft.canSave == false)
+        #expect(draft.hasChanges == false)
 
         draft.setMedicationList([], inherited: [inherited])
         #expect(draft.canSave)

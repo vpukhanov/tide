@@ -8,7 +8,7 @@ struct CheckInWorkflowTests {
     @Test func savingCancelsTheReminderAfterPersistingTheEditedDay() throws {
         let current = TideDay(utcDate(2026, 6, 15), in: .gmt)
         let day = current.adding(-1)
-        let store = makeStore()
+        let store = try makeStore()
         var reminderDays: [TideDay] = []
         let workflow = CheckInWorkflow(store: store, didSaveCheckIn: { savedDay in
             #expect(store[savedDay] != nil)
@@ -23,25 +23,30 @@ struct CheckInWorkflowTests {
         #expect(reminderDays == [day])
     }
 
-    @Test func aRejectedSaveSkipsTheReminderAndMoodShare() {
+    @Test func aRejectedSaveSkipsTheReminderAndMoodShare() async throws {
         let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
-        let store = makeStore()
-        let workflow = CheckInWorkflow(store: store, didSaveCheckIn: { _ in
-            Issue.record("A rejected check-in should not cancel a reminder")
-        }, writeMood: { _ in
-            Issue.record("A rejected check-in should not share mood")
-        })
+        let store = try makeStore()
+        var reminderDays: [TideDay] = []
+        var exports: [CheckIn] = []
+        let workflow = CheckInWorkflow(store: store, didSaveCheckIn: { reminderDays.append($0) },
+                                       writeMood: { exports.append($0) })
+        let invalidDraft = makeCheckInDraft(answers: CheckInAnswers(mood: 3, energy: 6))
 
         #expect(throws: CheckInStore.SaveError.invalidEntry) {
-            try workflow.save(CheckInDraft(nil), on: day, today: day, shareMood: true)
+            try workflow.save(invalidDraft, on: day, today: day, shareMood: true)
         }
+        await workflow.waitForMoodSharing()
+
         #expect(store[day] == nil)
+        #expect(reminderDays.isEmpty)
+        #expect(exports.isEmpty)
     }
 
-    @Test func refreshPublishesTheDayBeforeUpdatingReminders() {
+    @Test func refreshPublishesTheDayBeforeUpdatingReminders() throws {
+        let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
         var widgetDays: [TideDay] = []
         var reminderRefreshCount = 0
-        let store = makeStore()
+        let store = try makeStore()
         let workflow = CheckInWorkflow(store: store, refreshReminders: {
             #expect(widgetDays.count == 1)
             reminderRefreshCount += 1
@@ -49,14 +54,14 @@ struct CheckInWorkflowTests {
             widgetDays.append(day)
         })
 
-        let day = workflow.refresh()
+        workflow.refresh(on: day)
 
         #expect(widgetDays == [day])
         #expect(reminderRefreshCount == 1)
     }
 
     @Test func successfulSavesPublishWhetherTodaysEntryExists() throws {
-        let store = makeStore()
+        let store = try makeStore()
         let today = TideDay(utcDate(2026, 6, 15), in: .gmt)
         var published: [Bool] = []
         let workflow = CheckInWorkflow(store: store, publishWidgetState: { day, saved in
@@ -72,7 +77,7 @@ struct CheckInWorkflowTests {
     }
 
     @Test func deletingTodaysEntryUpdatesTheWidgetAndReminders() throws {
-        let store = makeStore()
+        let store = try makeStore()
         let today = TideDay(utcDate(2026, 6, 15), in: .gmt)
         let draft = makeCheckInDraft(answers: makeCheckIn(on: today).answers)
         _ = try store.save(draft, on: today, today: today)
@@ -94,8 +99,43 @@ struct CheckInWorkflowTests {
         #expect(reminderRefreshCount == 1)
     }
 
+    @Test func deletingAnEntryDiscardsItsQueuedMoodShare() async throws {
+        let store = try makeStore()
+        let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
+        var exports: [TideDay] = []
+        let workflow = CheckInWorkflow(store: store, writeMood: { exports.append($0.day) })
+        let draft = makeCheckInDraft(answers: CheckInAnswers(mood: 3))
+
+        _ = try workflow.save(draft, on: day, today: day, shareMood: true)
+        _ = try workflow.save(draft, on: day.adding(-1), today: day, shareMood: true)
+        try workflow.delete(on: day, today: day)
+        await workflow.waitForMoodSharing()
+
+        #expect(exports == [day.adding(-1)])
+    }
+
+    @Test func aFailedMoodShareForADeletedEntryDoesNotShowAnAlert() async throws {
+        let store = try makeStore()
+        let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
+        var deleteWhileWriting: (() throws -> Void)?
+        let workflow = CheckInWorkflow(store: store, writeMood: { _ in
+            let delete = deleteWhileWriting
+            deleteWhileWriting = nil
+            try delete?()
+            throw ExportError()
+        })
+        deleteWhileWriting = { try workflow.delete(on: day, today: day) }
+
+        let draft = makeCheckInDraft(answers: CheckInAnswers(mood: 3))
+        _ = try workflow.save(draft, on: day, today: day, shareMood: true)
+        await workflow.waitForMoodSharing()
+
+        #expect(store[day] == nil)
+        #expect(workflow.moodShareFailed == false)
+    }
+
     @Test func aFailedMoodRemovalCanBeRetriedWithoutResavingTheJournal() async throws {
-        let store = makeStore()
+        let store = try makeStore()
         let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
         var exports: [Int?] = []
         let workflow = CheckInWorkflow(store: store, writeMood: { entry in
@@ -115,12 +155,12 @@ struct CheckInWorkflowTests {
         workflow.retryMoodSharing(shareMood: true)
         await workflow.waitForMoodSharing()
         #expect(exports == [3, nil, nil])
-        #expect(!workflow.moodShareFailed)
+        #expect(workflow.moodShareFailed == false)
         #expect(store[day] == saved.entry)
     }
 
     @Test func moodFreeSavesKeepTheBestEffortRemovalFallback() async throws {
-        let store = makeStore()
+        let store = try makeStore()
         let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
         var exports: [Int?] = []
         let workflow = CheckInWorkflow(store: store, writeMood: { entry in
@@ -136,11 +176,11 @@ struct CheckInWorkflowTests {
         _ = try workflow.save(draft, on: day, today: day, shareMood: true)
         await workflow.waitForMoodSharing()
         #expect(exports == [nil])
-        #expect(!workflow.moodShareFailed)
+        #expect(workflow.moodShareFailed == false)
     }
 
     @Test func aNewerClearSupersedesQueuedMoodAndTheEarlierFailure() async throws {
-        let store = makeStore()
+        let store = try makeStore()
         let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
         var exports: [Int?] = []
         var updateWhileWriting: (() throws -> Void)?
@@ -164,12 +204,12 @@ struct CheckInWorkflowTests {
         _ = try workflow.save(initial, on: day, today: day, shareMood: true)
         await workflow.waitForMoodSharing()
         #expect(exports == [3, nil])
-        #expect(!workflow.moodShareFailed)
+        #expect(workflow.moodShareFailed == false)
         #expect(store[day]?.mood == nil)
     }
 
     @Test func turningSharingOffDropsQueuedAndFailedOperations() async throws {
-        let store = makeStore()
+        let store = try makeStore()
         let day = TideDay(utcDate(2026, 6, 15), in: .gmt)
         var exports: [Int?] = []
         let workflow = CheckInWorkflow(store: store, writeMood: { entry in
@@ -194,16 +234,17 @@ struct CheckInWorkflowTests {
         workflow.retryMoodSharing(shareMood: false)
         await workflow.waitForMoodSharing()
         #expect(exports == [3])
-        #expect(!workflow.moodShareFailed)
+        #expect(workflow.moodShareFailed == false)
     }
 
     private struct ExportError: Error {}
 
-    private func makeStore() -> CheckInStore {
-        CheckInStore(makeContainer: {
-            let schema = CheckInStore.schema
-            let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            return try ModelContainer(for: schema, configurations: configuration)
-        })
+    private func makeStore() throws -> CheckInStore {
+        let schema = CheckInStore.schema
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, configurations: configuration)
+        let store = CheckInStore(makeContainer: { container })
+        try #require(store.loadFailed == false)
+        return store
     }
 }

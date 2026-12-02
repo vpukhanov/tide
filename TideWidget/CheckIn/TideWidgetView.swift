@@ -34,6 +34,7 @@ struct TideWidgetView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityInputLabels([Text("Check-in")])
         .accessibilityHint("Opens today’s check-in.")
         .containerBackground(for: .widget) {
             TidePalette.sea.overlay { TideCurrent() }

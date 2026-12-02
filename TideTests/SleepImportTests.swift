@@ -46,18 +46,9 @@ struct SleepImportTests {
         #expect(fixture.health.calls == [.status, .duration(fixture.day)])
     }
 
-    @Test func permissionRequestNeededSkipsImport() async {
-        let fixture = Fixture(status: .shouldRequest, automaticallyImport: true)
-        fixture.health.duration = 420
-
-        await fixture.open()
-
-        #expect(fixture.minutes == nil)
-        #expect(fixture.health.calls == [.status])
-    }
-
-    @Test func unknownRequestStatusSkipsImport() async {
-        let fixture = Fixture(status: .unknown, automaticallyImport: true)
+    @Test(arguments: [HKAuthorizationRequestStatus.shouldRequest, .unknown])
+    func sleepIsOnlyReadWhenNoAuthorizationRequestIsNeeded(status: HKAuthorizationRequestStatus) async {
+        let fixture = Fixture(status: status, automaticallyImport: true)
 
         await fixture.open()
 
@@ -89,7 +80,7 @@ struct SleepImportTests {
         #expect(fixture.health.calls == [.status, .duration(fixture.day)])
     }
 
-    @Test func disablingImportDuringThePermissionCheckSkipsTheSleepQuery() async {
+    @Test func disablingImportDuringThePermissionCheckSkipsTheQueryUntilReenabled() async {
         let fixture = Fixture(automaticallyImport: true)
         fixture.health.duration = 420
         fixture.health.onStatusRequest = { fixture.automaticallyImport = false }
@@ -99,6 +90,39 @@ struct SleepImportTests {
 
         #expect(fixture.minutes == nil)
         #expect(fixture.health.calls == [.status])
+
+        fixture.automaticallyImport = true
+        await fixture.open()
+
+        #expect(fixture.minutes == 420)
+        #expect(fixture.health.calls == [.status, .status, .duration(fixture.day)])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func aReplacementImportDoesNotWaitForTheCancelledHealthQuery() async throws {
+        let fixture = Fixture(automaticallyImport: true)
+        fixture.health.duration = 420
+        let (started, start) = AsyncStream.makeStream(of: CheckedContinuation<Void, Never>.self)
+        fixture.health.onDurationRequest = { [health = fixture.health] in
+            health.onDurationRequest = nil
+            await withCheckedContinuation { continuation in
+                start.yield(continuation)
+                start.finish()
+            }
+        }
+        let cancelledImport = Task { await fixture.open() }
+        var attempts = started.makeAsyncIterator()
+        let originalQuery = try #require(await attempts.next())
+
+        cancelledImport.cancel()
+        fixture.health.duration = 450
+        await fixture.open()
+        #expect(fixture.minutes == 450)
+
+        originalQuery.resume()
+        await cancelledImport.value
+        #expect(fixture.minutes == 450)
+        #expect(fixture.health.calls == [.status, .duration(fixture.day), .status, .duration(fixture.day)])
     }
 
     @MainActor
@@ -135,7 +159,7 @@ struct SleepImportTests {
         let status: HKAuthorizationRequestStatus
         var duration: Int?
         var onStatusRequest: (() -> Void)?
-        var onDurationRequest: (() -> Void)?
+        var onDurationRequest: (@MainActor () async -> Void)?
         private(set) var calls: [Call] = []
 
         init(status: HKAuthorizationRequestStatus) {
@@ -150,7 +174,8 @@ struct SleepImportTests {
 
         func sleepMinutes(for day: TideDay) async throws -> Int? {
             calls.append(.duration(day))
-            onDurationRequest?()
+            let duration = duration
+            await onDurationRequest?()
             return duration
         }
     }

@@ -104,7 +104,7 @@ struct MetricChart: View {
                       y: .value(metric.title, plot.chartValue(point.value)))
                 .foregroundStyle(metric.color)
                 .symbolSize(point.day == selectedDay ? 48 : 13)
-                .accessibilityLabel(point.day.formatted(.dateTime.month(.wide).day().year()))
+                .accessibilityLabel(point.day.formatted(.dateTime.month(.wide).day().year().locale(locale)))
                 .accessibilityValue(metric.display(point.value))
         }
     }
@@ -166,7 +166,7 @@ struct MetricChart: View {
 
     private func dateAnnotation(_ day: TideDay) -> some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            Text(day.formatted(.dateTime.month(.abbreviated).day().year()))
+            Text(day.formatted(.dateTime.month(.abbreviated).day().year().locale(locale)))
                 .fontWeight(.semibold)
             if let medicationEvent {
                 MedicationChangeTooltip(event: medicationEvent)

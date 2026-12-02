@@ -4,6 +4,7 @@ import TideShared
 struct CheckInEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.locale) private var locale
 
     let day: TideDay
     let entry: CheckIn?
@@ -41,20 +42,21 @@ struct CheckInEditor: View {
                 saveBar
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .safeAreaBar(edge: .bottom, spacing: 0) {
             if !typeSize.isAccessibilitySize { saveBar }
         }
         .background(TidePalette.paper.ignoresSafeArea())
-        .navigationTitle(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()))
+        .navigationTitle(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year().locale(locale)))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button("Cancel", systemImage: "xmark", action: dismiss.callAsFunction)
             }
         }
         .interactiveDismissDisabled(draft.hasChanges)
-        .alert(item: $failure) { failure in
-            Alert(title: failure.title, message: failure.message, dismissButton: .cancel(Text("OK")))
+        .alert(failure?.title ?? "Check-in couldn’t be saved", item: $failure) { _ in
+        } message: { failure in
+            Text(failure.message)
         }
     }
 
@@ -79,22 +81,20 @@ struct CheckInEditor: View {
         }
     }
 
-    private enum PersistenceFailure: Identifiable {
+    private enum PersistenceFailure {
         case save, delete
 
-        var id: Self { self }
-
-        var title: Text {
+        var title: LocalizedStringResource {
             switch self {
-            case .save: Text("Check-in couldn’t be saved")
-            case .delete: Text("Check-in couldn’t be deleted")
+            case .save: "Check-in couldn’t be saved"
+            case .delete: "Check-in couldn’t be deleted"
             }
         }
 
-        var message: Text {
+        var message: LocalizedStringResource {
             switch self {
-            case .save: Text("Try saving again.")
-            case .delete: Text("Try deleting the check-in again.")
+            case .save: "Try saving again."
+            case .delete: "Try deleting the check-in again."
             }
         }
     }

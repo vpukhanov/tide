@@ -30,8 +30,7 @@ struct MedicationListEditor: View {
                 VStack(alignment: .leading, spacing: TideSpacing.lg) {
                     instructions
 
-                    ForEach($rows) { row in
-                        let index = rows.firstIndex { $0.id == row.wrappedValue.id } ?? 0
+                    ForEach($rows.enumerated(), id: \.element.wrappedValue.id) { index, row in
                         if index > 0 { TideDivider() }
                         medicationFields(row, index: index)
                     }
@@ -65,7 +64,7 @@ struct MedicationListEditor: View {
 
     private var instructions: some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            Text("Starting \(day.formatted(.dateTime.weekday(.wide).month(.wide).day()))")
+            Text("Starting \(day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale)))")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(TidePalette.ink)
             Text("Enter the total amount of each medication you take in a day.")

@@ -56,14 +56,19 @@ struct JournalTrendSeriesTests {
         #expect(dates.day(at: start.chartDate.addingTimeInterval(12 * 3600)) == start.adding(1))
     }
 
-    @Test func clearingTheCursorKeepsTheBrowsedHistoryMonth() {
+    @Test @MainActor func clearingTheCursorKeepsTheBrowsedHistoryMonth() {
         let cursor = JournalDaySelection()
         cursor.select(start)
         #expect(cursor.selectedDay == start)
-        #expect(cursor.historyMonth == start)
+        let monthStart = TideDay(utcDate(2026, 6, 1), in: .gmt)
+        #expect(cursor.historyMonth == monthStart)
+
+        cursor.select(start.adding(1))
+        #expect(cursor.selectedDay == start.adding(1))
+        #expect(cursor.historyMonth == monthStart)
 
         cursor.select(nil)
         #expect(cursor.selectedDay == nil)
-        #expect(cursor.historyMonth == start)
+        #expect(cursor.historyMonth == monthStart)
     }
 }

@@ -5,13 +5,14 @@ import TideShared
 struct TidePresentationTests {
     private let today = TideDay(utcDate(2026, 6, 15), in: .gmt)
 
-    @Test func pendingRouteWaitsForSettingsToClose() {
+    @Test(arguments: [TidePresentation.Sheet.settings, .historyMonth])
+    func pendingRouteWaitsForTheOtherSheetToClose(_ sheet: TidePresentation.Sheet) {
         var presentation = TidePresentation(today: today)
-        presentation.sheet = .settings
+        presentation.sheet = sheet
 
-        let openedWhileSettingsVisible = presentation.openRequestedCheckIn(storeAvailable: true)
-        #expect(!openedWhileSettingsVisible)
-        #expect(presentation.sheet == .settings)
+        let openedWhileOtherSheetVisible = presentation.openRequestedCheckIn(storeAvailable: true)
+        #expect(openedWhileOtherSheetVisible == false)
+        #expect(presentation.sheet == sheet)
 
         presentation.sheet = nil
         let openedAfterDismissal = presentation.openRequestedCheckIn(storeAvailable: true)
@@ -26,7 +27,7 @@ struct TidePresentationTests {
         presentation.highlightedInsightID = "mood-higher"
 
         let openedWhileUnavailable = presentation.openRequestedCheckIn(storeAvailable: false)
-        #expect(!openedWhileUnavailable)
+        #expect(openedWhileUnavailable == false)
         #expect(presentation.sheet == nil)
         presentation.updateDay(today.adding(1))
 
@@ -43,7 +44,7 @@ struct TidePresentationTests {
 
         #expect(presentation.sheet == .readOnlyCheckIn(future))
         let openedWhileReading = presentation.openRequestedCheckIn(storeAvailable: true)
-        #expect(!openedWhileReading)
+        #expect(openedWhileReading == false)
         #expect(presentation.sheet == .readOnlyCheckIn(future))
     }
 }

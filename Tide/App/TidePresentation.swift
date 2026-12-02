@@ -4,6 +4,7 @@ struct TidePresentation {
     enum Sheet: Hashable, Identifiable {
         case editor(TideDay)
         case readOnlyCheckIn(TideDay)
+        case historyMonth
         case settings
 
         var id: Self { self }

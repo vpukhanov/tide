@@ -12,6 +12,7 @@ struct TideRootView: View {
     private let route = CheckInRoute.shared
 
     @State private var presentation = TidePresentation(today: .today)
+    @State private var journalSelection = JournalDaySelection()
 
     private var store: CheckInStore { workflow.store }
 
@@ -33,13 +34,16 @@ struct TideRootView: View {
                 JournalUnavailableView(retry: refreshDay)
             } else {
                 JournalView(entries: entries, today: today, todayEntry: store[today], insights: insights,
+                            cursor: journalSelection,
                             checkIn: openToday, openCheckIn: openCheckIn, deleteCheckIn: deleteCheckIn,
+                            chooseHistoryMonth: { presentation.sheet = .historyMonth },
                             openSettings: { presentation.sheet = .settings })
             }
         }
         .tint(TidePalette.accent)
         .sheet(item: $presentation.sheet, onDismiss: openRequestedCheckIn) { destination in
-            TideSheetContent(destination: destination, store: store, health: health, reminder: reminder, save: save,
+            TideSheetContent(destination: destination, store: store, health: health, reminder: reminder,
+                             today: presentation.today, journalSelection: journalSelection, save: save,
                              delete: { try deleteCheckIn($0, contents: .medications) })
         }
         .alert("Couldn’t update mood in Apple Health", isPresented: moodFailure) {
@@ -52,7 +56,11 @@ struct TideRootView: View {
             if phase == .active { refreshDay() }
         }
         .onChange(of: shareMood, initial: true) { workflow.setMoodSharingEnabled(shareMood) }
-        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in refreshDay() }
+        .task {
+            for await _ in NotificationCenter.default.messages(of: Calendar.self, for: .calendarDayChanged) {
+                refreshDay()
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             refreshDay()
         }
@@ -95,7 +103,9 @@ struct TideRootView: View {
     }
 
     private func refreshDay() {
-        presentation.updateDay(workflow.refresh())
+        let today = TideDay.today
+        workflow.refresh(on: today)
+        presentation.updateDay(today)
         if route.isOpenRequested, presentation.openRequestedCheckIn(storeAvailable: !store.loadFailed) {
             route.consumeOpenRequest()
         }

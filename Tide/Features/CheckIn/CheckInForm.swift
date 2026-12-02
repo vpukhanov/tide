@@ -22,9 +22,7 @@ struct CheckInForm: View {
                 TideSectionTitle("Mood & Energy")
                 ForEach([Metric.mood, .energy, .irritability]) { metric in
                     if metric != .mood { TideDivider() }
-                    MetricInput(metric: metric, selection: Binding(
-                        get: { draft[metric] }, set: { draft[metric] = $0 }
-                    ))
+                    MetricInput(metric: metric, selection: $draft[metric])
                 }
             }
             VStack(alignment: .leading, spacing: TideSpacing.md) {
