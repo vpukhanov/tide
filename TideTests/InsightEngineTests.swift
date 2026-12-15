@@ -65,6 +65,7 @@ struct InsightEngineTests {
         let findings = InsightEngine.observations(in: earlier + recent, through: today)
 
         #expect(findings.map(\.id) == ["mood-energy", "sleep-restedness", "irritability-higher"])
+        #expect(findings.map(\.metrics) == [[.mood, .energy], [.sleep, .restedness], [.irritability]])
     }
 
     @Test func reportsSeparateChangesWhenTheyRarelyCoincide() {

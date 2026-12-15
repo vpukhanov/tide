@@ -3,7 +3,7 @@ import TideShared
 
 struct TideDivider: View {
     var body: some View {
-        Divider().overlay(TidePalette.stroke)
+        Rectangle().fill(TidePalette.stroke).frame(height: 0.75)
             .accessibilityHidden(true)
     }
 }

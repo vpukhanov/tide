@@ -3,7 +3,10 @@ import TideShared
 
 struct MetricInput: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .subheadline) private var stopSize: CGFloat = 30
+
     let metric: Metric
     @Binding var selection: Int?
 
@@ -13,80 +16,61 @@ struct MetricInput: View {
             if typeSize.isAccessibilitySize {
                 levelList(levels)
             } else {
-                let scaleWidth = TideSpacing.touchTarget * CGFloat(levels.count) + TideSpacing.xs * 2
+                let width = max(TideSpacing.touchTarget, stopSize + TideSpacing.sm) * CGFloat(levels.count)
                 ViewThatFits(in: .horizontal) {
                     scale(levels)
-                        .frame(minWidth: scaleWidth, idealWidth: scaleWidth)
+                        .frame(minWidth: width, idealWidth: width)
                     levelList(levels)
                 }
             }
         }
         .accessibilityElement(children: .contain)
+        .sensoryFeedback(.selection, trigger: selection)
     }
 
     private func levelList(_ levels: [String]) -> some View {
-        VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            MetricQuestionHeader(metric: metric)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(levels.indices, id: \.self) { index in
-                    option(index, label: levels[index], showsLevelName: true)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            MetricQuestionHeader(metric: metric) { EmptyView() }
+                .padding(.bottom, TideSpacing.xs)
+            ForEach(levels.indices, id: \.self) { index in
+                option(index, label: levels[index], showsLevelName: true)
             }
         }
     }
 
     private func scale(_ levels: [String]) -> some View {
-        VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            questionAndAnswer(levels)
+        VStack(alignment: .leading, spacing: 0) {
+            MetricQuestionHeader(metric: metric) {
+                // Reserve the widest localized answer so choosing a level never shifts the controls.
+                ZStack(alignment: .trailing) {
+                    ForEach(levels.indices, id: \.self) { index in
+                        Text(levels[index])
+                            .opacity(selection == index + 1 ? 1 : 0)
+                            .accessibilityHidden(selection != index + 1)
+                    }
+                }
+            }
+
             HStack(spacing: 0) {
                 ForEach(levels.indices, id: \.self) { index in
                     option(index, label: levels[index], showsLevelName: false)
                 }
             }
-            .padding(TideSpacing.xs)
-            .background(TidePalette.inset, in: .rect(cornerRadius: TideSpacing.md))
+            .padding(.top, TideSpacing.xs)
 
             HStack(alignment: .top, spacing: TideSpacing.sm) {
                 Text(levels.first ?? "")
-                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(levels.last ?? "")
                     .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .font(.caption)
             .foregroundStyle(TidePalette.secondary)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityHidden(true)
         }
-    }
-
-    private func questionAndAnswer(_ levels: [String]) -> some View {
-        let question = MetricQuestionHeader(metric: metric)
-        // Size the answer from every localized option so changing a rating keeps the layout steady.
-        let answer = ZStack(alignment: .leading) {
-            ForEach(levels.indices, id: \.self) { index in
-                Text(levels[index])
-                    .opacity(selection == index + 1 ? 1 : 0)
-            }
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(TidePalette.accent)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityHidden(true)
-
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: TideSpacing.md) {
-                question
-                answer
-            }
-            .fixedSize(horizontal: true, vertical: false)
-
-            VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                question
-                answer
-            }
-        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.22), value: selection)
     }
 
     private func option(_ index: Int, label: String, showsLevelName: Bool) -> some View {
@@ -104,26 +88,12 @@ struct MetricInput: View {
                     }
                 }
                 .font(.subheadline.weight(selected ? .semibold : .regular))
-                .foregroundStyle(selected ? TidePalette.accent : TidePalette.ink)
+                .foregroundStyle(selected ? metric.color : TidePalette.ink)
                 .padding(.vertical, TideSpacing.sm)
                 .frame(minHeight: TideSpacing.touchTarget)
                 .contentShape(.rect)
             } else {
-                Text(value, format: .number)
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .frame(maxWidth: .infinity, minHeight: TideSpacing.touchTarget)
-                    .foregroundStyle(selected ? TidePalette.onAccent : TidePalette.ink)
-                    .background(selected ? TidePalette.accent : .clear, in: .rect(cornerRadius: TideSpacing.sm))
-                    .overlay {
-                        if selected, differentiateWithoutColor {
-                            RoundedRectangle(cornerRadius: TideSpacing.xs)
-                                .strokeBorder(TidePalette.onAccent, lineWidth: 2)
-                                .padding(TideSpacing.xs)
-                                .allowsHitTesting(false)
-                        }
-                    }
-                    .contentShape(.rect)
+                scaleStop(value: value, selected: selected)
             }
         }
         .buttonStyle(.plain)
@@ -131,5 +101,41 @@ struct MetricInput: View {
         .accessibilityHint(selected ? Text("Clears this answer.") : Text(""))
         .accessibilityAddTraits(selected ? [.isSelected] : [])
         .accessibilityIdentifier("metric-\(metric.rawValue)-\(value)")
+    }
+
+    private func scaleStop(value: Int, selected: Bool) -> some View {
+        HStack(spacing: 0) {
+            connector(visible: value > metric.validValues.lowerBound)
+            Group {
+                if metric == .mood {
+                    MoodBloom(level: value)
+                        .scaleEffect(selected ? 1.08 : 0.9)
+                } else {
+                    Text(value, format: .number)
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(selected ? TidePalette.onAccent : TidePalette.ink)
+                        .frame(width: stopSize, height: stopSize)
+                        .background(selected ? metric.color : metric.color.opacity(0.10), in: .circle)
+                }
+            }
+            .frame(width: stopSize, height: stopSize)
+            .overlay {
+                if selected {
+                    Circle()
+                        .strokeBorder(metric.color, lineWidth: differentiateWithoutColor ? 3 : 1.5)
+                        .padding(-TideSpacing.xs)
+                }
+            }
+            connector(visible: value < metric.validValues.upperBound)
+        }
+        .frame(maxWidth: .infinity, minHeight: TideSpacing.touchTarget)
+        .contentShape(.rect)
+    }
+
+    private func connector(visible: Bool) -> some View {
+        Rectangle()
+            .fill(metric.color.opacity(visible && metric != .mood ? 0.22 : 0))
+            .frame(height: 2)
     }
 }

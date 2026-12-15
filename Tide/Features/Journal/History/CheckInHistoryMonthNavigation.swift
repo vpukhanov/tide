@@ -8,8 +8,6 @@ struct CheckInHistoryMonthNavigation: View {
     let selectMonth: (TideDay?) -> Void
     let chooseMonth: () -> Void
 
-    @ScaledMetric(relativeTo: .subheadline) private var controlSize: CGFloat = 32
-
     var body: some View {
         let canChangeMonth = month.previousMonth != nil || month.nextMonth != nil
         HStack(spacing: 0) {
@@ -27,19 +25,17 @@ struct CheckInHistoryMonthNavigation: View {
         let day = month.displayedMonth
         let actionLabel = Text(month.isCurrentMonth ? "Choose month" : "Return to current month")
         return Button(action: changeMonth) {
-            Text(day.formatted(.dateTime.month(.abbreviated).year().locale(locale)))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(TidePalette.accent)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, TideSpacing.sm)
-                .padding(.vertical, TideSpacing.xs)
-                .frame(minHeight: controlSize)
-                .background {
-                    if !month.isCurrentMonth { controlBackground(Capsule()) }
-                }
-                .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
-                .contentShape(.rect)
+            HStack(spacing: TideSpacing.xs) {
+                Text(day.formatted(.dateTime.month(.abbreviated).year().locale(locale)))
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                Image(systemName: month.isCurrentMonth ? "chevron.down" : "arrow.uturn.backward")
+                    .font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(TidePalette.accent)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(day.formatted(.dateTime.month(.wide).year().locale(locale)))
@@ -65,18 +61,11 @@ struct CheckInHistoryMonthNavigation: View {
                 .labelStyle(.iconOnly)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(TidePalette.accent)
-                .frame(width: controlSize, height: controlSize)
-                .background { controlBackground(Circle()) }
                 .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .disabled(destination == nil)
         .opacity(destination == nil ? 0.4 : 1)
-    }
-
-    private func controlBackground(_ shape: some InsettableShape) -> some View {
-        shape.fill(TidePalette.accent.opacity(0.12))
-            .overlay { shape.strokeBorder(TidePalette.accent.opacity(0.18), lineWidth: 1) }
     }
 }

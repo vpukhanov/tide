@@ -3,11 +3,13 @@ import SwiftUI
 import TideShared
 
 struct MetricChart: View {
+    @Environment(\.journalViewport) private var viewport
     @Environment(\.locale) private var locale
-    @ScaledMetric(relativeTo: .caption2) private var axisLabelWidth = 26.0
-    @ScaledMetric(relativeTo: .caption2) private var plotHeight = 87.0
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @ScaledMetric(relativeTo: .caption2) private var plotHeight = 54.0
     @ScaledMetric(relativeTo: .caption2) private var markerHeight = 20.0
     @State private var touchedDate: Date?
+    @State private var headingHeight: CGFloat = 0
 
     let plot: JournalMetricPlot?
     let dates: JournalChartDates
@@ -15,23 +17,35 @@ struct MetricChart: View {
     let selectedEntry: CheckIn?
     let medicationEvent: MedicationChange?
     let medicationMarkers: [MedicationChange]
+    let stacked: Bool
+    let axisLabelWidth: CGFloat
     let selectDay: (TideDay?) -> Void
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            metricHeading
-                .font(.subheadline.weight(.semibold))
+    private var height: CGFloat {
+        if stacked { return plotHeight * 1.6 }
+        return sizeClass == .regular ? plotHeight * 1.5 : plotHeight
+    }
 
-            VStack(spacing: 0) {
-                chart
-                if !medicationMarkers.isEmpty {
-                    medicationAccessibilityLane
-                }
+    var body: some View {
+        VStack(spacing: 0) {
+            if stacked {
+                // The callout must clear the whole heading, including a wrapped answer.
+                MetricChartHeading(metric: plot?.metric, entry: selectedEntry,
+                                   isInspecting: selectedDay != nil, stacked: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, TideSpacing.xs)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headingHeight = $0 }
+            }
+            chart
+            if !medicationMarkers.isEmpty {
+                medicationAccessibilityLane
             }
         }
+        .zIndex(touchedDate == nil ? 0 : 1)
         .onChange(of: touchedDate) { _, date in
             selectDay(date.map(dates.day(at:)))
         }
+        .onChange(of: dates.days) { touchedDate = nil }
     }
 
     private var chart: some View {
@@ -50,10 +64,6 @@ struct MetricChart: View {
                     .foregroundStyle(TidePalette.secondary.opacity(0.60))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     .accessibilityHidden(true)
-                    .annotation(position: .top, spacing: TideSpacing.xs,
-                                overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
-                        if touchedDate != nil { dateAnnotation(selectedDay) }
-                    }
             }
         }
         .chartXScale(domain: dates.domain)
@@ -62,8 +72,9 @@ struct MetricChart: View {
         .chartXSelection(value: $touchedDate)
         .chartYAxis {
             if let plot {
-                AxisMarks(position: .leading, values: plot.ticks) { tick in
-                    AxisGridLine().foregroundStyle(TidePalette.stroke)
+                AxisMarks(position: .trailing, values: plot.ticks) { tick in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [2, 3]))
+                        .foregroundStyle(TidePalette.stroke)
                     AxisValueLabel {
                         if let amount = tick.as(Double.self) {
                             axisLabel(amount, for: plot.metric)
@@ -72,9 +83,38 @@ struct MetricChart: View {
                 }
             }
         }
+        .chartPlotStyle { area in
+            let tint = plot?.metric.plotColor ?? TidePalette.accent
+            area.background {
+                LinearGradient(colors: [tint.opacity(0.11), tint.opacity(0.025)],
+                               startPoint: .top, endPoint: .bottom)
+                    .clipShape(.rect(cornerRadius: TideSpacing.sm))
+            }
+        }
         .chartXAxis(.hidden)
-        .chartOverlay { proxy in medicationLane(using: proxy) }
-        .frame(height: plotHeight)
+        .chartOverlay { proxy in
+            medicationLane(using: proxy)
+            if touchedDate != nil, let selectedDay, let frame = proxy.plotFrame,
+               let x = proxy.position(forX: selectedDay.chartDate) {
+                GeometryReader { geometry in
+                    let anchor = geometry[frame].minX + x
+                    let width = geometry.size.width
+                    let origin = geometry.frame(in: .global).minY
+                    let visible = viewport.offsetBy(dx: 0, dy: -origin)
+                    let top = -headingHeight
+                    let bottom = geometry.size.height + (medicationMarkers.isEmpty ? 0 : markerHeight)
+                    dateAnnotation(selectedDay)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .visualEffect { content, label in
+                            let offset = ChartTooltipPlacement.offset(for: label.size, at: anchor,
+                                width: width, row: top...bottom, viewport: visible)
+                            return content.offset(offset)
+                        }
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .frame(height: height)
         .accessibilityLabel(chartLabel)
         .overlay {
             if let plot, plot.points.isEmpty, touchedDate == nil {
@@ -93,17 +133,28 @@ struct MetricChart: View {
 
     private func metricMarks(_ plot: JournalMetricPlot) -> some ChartContent {
         let metric = plot.metric
+        let color = metric.plotColor
+        let isDense = dates.days.lowerBound.distance(to: dates.days.upperBound) > 45
         return ForEach(plot.points) { point in
+            if !isDense {
+                RuleMark(x: .value("Date", point.day.chartDate),
+                         yStart: .value(metric.title, plot.domain.lowerBound),
+                         yEnd: .value(metric.title, plot.chartValue(point.value)))
+                    .foregroundStyle(LinearGradient(colors: [color.opacity(0.28), color.opacity(0.01)],
+                                                    startPoint: .top, endPoint: .bottom))
+                    .lineStyle(StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .accessibilityHidden(true)
+            }
             LineMark(x: .value("Date", point.day.chartDate),
                      y: .value(metric.title, plot.chartValue(point.value)),
                      series: .value("Adjacent days", point.segment))
-                .foregroundStyle(metric.color)
-                .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                .foregroundStyle(color)
+                .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                 .accessibilityHidden(true)
             PointMark(x: .value("Date", point.day.chartDate),
                       y: .value(metric.title, plot.chartValue(point.value)))
-                .foregroundStyle(metric.color)
-                .symbolSize(point.day == selectedDay ? 48 : 13)
+                .foregroundStyle(color)
+                .symbolSize(point.day == selectedDay ? 78 : (isDense ? 14 : 34))
                 .accessibilityLabel(point.day.formatted(.dateTime.month(.wide).day().year().locale(locale)))
                 .accessibilityValue(metric.display(point.value))
         }
@@ -174,50 +225,88 @@ struct MetricChart: View {
                 Text("No check-in")
             }
         }
-        .font(.caption)
+        .font(.footnote)
         .foregroundStyle(TidePalette.ink)
         .padding(.vertical, TideSpacing.xs)
         .padding(.horizontal, TideSpacing.sm)
-        .background(TidePalette.paper, in: .rect(cornerRadius: TideSpacing.sm))
-        .overlay {
-            RoundedRectangle(cornerRadius: TideSpacing.sm).strokeBorder(TidePalette.stroke)
+        .background {
+            RoundedRectangle(cornerRadius: TideSpacing.sm)
+                .fill(TidePalette.paper)
+                .strokeBorder(TidePalette.stroke)
         }
-        .allowsHitTesting(false)
     }
+}
 
-    @ViewBuilder
-    private var metricHeading: some View {
-        if let plot {
-            metricHeading(plot.metric)
+enum ChartTooltipPlacement {
+    // Prefer above the heading. If it has scrolled under the toolbar, flip below the plot.
+    static func offset(for size: CGSize, at x: CGFloat, width: CGFloat,
+                       row: ClosedRange<CGFloat>, viewport: CGRect) -> CGSize {
+        let gap = TideSpacing.xs
+        let left = max(0, min(x - size.width / 2, width - size.width))
+        let above = row.lowerBound - gap - size.height
+        let first = viewport.minY + gap
+        let last = viewport.maxY - gap - size.height
+        let y = above >= first ? above : max(first, min(row.upperBound + gap, last))
+        return CGSize(width: left, height: y)
+    }
+}
+
+struct MetricChartHeading: View {
+    @ScaledMetric(relativeTo: .subheadline) private var valueWidth: CGFloat = 110
+
+    let metric: Metric?
+    let entry: CheckIn?
+    let isInspecting: Bool
+    let stacked: Bool
+
+    var body: some View {
+        if let metric {
+            let title = HStack(spacing: TideSpacing.xs) {
+                Image(systemName: metric.symbolName)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(metric.color)
+                    .accessibilityHidden(true)
+                Text(metric.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(TidePalette.ink)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            let value = Group {
+                if let answer = entry?[metric] {
+                    Text(metric.display(answer))
+                } else if isInspecting {
+                    Text("Not answered")
+                } else {
+                    Text(verbatim: "—")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(TidePalette.secondary)
+            if stacked {
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        title.fixedSize()
+                        Spacer()
+                        value.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                        title
+                        value
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                    title.fixedSize()
+                    // Reading another day should never push its plot sideways.
+                    value.frame(width: valueWidth, alignment: .leading)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
         } else {
             Text("Medications")
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(TidePalette.accent)
                 .accessibilityAddTraits(.isHeader)
         }
     }
-
-    @ViewBuilder
-    private func metricHeading(_ metric: Metric) -> some View {
-        let title = Text(metric.title)
-            .foregroundStyle(metric.color)
-            .accessibilityAddTraits(.isHeader)
-        if let selectedEntry {
-            let value = selectedEntry[metric].map { Text(metric.display($0)) } ?? Text("Not answered")
-            let styledValue = value.foregroundStyle(TidePalette.secondary)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TideSpacing.sm) {
-                    title.fixedSize()
-                    Spacer(minLength: 0)
-                    styledValue.fixedSize()
-                }
-                VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                    title
-                    styledValue
-                }
-            }
-        } else {
-            title
-        }
-    }
-
 }

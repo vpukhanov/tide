@@ -3,7 +3,6 @@ import TideShared
 
 struct CheckInEditor: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
 
     let day: TideDay
@@ -38,19 +37,19 @@ struct CheckInEditor: View {
                         previousMedications: previousMedications,
                         removeMedicationOnlyCheckIn: removeMedicationAction,
                         draft: $draft)
-            if typeSize.isAccessibilitySize {
-                saveBar
-            }
         }
-        .safeAreaBar(edge: .bottom, spacing: 0) {
-            if !typeSize.isAccessibilitySize { saveBar }
-        }
-        .background(TidePalette.paper.ignoresSafeArea())
+        .scrollBounceBehavior(.basedOnSize)
+        .background { TideBackdrop() }
         .navigationTitle(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year().locale(locale)))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel", systemImage: "xmark", action: dismiss.callAsFunction)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save check-in", systemImage: "checkmark", action: saveDraft)
+                    .disabled(!draft.canSave)
+                    .accessibilityIdentifier("check-in-save")
             }
         }
         .interactiveDismissDisabled(draft.hasChanges)
@@ -58,10 +57,6 @@ struct CheckInEditor: View {
         } message: { failure in
             Text(failure.message)
         }
-    }
-
-    private var saveBar: some View {
-        CheckInSaveBar(canSave: draft.canSave, save: saveDraft)
     }
 
     private func saveDraft() {
@@ -99,3 +94,23 @@ struct CheckInEditor: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("New check-in") {
+    NavigationStack {
+        CheckInEditor(day: .today, entry: nil, previousMedications: nil,
+                      health: SampleHealthAccess(sleepImportEnabled: false), save: { _ in }, delete: {})
+    }
+    .tint(TidePalette.accent)
+}
+
+#Preview("Editing a check-in") {
+    let day = TideDay.today.adding(-1)
+    let entry = CheckIn(day: day, mood: 4, energy: 4, irritability: 2, restedness: 3, sleep: 405, revision: 1)
+    NavigationStack {
+        CheckInEditor(day: day, entry: entry, previousMedications: [],
+                      health: SampleHealthAccess(sleepImportEnabled: false), save: { _ in }, delete: {})
+    }
+    .tint(TidePalette.accent)
+}
+#endif

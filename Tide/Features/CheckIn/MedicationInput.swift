@@ -16,22 +16,13 @@ struct MedicationInput: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            TideSectionTitle("Medications")
-            if let question {
-                question
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(TidePalette.ink)
-            }
-
+            editListButton
             if let list {
                 medicationList(list)
-            } else {
-                Text("See medication changes alongside your check-ins.")
-                    .font(.footnote)
-                    .foregroundStyle(TidePalette.secondary)
             }
-
-            actions
+            if medications != nil {
+                clearButton
+            }
         }
         .sheet(isPresented: $showingEditor) {
             MedicationListEditor(day: day, medications: list, locale: locale) { edited in
@@ -41,44 +32,54 @@ struct MedicationInput: View {
         }
     }
 
-    private var actions: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                showingEditor = true
-            } label: {
-                actionLabel(list == nil ? "Track medications" : "Edit medication list", symbol: "pill")
-            }
-            .accessibilityIdentifier("medication-edit-list")
-
-            if medications != nil {
-                Button {
-                    if removeMedicationOnlyCheckIn != nil {
-                        confirmingRemoval = true
-                    } else {
-                        medications = nil
-                    }
-                } label: {
-                    actionLabel("Clear medication change", symbol: "minus.circle")
+    private var editListButton: some View {
+        Button {
+            showingEditor = true
+        } label: {
+            VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                HStack(alignment: .firstTextBaseline, spacing: TideSpacing.sm) {
+                    CheckInFieldTitle(title: list == nil ? Text("Track medications") : Text("Medications"),
+                                      symbol: "pill.fill", color: TidePalette.accent)
+                    Spacer(minLength: 0)
+                    Image(systemName: list == nil ? "plus.circle" : "pencil")
+                        .foregroundStyle(TidePalette.accent)
                 }
-                .accessibilityIdentifier("medication-clear-answer")
-                .confirmationDialog("Remove medication change for this date?", isPresented: $confirmingRemoval,
-                                    titleVisibility: .visible) {
-                    Button("Keep") {}
-                    Button("Remove", role: .destructive) { removeMedicationOnlyCheckIn?() }
-                } message: {
-                    Text("This check-in only has a medication answer. Removing it deletes the check-in.")
+                .font(.headline)
+                if let question {
+                    question.font(.subheadline).foregroundStyle(TidePalette.secondary)
                 }
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: TideSpacing.touchTarget, alignment: .leading)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(TidePalette.accent)
+        .accessibilityLabel(list == nil ? Text("Track medications") : Text("Edit medication list"))
+        .accessibilityValue(question ?? Text(""))
+        .accessibilityIdentifier("medication-edit-list")
     }
 
-    private func actionLabel(_ title: LocalizedStringKey, symbol: String) -> some View {
-        Label(title, systemImage: symbol)
-            .frame(minHeight: TideSpacing.touchTarget)
-            .contentShape(.rect)
+    private var clearButton: some View {
+        Button {
+            if removeMedicationOnlyCheckIn != nil {
+                confirmingRemoval = true
+            } else {
+                medications = nil
+            }
+        } label: {
+            Label("Clear medication change", systemImage: "minus.circle")
+                .font(.subheadline.weight(.medium))
+                .frame(minHeight: TideSpacing.touchTarget)
+                .contentShape(.rect)
+        }
+        .accessibilityIdentifier("medication-clear-answer")
+        .confirmationDialog("Remove medication change for this date?", isPresented: $confirmingRemoval,
+                            titleVisibility: .visible) {
+            Button("Keep") {}
+            Button("Remove", role: .destructive) { removeMedicationOnlyCheckIn?() }
+        } message: {
+            Text("This check-in only has a medication answer. Removing it deletes the check-in.")
+        }
     }
 
     private var question: Text? {

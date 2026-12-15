@@ -15,6 +15,7 @@ struct JournalTrendSeriesTests {
         #expect(points.map(\.segment) == [0, 0, 1, 1, 2])
         #expect(series[start] == entries[1])
         #expect(series[start.adding(-1)] == nil)
+        #expect(series.latestDay == start.adding(6))
     }
 
     @Test func aRangeWithoutEntriesHasNoPoints() {
@@ -22,7 +23,14 @@ struct JournalTrendSeriesTests {
                                         days: start.adding(1)...start.adding(4))
 
         #expect(series.isEmpty)
+        #expect(series.latestDay == nil)
         #expect(series.plots.allSatisfy { $0.points.isEmpty })
+    }
+
+    @Test func readoutUsesTheLastRecordedDayInTheRangeWhenTodayIsMissing() {
+        let entries = [0, 4, 8].map { makeCheckIn(on: start.adding($0)) }
+        let series = JournalTrendSeries(entries: entries, days: start...start.adding(7))
+        #expect(series.latestDay == start.adding(4))
     }
 
     @Test func onlyPlotsAnsweredMetricsAndBreaksTheLineAcrossMissingAnswers() throws {

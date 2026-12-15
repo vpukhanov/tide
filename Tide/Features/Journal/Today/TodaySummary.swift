@@ -4,74 +4,121 @@ import TideShared
 struct TodaySummary: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .body) private var editSize = 32.0
+    @ScaledMetric(relativeTo: .title) private var summaryWidth = 204.0
 
     let day: TideDay
     let entry: CheckIn?
-    var isFirstCheckIn = false
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.lg) {
+        ViewThatFits(in: .horizontal) {
+            if !typeSize.isAccessibilitySize {
+                illustratedSummary(size: 98)
+                illustratedSummary(size: 62)
+            }
+            summary
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func illustratedSummary(size: CGFloat) -> some View {
+        HStack(spacing: TideSpacing.md) {
+            illustration(size: size)
+            summary.frame(minWidth: summaryWidth, idealWidth: summaryWidth, maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: TideSpacing.xs) {
             dateHeader
             if let entry {
                 savedEntry(entry)
-                savedActions
             } else {
-                invitation
-                checkInButton
+                Text("How are you feeling today?")
+                    .font(.title3.bold())
+                    .foregroundStyle(TidePalette.ink)
+                Button(action: action) {
+                    Label("Check In", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, TideSpacing.lg)
+                        .padding(.vertical, TideSpacing.sm)
+                        .foregroundStyle(TidePalette.onAccent)
+                        .background(TidePalette.accent, in: .capsule)
+                        .frame(minHeight: TideSpacing.touchTarget)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Check in today")
+                .accessibilityIdentifier("today-check-in")
             }
         }
-        .padding(.vertical, TideSpacing.xl)
-        .padding(.horizontal, typeSize.isAccessibilitySize ? TideSpacing.lg : TideSpacing.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { cardBackground }
     }
 
     private var dateHeader: some View {
-        let today = Text("Today").fontWeight(.semibold).foregroundStyle(.white)
-        let date = Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale)))
-            .foregroundStyle(TidePalette.foam)
-
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: TideSpacing.sm) {
-                today.fixedSize()
-                Spacer(minLength: 0)
-                date.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                today
-                date
-            }
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("Today")
+                .fontWeight(.semibold)
+                .foregroundStyle(TidePalette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: "·").accessibilityHidden(true)
+            Text(day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().locale(locale)))
         }
         .font(.subheadline)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var invitation: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            heading(Text("How are you feeling today?"))
-            Text(isFirstCheckIn
-                 ? "Answer any questions you’d like about your day."
-                 : "Take a moment to reflect on your sleep, mood, and energy.")
-                .font(.subheadline)
-                .foregroundStyle(TidePalette.foam)
-        }
+        .foregroundStyle(TidePalette.secondary)
+        .accessibilityElement(children: .combine)
     }
 
     private func savedEntry(_ entry: CheckIn) -> some View {
         let measurements = entry.journalSummary
-        return VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            if let first = measurements.first {
-                heading(summaryLabel(first))
-            } else if entry.medications != nil {
-                heading(Text("Medication list"))
+        return Button(action: action) {
+            HStack(spacing: TideSpacing.sm) {
+                VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                    Group {
+                        if let first = measurements.first {
+                            summaryLabel(first)
+                        } else {
+                            Text("Medication list")
+                        }
+                    }
+                    .font(.title.bold())
+                    .foregroundStyle(TidePalette.ink)
+
+                    if measurements.count > 1, let second = measurements.last {
+                        HStack(spacing: 6) {
+                            Image(systemName: second.metric.symbolName)
+                                .font(.footnote)
+                                .foregroundStyle(second.metric.color)
+                            summaryLabel(second)
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(TidePalette.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "pencil")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(TidePalette.accent)
+                    .frame(width: editSize, height: editSize)
+                    .background(TidePalette.accent.opacity(0.10), in: .circle)
             }
-            if measurements.count > 1, let second = measurements.last {
-                summaryLabel(second)
-                    .font(.subheadline)
-                    .foregroundStyle(TidePalette.foam)
-            }
+            .frame(minHeight: TideSpacing.touchTarget)
+            .multilineTextAlignment(.leading)
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Edit today’s check-in")
+        .accessibilityValue(accessibilitySummary(entry))
+        .accessibilityIdentifier("today-check-in")
+    }
+
+    private func accessibilitySummary(_ entry: CheckIn) -> Text {
+        var values = entry.journalMeasurements.map { measurement in
+            String(localized: "\(measurement.metric.title): \(measurement.formattedValue)", locale: locale)
+        }
+        if entry.medications != nil { values.append(String(localized: "Medication list", locale: locale)) }
+        return Text(verbatim: values.formatted(.list(type: .and).locale(locale)))
     }
 
     private func summaryLabel(_ measurement: JournalMeasurement) -> Text {
@@ -82,81 +129,27 @@ struct TodaySummary: View {
         }
     }
 
-    private func heading(_ title: Text) -> some View {
-        title
-            .font(.system(typeSize.isAccessibilitySize ? .title2 : .largeTitle, design: .serif))
-            .foregroundStyle(.white)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private var savedActions: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: TideSpacing.sm) {
-                savedStatus.fixedSize()
-                Spacer(minLength: 0)
-                editButton.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: TideSpacing.sm) {
-                savedStatus
-                editButton
-            }
+    @ViewBuilder
+    private func illustration(size: CGFloat) -> some View {
+        if let entry, entry.mood == nil {
+            let metric = entry.journalSummary.first?.metric
+            Image(systemName: metric?.symbolName ?? "pill.fill")
+                .font(.largeTitle)
+                .foregroundStyle((metric?.color ?? TidePalette.accent).gradient)
+                .frame(width: size, height: size)
+                .background((metric?.color ?? TidePalette.accent).opacity(0.09), in: .circle)
+                .accessibilityHidden(true)
+        } else {
+            MoodBloom(level: entry?.mood, animates: true)
+                .frame(width: size, height: size)
         }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var savedStatus: some View {
-        Label("Saved", systemImage: "checkmark")
-            .font(.footnote)
-            .foregroundStyle(TidePalette.foam)
-    }
-
-    private var checkInButton: some View {
-        Button(action: action) {
-            actionLabel(isFirstCheckIn ? "Start my first check-in" : "Check In", symbol: "plus")
-                .foregroundStyle(TidePalette.sea)
-                .background(TidePalette.foam, in: .capsule)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(isFirstCheckIn ? "Start my first check-in" : "Check in today"))
-        .accessibilityIdentifier(isFirstCheckIn ? "first-check-in" : "today-check-in")
-    }
-
-    private var editButton: some View {
-        Button(action: action) {
-            actionLabel("Edit", symbol: "pencil")
-                .foregroundStyle(TidePalette.foam)
-                .background { Capsule().strokeBorder(TidePalette.foam.opacity(0.28)) }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Edit today’s check-in")
-        .accessibilityIdentifier("today-check-in")
-    }
-
-    private func actionLabel(_ title: LocalizedStringKey, symbol: String) -> some View {
-        Label(title, systemImage: symbol)
-            .font(.subheadline.weight(.semibold))
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, TideSpacing.lg)
-            .padding(.vertical, TideSpacing.sm)
-            .frame(minHeight: TideSpacing.touchTarget)
-            .contentShape(.capsule)
-    }
-
-    private var cardBackground: some View {
-        let shape = RoundedRectangle(cornerRadius: TideSpacing.xl)
-        return shape.fill(TidePalette.sea.gradient)
-            .overlay {
-                shape.fill(RadialGradient(colors: [TidePalette.foam.opacity(0.17), .clear],
-                                          center: .topTrailing, startRadius: 0, endRadius: 320))
-            }
     }
 }
 
 #Preview("Today before check-in") {
     TodaySummary(day: .today, entry: nil, action: {})
         .frame(width: 350)
+        .background(TideBackdrop())
 }
 
 #Preview("Today after check-in in a narrow column") {
@@ -164,4 +157,5 @@ struct TodaySummary: View {
     let entry = CheckIn(day: day, mood: 4, energy: 4, irritability: 2, restedness: 3, sleep: 405, revision: 1)
     TodaySummary(day: day, entry: entry, action: {})
         .frame(width: 220)
+        .background(TideBackdrop())
 }

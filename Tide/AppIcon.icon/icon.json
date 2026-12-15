@@ -3,8 +3,8 @@
     {
       "value" : {
         "linear-gradient" : [
-          "srgb:0.09412,0.34510,0.31765,1.00000",
-          "srgb:0.02353,0.16078,0.16078,1.00000"
+          "srgb:0.80000,0.97700,0.94900,1.00000",
+          "srgb:0.93725,0.93200,0.98200,1.00000"
         ]
       }
     },
@@ -12,8 +12,8 @@
       "appearance" : "dark",
       "value" : {
         "linear-gradient" : [
-          "srgb:0.04314,0.21569,0.20392,1.00000",
-          "srgb:0.01569,0.09412,0.09804,1.00000"
+          "srgb:0.07451,0.23922,0.27843,1.00000",
+          "srgb:0.06275,0.09804,0.13725,1.00000"
         ]
       }
     }
@@ -31,12 +31,12 @@
       "name" : "Sea foam",
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.32
+        "opacity" : 0.10
       },
       "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.24
+        "value" : 0.12
       }
     },
     {
@@ -51,12 +51,12 @@
       "name" : "Swell",
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.28
+        "opacity" : 0.10
       },
       "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.36
+        "value" : 0.14
       }
     },
     {
@@ -71,12 +71,12 @@
       "name" : "Undertow",
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.22
+        "opacity" : 0.10
       },
       "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.42
+        "value" : 0.16
       }
     }
   ],

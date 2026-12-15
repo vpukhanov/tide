@@ -9,6 +9,7 @@ struct JournalTrendSeries {
     }
 
     let plots: [JournalMetricPlot]
+    let latestDay: TideDay?
     private let entriesByDay: [TideDay: CheckIn]
 
     var isEmpty: Bool { entriesByDay.isEmpty }
@@ -16,6 +17,7 @@ struct JournalTrendSeries {
     /// Entries are unique by day and ordered from oldest to newest.
     init(entries: [CheckIn], days: ClosedRange<TideDay>) {
         let entries = entries.filter { days.contains($0.day) }
+        latestDay = entries.last?.day
         entriesByDay = Dictionary(uniqueKeysWithValues: entries.map { ($0.day, $0) })
         plots = Metric.allCases.map { metric in
             var points: [Point] = []

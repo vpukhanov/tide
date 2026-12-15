@@ -40,7 +40,7 @@ struct CheckInHistoryMonthPicker: View {
         }
         .defaultScrollAnchor(.center, for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
-        .background(TidePalette.paper.ignoresSafeArea())
+        .background(TideBackdrop())
         .navigationTitle("Choose month")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

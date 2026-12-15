@@ -22,42 +22,34 @@ struct SleepInput: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.sm) {
-            MetricQuestionHeader(metric: .sleep)
-            Button {
-                showingDurationPicker = true
-            } label: {
-                HStack(spacing: TideSpacing.md) {
-                    VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                        Group {
-                            if let minutes {
-                                Text(Metric.duration(minutes))
-                            } else {
-                                Text("Enter Duration")
-                            }
+        Button {
+            showingDurationPicker = true
+        } label: {
+            VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                MetricQuestionHeader(metric: .sleep) {
+                    HStack(alignment: .firstTextBaseline, spacing: TideSpacing.xs) {
+                        if let minutes {
+                            Text(Metric.duration(minutes)).monospacedDigit()
+                        } else {
+                            Text("Enter Duration")
                         }
-                        .font(.subheadline.weight(.semibold))
-
-                        if wasImported {
-                            Text("From Apple Health")
-                                .font(.caption)
-                                .foregroundStyle(TidePalette.secondary)
-                        }
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .accessibilityHidden(true)
                     }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
-                        .accessibilityHidden(true)
                 }
-                .frame(minHeight: TideSpacing.touchTarget)
-                .foregroundStyle(TidePalette.accent)
-                .contentShape(.rect)
+                if wasImported {
+                    Text("From Apple Health")
+                        .font(.caption)
+                        .foregroundStyle(TidePalette.secondary)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("sleep-manual")
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: TideSpacing.touchTarget, alignment: .leading)
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("sleep-manual")
         .sheet(isPresented: $showingDurationPicker) {
             SleepDurationPicker(initialMinutes: minutes, apply: applyManualDuration)
             .presentationDetents([.medium, .large])

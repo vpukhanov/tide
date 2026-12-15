@@ -51,18 +51,29 @@ struct JournalView: View {
                                medications: MedicationTimeline(entries: entries),
                                checkIn: checkIn, openCheckIn: openCheckIn, confirmDeletion: confirmDeletion,
                                chooseHistoryMonth: chooseHistoryMonth,
-                               visibleMetrics: visibleMetrics,
+                               visibleMetrics: $visibleMetrics,
                                cursor: cursor, period: $period)
             }
         }
-        .background(TidePalette.paper.ignoresSafeArea())
-        .navigationTitle("Journal")
+        .background { TideBackdrop() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                metricsMenu
+            ToolbarItem(placement: .topBarLeading) {
+                Label {
+                    Text(verbatim: "Tide")
+                        .foregroundStyle(TidePalette.ink)
+                } icon: {
+                    Image(systemName: "water.waves")
+                        .foregroundStyle(TidePalette.accent.gradient)
+                }
+                .labelStyle(.titleAndIcon)
+                .font(.title2.bold())
+                .fixedSize()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Tide Journal")
+                .accessibilityAddTraits(.isHeader)
             }
-            .hidden(entries.isEmpty)
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Settings", systemImage: "gearshape", action: openSettings)
             }
@@ -96,24 +107,22 @@ struct JournalView: View {
             deletionFailed = true
         }
     }
+}
 
-    private var metricsMenu: some View {
-        Menu("Metrics", systemImage: "line.3.horizontal.decrease") {
-            ForEach(Metric.allCases) { metric in
-                Toggle(metric.title, isOn: Binding(
-                    get: { visibleMetrics.contains(metric) },
-                    set: { isVisible in
-                        if isVisible {
-                            visibleMetrics.insert(metric)
-                        } else {
-                            visibleMetrics.remove(metric)
-                        }
-                    }
-                ))
-                .menuActionDismissBehavior(.disabled)
-            }
-        }
-        .accessibilityIdentifier("trend-metrics")
+#Preview("Before today's check-in") {
+    let date = TideDay.calendar.date(from: DateComponents(year: 2026, month: 11, day: 27))!
+    let today = TideDay(date, in: .gmt)
+    let levels = [3, 3, 4, 3, 2, 2, 3, 4, 4, 5, 4, 3, 4, 5, 4]
+    let entries = levels.enumerated().map { index, mood in
+        CheckIn(day: today.adding(index - levels.count), mood: mood, energy: max(1, mood - index % 2),
+                irritability: 6 - mood, restedness: min(mood, 4), sleep: 405 + index % 6 * 15,
+                medications: index == 5 ? [] : nil, revision: 1)
     }
-
+    NavigationStack {
+        JournalView(entries: entries, today: today, todayEntry: nil,
+                    insights: JournalInsights(entries: entries, today: today, highlightedID: nil),
+                    cursor: JournalDaySelection(), checkIn: {}, openCheckIn: { _ in },
+                    deleteCheckIn: { _, _ in }, chooseHistoryMonth: {}, openSettings: {})
+    }
+    .tint(TidePalette.accent)
 }

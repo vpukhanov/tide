@@ -3,27 +3,49 @@ import TideShared
 
 struct TrendsSection: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let entries: [CheckIn]
     let medications: MedicationTimeline
     let today: TideDay
-    let viewportHeight: CGFloat
-    let visibleMetrics: Set<Metric>
+    @Binding var visibleMetrics: Set<Metric>
     let cursor: JournalDaySelection
     @Binding var period: JournalTrendPeriod
 
-    @State private var controlsHeight: CGFloat = 0
-
     var body: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.md) {
-            VStack(alignment: .leading, spacing: TideSpacing.md) {
-                TideSectionTitle("Trends")
-                dateRangeControl
-            }
-            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
-                controlsHeight = height
+        VStack(alignment: .leading, spacing: TideSpacing.sm) {
+            ViewThatFits(in: .horizontal) {
+                if !typeSize.isAccessibilitySize {
+                    HStack(spacing: TideSpacing.sm) {
+                        TideSectionTitle("Trends").fixedSize()
+                        Spacer(minLength: 0)
+                        periodPicker.pickerStyle(.segmented)
+                            .frame(minWidth: 204, maxWidth: 260, minHeight: TideSpacing.touchTarget)
+                        metricsMenu
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack {
+                            TideSectionTitle("Trends")
+                            Spacer()
+                            metricsMenu
+                        }
+                        periodPicker.pickerStyle(.segmented)
+                            .frame(minWidth: 250, minHeight: TideSpacing.touchTarget)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        TideSectionTitle("Trends")
+                        Spacer()
+                        metricsMenu
+                    }
+                    periodPicker.pickerStyle(.menu)
+                        .labelsHidden()
+                        .frame(minHeight: TideSpacing.touchTarget)
+                }
             }
             trendContent
+                .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: visibleMetrics)
         }
     }
 
@@ -38,34 +60,41 @@ struct TrendsSection: View {
             trendStatus("Choose a metric to plot.")
         } else {
             TrendCharts(series: series, dates: JournalChartDates(days: range), visibleMetrics: visibleMetrics,
-                        medications: medications, markers: markers, cursor: cursor,
-                        viewportHeight: viewportHeight, controlsHeight: controlsHeight)
+                        medications: medications, markers: markers, cursor: cursor)
         }
-    }
-
-    private var dateRangeControl: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                dateRangeMenu
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    periodPicker.pickerStyle(.segmented)
-                        .frame(minWidth: 180, minHeight: TideSpacing.touchTarget)
-                    dateRangeMenu
-                }
-            }
-        }
-    }
-
-    private var dateRangeMenu: some View {
-        periodPicker.pickerStyle(.menu)
-            .frame(minHeight: TideSpacing.touchTarget)
     }
 
     private var periodPicker: some View {
         Picker("Chart date range", selection: $period) {
             ForEach(JournalTrendPeriod.allCases) { Text($0.title).tag($0) }
         }
+    }
+
+    private var metricsMenu: some View {
+        Menu {
+            ForEach(Metric.allCases) { metric in
+                Toggle(metric.title, isOn: Binding(
+                    get: { visibleMetrics.contains(metric) },
+                    set: { isVisible in
+                        if isVisible {
+                            visibleMetrics.insert(metric)
+                        } else {
+                            visibleMetrics.remove(metric)
+                        }
+                    }
+                ))
+                .menuActionDismissBehavior(.disabled)
+            }
+        } label: {
+            let all = visibleMetrics.count == Metric.allCases.count
+            Label("Metrics", systemImage: all ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                .labelStyle(.iconOnly)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(TidePalette.accent)
+                .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
+                .contentShape(.rect)
+        }
+        .accessibilityIdentifier("trend-metrics")
     }
 
     private func trendStatus(_ text: LocalizedStringKey) -> some View {
@@ -77,6 +106,9 @@ struct TrendsSection: View {
 
 private struct TrendCharts: View {
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .caption2) private var axisLabelWidth = 26.0
+    @State private var inspectedMetric: Metric?
 
     let series: JournalTrendSeries
     let dates: JournalChartDates
@@ -84,56 +116,93 @@ private struct TrendCharts: View {
     let medications: MedicationTimeline
     let markers: [MedicationChange]
     let cursor: JournalDaySelection
-    let viewportHeight: CGFloat
-    let controlsHeight: CGFloat
 
-    @State private var chartStackHeight: CGFloat = 0
+    private var readoutDay: TideDay {
+        cursor.selectedDay ?? series.latestDay ?? dates.days.upperBound
+    }
 
     var body: some View {
-        let selectedDay = cursor.selectedDay
-        let selectedEntry = selectedDay.flatMap { series[$0] }
-        let medicationEvent = selectedDay.flatMap { medications.event(on: $0) }
         let plots = series.plots.filter { visibleMetrics.contains($0.metric) }
-        if viewportHeight > 0, controlsHeight + TideSpacing.md + chartStackHeight > viewportHeight {
-            chartDates.accessibilityHidden(true)
-        }
-        VStack(alignment: .leading, spacing: TideSpacing.md) {
-            if !markers.isEmpty, !plots.contains(where: { !$0.points.isEmpty }) {
-                MetricChart(plot: nil, dates: dates, selectedDay: selectedDay, selectedEntry: selectedEntry,
-                            medicationEvent: medicationEvent, medicationMarkers: markers, selectDay: cursor.select)
-            } else {
-                ForEach(plots) { plot in
-                    MetricChart(plot: plot, dates: dates, selectedDay: selectedDay, selectedEntry: selectedEntry,
-                                medicationEvent: medicationEvent, medicationMarkers: plot.id == plots.last?.id ? markers : [],
-                                selectDay: cursor.select)
-                }
+        let medicationOnly = !markers.isEmpty && plots.allSatisfy { $0.points.isEmpty }
+        ViewThatFits(in: .horizontal) {
+            if !typeSize.isAccessibilitySize {
+                grid(plots: plots, medicationOnly: medicationOnly, stacked: false)
             }
-            chartDates
-        }
-        .onGeometryChange(for: CGFloat?.self) { geometry in
-            selectedDay == nil ? geometry.size.height : nil
-        } action: { height in
-            if let height { chartStackHeight = height }
+            grid(plots: plots, medicationOnly: medicationOnly, stacked: true)
         }
     }
 
-    private var chartDates: some View {
+    // A shared first column keeps every day aligned, even with longer translated titles.
+    private func grid(plots: [JournalMetricPlot], medicationOnly: Bool, stacked: Bool) -> some View {
+        // The first plot's callout occupies the range line. Keep its space while scrubbing.
+        let inspectingFirst = cursor.selectedDay != nil && (medicationOnly || inspectedMetric == plots.first?.metric)
+        return Grid(alignment: .leading, horizontalSpacing: TideSpacing.sm, verticalSpacing: TideSpacing.md) {
+            if stacked {
+                VStack(alignment: .leading, spacing: TideSpacing.xs) {
+                    focusLabel
+                    range.opacity(inspectingFirst ? 0 : 1)
+                }
+            } else {
+                GridRow {
+                    focusLabel.gridCellUnsizedAxes(.horizontal)
+                    range
+                        .opacity(inspectingFirst ? 0 : 1)
+                        .padding(.trailing, medicationOnly ? 0 : axisLabelWidth)
+                }
+            }
+            if medicationOnly {
+                row(nil, showMarkers: true, stacked: stacked)
+            } else {
+                ForEach(plots) { plot in
+                    row(plot, showMarkers: plot.id == plots.last?.id, stacked: stacked)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func row(_ plot: JournalMetricPlot?, showMarkers: Bool, stacked: Bool) -> some View {
+        let selectedDay = cursor.selectedDay
+        let selectedEntry = series[readoutDay]
+        let chart = MetricChart(plot: plot, dates: dates, selectedDay: selectedDay,
+                                selectedEntry: selectedEntry,
+                                medicationEvent: selectedDay.flatMap { medications.event(on: $0) },
+                                medicationMarkers: showMarkers ? markers : [], stacked: stacked,
+                                axisLabelWidth: axisLabelWidth) { day in
+            inspectedMetric = day == nil ? nil : plot?.metric
+            cursor.select(day)
+        }
+        if stacked {
+            chart
+        } else {
+            GridRow {
+                MetricChartHeading(metric: plot?.metric, entry: selectedEntry,
+                                   isInspecting: selectedDay != nil, stacked: false)
+                chart.frame(minWidth: 166, idealWidth: 166, maxWidth: .infinity)
+            }
+        }
+    }
+
+    private var dateStyle: Date.FormatStyle {
         let days = dates.days
         let style: Date.FormatStyle = days.lowerBound.year == days.upperBound.year
             ? .dateTime.month(.abbreviated).day()
             : .dateTime.month(.abbreviated).day().year()
-        let start = days.lowerBound.formatted(style.locale(locale))
-        let end = days.upperBound.formatted(style.locale(locale))
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: TideSpacing.sm) {
-                Text(start).fixedSize()
-                Spacer(minLength: 0)
-                Text(end).fixedSize()
-            }
-            VStack(alignment: .leading, spacing: TideSpacing.xs) {
-                Text(start)
-                Text(end)
-            }
+        return style.locale(locale)
+    }
+
+    private var focusLabel: some View {
+        let label = readoutDay == dates.days.upperBound ? Text("Today") : Text(readoutDay.formatted(dateStyle))
+        return label.font(.caption.weight(.semibold)).foregroundStyle(TidePalette.accent)
+    }
+
+    private var range: some View {
+        let days = dates.days
+        return HStack(spacing: TideSpacing.xs) {
+            Text(days.lowerBound.formatted(dateStyle))
+            Spacer(minLength: 0)
+            Text(days.upperBound.formatted(dateStyle))
         }
         .font(.caption)
         .foregroundStyle(TidePalette.secondary)

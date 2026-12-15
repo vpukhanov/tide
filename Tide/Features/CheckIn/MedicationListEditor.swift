@@ -26,33 +26,46 @@ struct MedicationListEditor: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: TideSpacing.lg) {
+            List {
+                Group {
                     instructions
 
+                    if rows.isEmpty {
+                        Text("No daily medications")
+                            .font(.subheadline)
+                            .foregroundStyle(TidePalette.secondary)
+                    }
                     ForEach($rows.enumerated(), id: \.element.wrappedValue.id) { index, row in
-                        if index > 0 { TideDivider() }
                         medicationFields(row, index: index)
+                            .swipeActions {
+                                removeButton(row.wrappedValue, index: index)
+                            }
+                            .contextMenu {
+                                removeButton(row.wrappedValue, index: index)
+                            }
                     }
 
                     addButton
+                        .listRowSeparator(.hidden, edges: .bottom)
                 }
-                .padding(.horizontal, TideSpacing.gutter)
-                .padding(.vertical, TideSpacing.lg)
-                .frame(maxWidth: TideSpacing.formWidth, alignment: .leading)
-                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+                .listRowSeparatorTint(TidePalette.stroke)
+                .listRowInsets(EdgeInsets(top: TideSpacing.sm, leading: TideSpacing.lg,
+                                          bottom: TideSpacing.sm, trailing: TideSpacing.lg))
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .background(TidePalette.paper.ignoresSafeArea())
+            .background { TideBackdrop() }
             .navigationTitle("Medication list")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark", action: dismiss.callAsFunction)
                         .accessibilityIdentifier("medication-cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: complete)
+                    Button("Done", systemImage: "checkmark", action: complete)
                         .disabled(completedList == nil)
                         .accessibilityIdentifier("medication-done")
                 }
@@ -65,7 +78,7 @@ struct MedicationListEditor: View {
     private var instructions: some View {
         VStack(alignment: .leading, spacing: TideSpacing.xs) {
             Text("Starting \(day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale)))")
-                .font(.subheadline.weight(.semibold))
+                .font(.headline)
                 .foregroundStyle(TidePalette.ink)
             Text("Enter the total amount of each medication you take in a day.")
                 .font(.subheadline)
@@ -79,7 +92,7 @@ struct MedicationListEditor: View {
             rows.append(row)
             focusedField = .name(row.id)
         } label: {
-            Label("Add medication", systemImage: "plus")
+            Label("Add medication", systemImage: "plus.circle.fill")
                 .frame(minHeight: TideSpacing.touchTarget)
                 .contentShape(.rect)
         }
@@ -87,6 +100,14 @@ struct MedicationListEditor: View {
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(TidePalette.accent)
         .accessibilityIdentifier("medication-add")
+    }
+
+    private func removeButton(_ row: Row, index: Int) -> some View {
+        Button("Remove", systemImage: "trash", role: .destructive) {
+            rows.removeAll { $0.id == row.id }
+        }
+        .accessibilityLabel(row.name.isEmpty ? Text("Remove medication") : Text("Remove \(row.name)"))
+        .accessibilityIdentifier("medication-remove-\(index)")
     }
 
     private var completedList: [Medication]? {
@@ -99,41 +120,31 @@ struct MedicationListEditor: View {
         let id = row.wrappedValue.id
         let doseLayout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TideSpacing.sm))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: TideSpacing.xl))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: TideSpacing.lg))
 
         return VStack(alignment: .leading, spacing: TideSpacing.xs) {
-            HStack(spacing: TideSpacing.sm) {
-                TextField("Medication name", text: row.name)
-                    .font(.body.weight(.semibold))
-                    .autocorrectionDisabled()
-                    .focused($focusedField, equals: .name(id))
-                    .onSubmit { focusedField = .amount(id) }
-                    .frame(minHeight: TideSpacing.touchTarget)
-                    .accessibilityIdentifier("medication-name-\(index)")
-
-                Button(role: .destructive) {
-                    rows.removeAll { $0.id == id }
-                } label: {
-                    Image(systemName: "minus.circle")
-                        .font(.body)
-                        .foregroundStyle(.red)
-                        .frame(minWidth: TideSpacing.touchTarget, minHeight: TideSpacing.touchTarget)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(row.wrappedValue.name.isEmpty ? Text("Remove medication") : Text("Remove \(row.wrappedValue.name)"))
-                .accessibilityIdentifier("medication-remove-\(index)")
-            }
+            TextField("Medication name", text: row.name,
+                      prompt: Text("Medication name").foregroundStyle(TidePalette.secondary))
+                .font(.body.weight(.semibold))
+                .autocorrectionDisabled()
+                .focused($focusedField, equals: .name(id))
+                .submitLabel(.next)
+                .onSubmit { focusedField = .amount(id) }
+                .frame(minHeight: TideSpacing.touchTarget)
+                .accessibilityIdentifier("medication-name-\(index)")
 
             doseLayout {
                 doseField("Total per day") {
-                    TextField("Total per day", text: row.amount, prompt: Text("Amount"))
+                    TextField("Total per day", text: row.amount,
+                              prompt: Text("Amount").foregroundStyle(TidePalette.secondary))
+                        .monospacedDigit()
                         .keyboardType(.decimalPad)
                         .focused($focusedField, equals: .amount(id))
                         .accessibilityIdentifier("medication-amount-\(index)")
                 }
                 doseField("Unit") {
-                    TextField("Unit", text: row.unit, prompt: Text("Unit (e.g. mg)"))
+                    TextField("Unit", text: row.unit,
+                              prompt: Text("Unit (e.g. mg)").foregroundStyle(TidePalette.secondary))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("medication-unit-\(index)")

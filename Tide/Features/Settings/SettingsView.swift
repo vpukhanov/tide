@@ -3,6 +3,7 @@ import TideShared
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let health: any CheckInHealthAccess
     let reminder: DailyReminder
@@ -13,28 +14,33 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: TideSpacing.xl) {
+            VStack(alignment: .leading, spacing: TideSpacing.lg + TideSpacing.xs) {
                 ReminderSettingsSection(reminder: reminder)
                 if health.isAvailable {
                     AppleHealthSettingsSection(health: health)
                 }
                 exportSection
             }
-            .padding(TideSpacing.gutter)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: reminder.isEnabled)
+            .padding(.horizontal, TideSpacing.lg)
+            .padding(.top, TideSpacing.md)
+            .padding(.bottom, TideSpacing.xl)
             .frame(maxWidth: TideSpacing.formWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .background(TidePalette.paper.ignoresSafeArea())
+        .scrollBounceBehavior(.basedOnSize)
+        .background { TideBackdrop() }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done", systemImage: "checkmark") { dismiss() }
+            }
         }
     }
 
     private var exportSection: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.md) {
-            TideSectionTitle("Export")
+        SettingsSection("Export", systemImage: "doc.text.fill", tint: TidePalette.accent) {
             if store.loadFailed {
                 exportStatus("Tide couldn’t open your saved check-ins.")
             } else if let first = store.entries.first?.day, let last = store.entries.last?.day {
@@ -53,17 +59,34 @@ struct SettingsView: View {
         let end = min(max(exportEnd ?? last, start), last)
         let csv = JournalCSV(entries: store.entries, days: start...end)
 
-        DatePicker("From", selection: exportDate($exportStart, defaultDay: first, in: first...end),
-                   in: first.chartDate...end.chartDate, displayedComponents: .date)
+        let from = DatePicker("From", selection: exportDate($exportStart, defaultDay: first, in: first...end),
+                              in: first.chartDate...end.chartDate, displayedComponents: .date)
+        let to = DatePicker("To", selection: exportDate($exportEnd, defaultDay: last, in: start...last),
+                            in: start.chartDate...last.chartDate, displayedComponents: .date)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TideSpacing.md) {
+                from.fixedSize()
+                Spacer(minLength: 0)
+                to.fixedSize()
+            }
             .frame(minHeight: TideSpacing.touchTarget)
+            VStack(spacing: TideSpacing.xs) {
+                from.frame(minHeight: TideSpacing.touchTarget)
+                TideDivider()
+                to.frame(minHeight: TideSpacing.touchTarget)
+            }
+        }
+        .datePickerStyle(.compact)
+        .foregroundStyle(TidePalette.ink)
         TideDivider()
-        DatePicker("To", selection: exportDate($exportEnd, defaultDay: last, in: start...last),
-                   in: start.chartDate...last.chartDate, displayedComponents: .date)
-            .frame(minHeight: TideSpacing.touchTarget)
-        TideDivider()
-        ShareLink("Export Journal as CSV", item: csv, preview: SharePreview("Tide Journal"))
-            .frame(minHeight: TideSpacing.touchTarget)
-            .disabled(csv.entries.isEmpty)
+        ShareLink(item: csv, preview: SharePreview("Tide Journal")) {
+            Label("Export Journal as CSV", systemImage: "square.and.arrow.up")
+                .font(.body.weight(.medium))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: TideSpacing.touchTarget, alignment: .leading)
+                .contentShape(.rect)
+        }
+        .disabled(csv.entries.isEmpty)
         if csv.entries.isEmpty {
             exportStatus("No check-ins in this range.")
         }
@@ -85,6 +108,35 @@ struct SettingsView: View {
     }
 }
 
+struct SettingsSection<Content: View>: View {
+    private let title: LocalizedStringKey
+    private let systemImage: String
+    private let tint: Color
+    private let content: Content
+
+    init(_ title: LocalizedStringKey, systemImage: String, tint: Color, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.systemImage = systemImage
+        self.tint = tint
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TideSpacing.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: TideSpacing.sm) {
+                Image(systemName: systemImage)
+                    .font(.headline)
+                    .foregroundStyle(tint)
+                    .accessibilityHidden(true)
+                TideSectionTitle(title)
+            }
+            .padding(.bottom, TideSpacing.xs)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 struct SettingsLabel: View {
     private let title: LocalizedStringKey
     private let detail: LocalizedStringKey
@@ -100,7 +152,7 @@ struct SettingsLabel: View {
                 .font(.body.weight(.medium))
                 .foregroundStyle(TidePalette.ink)
             Text(detail)
-                .font(.subheadline)
+                .font(.footnote)
                 .foregroundStyle(TidePalette.secondary)
         }
         .fixedSize(horizontal: false, vertical: true)

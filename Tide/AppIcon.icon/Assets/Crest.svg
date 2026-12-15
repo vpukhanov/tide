@@ -1,20 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="foam" x1="187" y1="519" x2="769" y2="253" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#71C9AE"/>
-      <stop offset=".52" stop-color="#A7E8CB"/>
-      <stop offset="1" stop-color="#E8F5D4"/>
+    <linearGradient id="tideCrest" x1="195" y1="425" x2="811" y2="217" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#078F9D"/>
+      <stop offset=".53" stop-color="#11C3AD"/>
+      <stop offset="1" stop-color="#6EE4BC"/>
     </linearGradient>
   </defs>
-  <path fill="url(#foam)" d="
-    M 167 465
-    C 252 539 362 532 454 460
-    C 543 391 570 288 669 240
-    C 725 213 786 209 845 225
-    C 858 229 858 245 843 247
-    C 759 256 709 306 663 366
-    C 595 455 552 521 461 555
-    C 357 594 239 570 157 491
-    C 143 478 153 454 167 465
-    Z"/>
+  <path fill="url(#tideCrest)" d="
+    M 147 286
+    C 164 256 195 253 224 268
+    C 317 317 390 316 475 262
+    C 600 182 742 162 859 262
+    C 884 283 887 316 867 341
+    C 848 365 815 367 785 352
+    C 691 305 620 304 535 358
+    C 405 441 270 454 159 361
+    C 139 344 132 312 147 286 Z"/>
 </svg>

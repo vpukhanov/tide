@@ -8,7 +8,7 @@ struct TideSectionTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.system(.title2, design: .serif))
+            .font(.title3.bold())
             .foregroundStyle(TidePalette.ink)
             .accessibilityAddTraits(.isHeader)
     }

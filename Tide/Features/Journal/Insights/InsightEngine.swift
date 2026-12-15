@@ -16,8 +16,9 @@ enum InsightEngine {
             Comparison(metric: metric, earlier: earlier, recent: recent, through: day)
         }
         let comparisonsByMetric = Dictionary(uniqueKeysWithValues: comparisons.map { ($0.metric, $0) })
-        func observation(_ id: String, _ title: LocalizedStringResource, _ summary: LocalizedStringResource) -> TideInsight {
-            TideInsight(id: id, title: title, summary: summary,
+        func observation(_ id: String, _ metrics: [Metric], _ title: LocalizedStringResource,
+                         _ summary: LocalizedStringResource) -> TideInsight {
+            TideInsight(id: id, metrics: metrics, title: title, summary: summary,
                         comparisonDays: earlierDays.lowerBound...recentDays.upperBound)
         }
 
@@ -30,14 +31,14 @@ enum InsightEngine {
         if let sleep, let energy, sleep.direction == .lower, energy.direction == .higher,
            showsTogether(.sleep, .energy, in: recent, through: day,
                          matching: { sleep.matches($0) && energy.matches($0) }) {
-            findings.append(observation("sleep-energy", "Shorter sleep, more energy",
+            findings.append(observation("sleep-energy", [.sleep, .energy], "Shorter sleep, more energy",
                                         "Shorter sleep and higher energy often appeared on the same check-ins."))
             paired.formUnion([.sleep, .energy])
         }
         if let mood, let energy, mood.direction == .lower, energy.direction == .lower,
            showsTogether(.mood, .energy, in: recent, through: day,
                          matching: { mood.matches($0) && energy.matches($0) }) {
-            findings.append(observation("mood-energy", "Lower mood, less energy",
+            findings.append(observation("mood-energy", [.mood, .energy], "Lower mood, less energy",
                                         "Less pleasant mood and lower energy often appeared on the same check-ins."))
             paired.formUnion([.mood, .energy])
         }
@@ -47,7 +48,7 @@ enum InsightEngine {
                              guard let restedness = entry.restedness else { return false }
                              return sleep.matches(entry) && restedness >= 3
                          }) {
-            findings.append(observation("sleep-restedness", "Shorter sleep, still rested",
+            findings.append(observation("sleep-restedness", [.sleep, .restedness], "Shorter sleep, still rested",
                                         "You often felt mostly or completely rested on days when you recorded shorter sleep."))
             paired.formUnion([.sleep, .restedness])
         }
@@ -66,7 +67,7 @@ enum InsightEngine {
             case (.sleep, .higher): "Longer sleep"
             case (.sleep, .lower): "Shorter sleep"
             }
-            findings.append(observation("\(metric.rawValue)-\(direction)", title,
+            findings.append(observation("\(metric.rawValue)-\(direction)", [metric], title,
                                         "The change appeared in both weeks of the recent period."))
         }
 
@@ -74,7 +75,7 @@ enum InsightEngine {
         if let energy, energy.earlierCount >= 8,
            energy.spreadAfter >= energy.spreadBefore + 1.5,
            energy.recentHalves.allSatisfy({ $0.count >= 4 && middleSpread($0) >= energy.spreadBefore + 1 }) {
-            findings.append(observation("energy-variability", "More variation in energy",
+            findings.append(observation("energy-variability", [.energy], "More variation in energy",
                                         "Your middle half of recorded energy levels covered a wider range in both recent weeks."))
         }
         return findings

@@ -14,8 +14,7 @@ struct AppleHealthSettingsSection: View {
     @State private var permissionMessage: LocalizedStringResource?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.md) {
-            TideSectionTitle("Apple Health")
+        SettingsSection("Apple Health", systemImage: "heart.fill", tint: Metric.irritability.color) {
             Toggle(isOn: Binding(get: { importSleep }, set: changeSleepPreference)) {
                 SettingsLabel("Import Sleep", detail: "Fill in sleep when you open a new check-in.")
             }
@@ -23,7 +22,11 @@ struct AppleHealthSettingsSection: View {
             Toggle(isOn: Binding(get: { shareMood }, set: changeMoodPreference)) {
                 SettingsLabel("Share Daily Mood", detail: "Share your mood with Apple Health when it’s included in a check-in.")
             }
-            if permissionRequest != nil { ProgressView("Requesting access…") }
+            if permissionRequest != nil {
+                ProgressView("Requesting access…")
+                    .font(.footnote)
+                    .controlSize(.small)
+            }
             if let permissionMessage {
                 Text(permissionMessage)
                     .font(.subheadline)

@@ -20,8 +20,7 @@ struct ReminderSettingsSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TideSpacing.md) {
-            TideSectionTitle("Reminders")
+        SettingsSection("Reminders", systemImage: "bell.fill", tint: Metric.energy.color) {
             Toggle(isOn: Binding(get: { reminder.isEnabled }, set: reminder.setEnabled)) {
                 SettingsLabel("Daily Reminder", detail: "Get a reminder if you haven’t checked in that day.")
             }
@@ -34,6 +33,7 @@ struct ReminderSettingsSection: View {
                         .foregroundStyle(TidePalette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .datePickerStyle(.compact)
                 .frame(minHeight: TideSpacing.touchTarget)
                 .environment(\.timeZone, .gmt)
                 TideDivider()
@@ -42,17 +42,29 @@ struct ReminderSettingsSection: View {
                                   detail: "Let your daily check-in reminder come through during Do Not Disturb or other Focus modes.")
                 }
                 if reminder.status == .needsPermission {
-                    Text("Allow notifications for Tide in Settings to receive your reminder.")
-                        .font(.subheadline)
-                        .foregroundStyle(TidePalette.secondary)
-                    Button("Open Notification Settings", action: openNotificationSettings)
+                    reminderNotice("Allow notifications for Tide in Settings to receive your reminder.",
+                                   actionTitle: "Open Notification Settings", action: openNotificationSettings)
                 } else if reminder.status == .failed {
-                    Text("Tide couldn’t schedule your reminder.")
-                        .font(.subheadline)
-                        .foregroundStyle(TidePalette.secondary)
-                    Button("Try Again", action: reminder.requestPermission)
+                    reminderNotice("Tide couldn’t schedule your reminder.", actionTitle: "Try Again",
+                                   action: reminder.requestPermission)
                         .disabled(reminder.isRequestingPermission)
                 }
+            }
+        }
+    }
+
+    private func reminderNotice(_ message: LocalizedStringKey, actionTitle: LocalizedStringKey,
+                                action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(message)
+                .font(.subheadline)
+                .foregroundStyle(TidePalette.secondary)
+            Button(action: action) {
+                Text(actionTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .frame(minHeight: TideSpacing.touchTarget)
+                    .contentShape(.rect)
             }
         }
     }

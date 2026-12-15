@@ -986,6 +986,7 @@
       }
     },
     "OK" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1379,16 +1380,6 @@
         }
       }
     },
-    "Tide Journal" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дневник Tide"
-          }
-        }
-      }
-    },
     "Tide couldn’t open your saved check-ins." : {
       "localizations" : {
         "ru" : {
@@ -1415,6 +1406,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tide не удалось запланировать напоминание."
+          }
+        }
+      }
+    },
+    "Tide Journal" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневник Tide"
           }
         }
       }

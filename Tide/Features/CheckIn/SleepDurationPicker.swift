@@ -36,26 +36,28 @@ struct SleepDurationPicker: View {
                     .disabled(hours == validHours.upperBound)
                 }
                 .pickerStyle(.wheel)
-                .padding(.horizontal, TideSpacing.gutter)
+                .padding(.horizontal, TideSpacing.lg)
                 .frame(maxWidth: TideSpacing.formWidth)
                 .frame(maxWidth: .infinity)
+                if canClear {
+                    Button("Clear") {
+                        apply(nil)
+                        dismiss()
+                    }
+                    .frame(minHeight: TideSpacing.touchTarget)
+                }
             }
             .defaultScrollAnchor(.center, for: .alignment)
             .scrollBounceBehavior(.basedOnSize)
-            .background(TidePalette.paper.ignoresSafeArea())
+            .background { TideBackdrop() }
             .navigationTitle("Sleep duration")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if canClear {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Clear") {
-                            apply(nil)
-                            dismiss()
-                        }
-                    }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", systemImage: "xmark", action: dismiss.callAsFunction)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button("Done", systemImage: "checkmark") {
                         apply(hours * 60 + minutes)
                         dismiss()
                     }
@@ -63,6 +65,7 @@ struct SleepDurationPicker: View {
                 }
             }
         }
+        .tint(TidePalette.accent)
         .onChange(of: hours) { _, value in
             if value == validHours.upperBound { minutes = 0 }
         }
