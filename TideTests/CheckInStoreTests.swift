@@ -100,6 +100,41 @@ struct CheckInStoreTests {
         }
     }
 
+    @Test func prefilledChangesRequireConfirmationAgainstTheLatestSavedAnswers() throws {
+        try withStoreURL { url in
+            let container = try container(at: url)
+            let store = CheckInStore(makeContainer: { container })
+            let first = makeCheckInDraft(answers: CheckInAnswers(energy: 4))
+            let saved = try store.save(first, on: today, today: today).entry
+            let draft = CheckInDraft(saved, prefill: CheckInAnswers(energy: 2, sleep: 440))
+            var reminders = 0
+            let workflow = CheckInWorkflow(store: store, didSaveCheckIn: { _ in reminders += 1 })
+
+            let initial = try #require(throws: CheckInDraft.Replacement.self) {
+                try workflow.save(draft, on: today, today: today, shareMood: false)
+            }
+            #expect(initial.metrics == [.energy])
+            #expect(initial.saved == saved.answers)
+            #expect(self.store(at: url)[today] == saved)
+
+            let imported = CheckIn(day: today, mood: 4, energy: 1, sleep: 460, revision: saved.revision + 1)
+            let context = ModelContext(container)
+            context.insert(try CheckInRecord(imported))
+            try context.save()
+            let changed = try #require(throws: CheckInDraft.Replacement.self) {
+                try workflow.save(draft.confirming(initial), on: today, today: today, shareMood: false)
+            }
+            #expect(changed.metrics == [.energy, .sleep])
+            #expect(changed.saved == imported.answers)
+            #expect(self.store(at: url)[today] == imported)
+            #expect(reminders == 0)
+
+            let result = try workflow.save(draft.confirming(changed), on: today, today: today, shareMood: false)
+            #expect(result.entry.answers == CheckInAnswers(mood: 4, energy: 2, sleep: 440))
+            #expect(reminders == 1)
+        }
+    }
+
     @Test(arguments: [false, true])
     func savingAnUnchangedDraftKeepsThePersistedRevision(afterSync: Bool) throws {
         try withStoreURL { url in

@@ -1,6 +1,48 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Did I check in today in ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Did I check in today in ${applicationName}",
+              "Check my check-in status in ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Есть ли у меня чек-ин за сегодня в ${applicationName}",
+              "Проверь статус чек-ина в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Open a check-in by date in ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open a check-in by date in ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Открой чек-ин по дате в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Open my check-in in ${applicationName}" : {
       "localizations" : {
         "en" : {
@@ -18,6 +60,50 @@
             "values" : [
               "Открой мой чек-ин в ${applicationName}",
               "Сделай чек-ин в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Open yesterday’s check-in in ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open yesterday’s check-in in ${applicationName}",
+              "Check in for yesterday with ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Открой вчерашний чек-ин в ${applicationName}",
+              "Сделай чек-ин за вчера в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Show my recent trend in ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Show my recent trend in ${applicationName}",
+              "Show my ${metric} trend in ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Покажи динамику в ${applicationName}",
+              "Покажи динамику показателя ${metric} в ${applicationName}"
             ]
           }
         }

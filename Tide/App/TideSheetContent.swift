@@ -16,10 +16,10 @@ struct TideSheetContent: View {
     var body: some View {
         NavigationStack {
             switch destination {
-            case .editor(let day):
+            case .editor(let day, let prefill):
                 let previousMedications = store.entries.last { $0.day < day && $0.medications != nil }?.medications
                 CheckInEditor(day: day, entry: store[day], previousMedications: previousMedications,
-                              health: health) { draft in
+                              health: health, prefill: prefill, cancelsReminder: hasReminder(on: day)) { draft in
                     try save(draft, day)
                 } delete: {
                     try delete(day)
@@ -46,5 +46,14 @@ struct TideSheetContent: View {
         }
         .tint(TidePalette.accent)
         .presentationDetents(destination == .historyMonth ? [.medium, .large] : [.large])
+    }
+
+    private func hasReminder(on day: TideDay) -> Bool {
+        guard day == today, store[day] == nil, reminder.isEnabled, reminder.status == .ready else { return false }
+        let now = Date.now
+        let calendar = Calendar.current
+        guard let time = calendar.date(bySettingHour: reminder.minuteOfDay / 60, minute: reminder.minuteOfDay % 60,
+                                       second: 0, of: now) else { return false }
+        return calendar.isDate(time, inSameDayAs: now) && time > now
     }
 }

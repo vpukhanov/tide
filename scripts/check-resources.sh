@@ -25,4 +25,17 @@ if ! jq --exit-status --slurp --arg description "Open today's check-in in Tide."
     exit 1
 fi
 
+# Every spoken phrase needs the app name. Keep parameterized phrases usable in both languages.
+if ! jq --exit-status '
+    def tokens: [scan("[$][{][^}]+[}]")] | sort;
+    def phrases: .state == "translated" and (.values | length > 0 and all(.[]; contains("${applicationName}")));
+    .strings | length > 0 and all(.[];
+        .localizations.en.stringSet as $en | .localizations.ru.stringSet as $ru
+        | ($en | phrases) and ($ru | phrases)
+          and (($en.values | map(tokens) | unique) == ($ru.values | map(tokens) | unique)))
+' Tide/AppShortcuts.xcstrings >/dev/null; then
+    printf '%s\n' 'Shortcut phrases must include the app name and use matching English and Russian parameters.' >&2
+    exit 1
+fi
+
 printf '%s\n' 'Project resources and Russian intent translations passed validation.'

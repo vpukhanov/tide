@@ -5,6 +5,19 @@ import TideShared
 struct CheckInDraftTests {
     private let day = TideDay(utcDate(2026, 6, 15), in: TideDay.calendar.timeZone)
 
+    @Test func prefillPreservesSkippedAnswersAndMedicationChanges() throws {
+        let medications = [Medication(name: "Medication A", amount: 5, unit: "mg")]
+        let existing = CheckIn(day: day, mood: 4, medications: medications, revision: 1)
+        let draft = CheckInDraft(existing, prefill: CheckInAnswers(energy: 2, sleep: 0))
+        #expect(draft.hasChanges)
+        #expect(draft.answers == CheckInAnswers(mood: 4, energy: 2, sleep: 0))
+        #expect(Medication.sameList(draft.medications, medications))
+        try draft.checkReplacements(against: existing)
+        let repeated = CheckInDraft(existing, prefill: CheckInAnswers(mood: 4))
+        #expect(!repeated.hasChanges)
+        try repeated.checkReplacements(against: existing)
+    }
+
     @Test func completingDraftSavesEachMetricOnTheRequestedDay() throws {
         var draft = CheckInDraft(nil)
         #expect(draft.answeredCount == 0)

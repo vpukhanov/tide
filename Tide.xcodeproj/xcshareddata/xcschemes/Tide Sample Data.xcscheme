@@ -38,6 +38,17 @@
                ReferencedContainer = "container:Tide.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DE6EFD7447E74919B43C3F93"
+               BuildableName = "TideIntentTests.xctest"
+               BlueprintName = "TideIntentTests"
+               ReferencedContainer = "container:Tide.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

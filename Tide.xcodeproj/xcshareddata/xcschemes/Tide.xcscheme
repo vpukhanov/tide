@@ -33,6 +33,13 @@
             isEnabled = "YES">
          </CommandLineArgument>
       </CommandLineArguments>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "TIDE_RUN_SIRI_EVALUATIONS"
+            value = "1"
+            isEnabled = "NO">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
       <Testables>
          <TestableReference
             skipped = "NO">
@@ -41,6 +48,17 @@
                BlueprintIdentifier = "3B74C2A6D3114601BCA7B559"
                BuildableName = "TideTests.xctest"
                BlueprintName = "TideTests"
+               ReferencedContainer = "container:Tide.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DE6EFD7447E74919B43C3F93"
+               BuildableName = "TideIntentTests.xctest"
+               BlueprintName = "TideIntentTests"
                ReferencedContainer = "container:Tide.xcodeproj">
             </BuildableReference>
          </TestableReference>

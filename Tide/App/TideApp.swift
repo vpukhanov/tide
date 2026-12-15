@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import TideShared
 import UserNotifications
@@ -71,6 +72,9 @@ final class TideAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Siri can run a background read before a scene is created.
+        let journal = store
+        AppDependencyManager.shared.add(dependency: journal)
         if !usesSampleData { UNUserNotificationCenter.current().delegate = self }
         return true
     }

@@ -2,7 +2,7 @@ import TideShared
 
 struct TidePresentation {
     enum Sheet: Hashable, Identifiable {
-        case editor(TideDay)
+        case editor(TideDay, prefill: CheckInAnswers = CheckInAnswers())
         case readOnlyCheckIn(TideDay)
         case historyMonth
         case settings
@@ -24,15 +24,28 @@ struct TidePresentation {
         highlightedInsightID = nil
     }
 
-    mutating func openCheckIn(on day: TideDay) {
+    mutating func openCheckIn(on day: TideDay, prefill: CheckInAnswers = CheckInAnswers()) {
         guard sheet == nil else { return }
-        sheet = day > today ? .readOnlyCheckIn(day) : .editor(day)
+        sheet = day > today ? .readOnlyCheckIn(day) : .editor(day, prefill: prefill)
     }
 
-    /// Returns true once the pending request has a matching editor.
-    mutating func openRequestedCheckIn(storeAvailable: Bool) -> Bool {
+    /// Coalesce repeated requests. A different prefill must never replace an active draft.
+    mutating func openRequestedCheckIn(_ request: CheckInRoute.Request = .today, storeAvailable: Bool) -> Bool {
         guard storeAvailable else { return false }
-        openCheckIn(on: today)
-        return sheet == .editor(today)
+        let (day, answers) = switch request {
+        case .today: (today, CheckInAnswers())
+        case .day(let day, let answers): (day, answers)
+        }
+        if let sheet {
+            switch sheet {
+            case .editor(let openDay, let prefill):
+                return openDay == day && (answers.isEmpty || prefill == answers)
+            case .readOnlyCheckIn(let openDay):
+                return openDay == day && day > today
+            case .historyMonth, .settings: return false
+            }
+        }
+        openCheckIn(on: day, prefill: answers)
+        return true
     }
 }

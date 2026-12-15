@@ -20,6 +20,13 @@
 			remoteGlobalIDString = 6C5E8B6870998709E3BD96D1;
 			remoteInfo = Tide;
 		};
+		33F797BC4AFF4C3A983055D0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6C5E8B6870998709E3BD96D1;
+			remoteInfo = Tide;
+		};
 		F139C3E4C7F4695700A85410 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
@@ -46,6 +53,7 @@
 /* Begin PBXFileReference section */
 		00BA1E5B7EB2B0F853DAF4BD /* TideShared */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = TideShared; path = Packages/TideShared; sourceTree = "<group>"; };
 		088F2A2C6BB979379A2ED1CB /* Tide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tide.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B23C66280A7424F8E048F4B /* TideIntentTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TideIntentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3CBB42D5A393C5D8298D8A6C /* TideWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TideWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4CB39F98D06243EF8405413C /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Version.xcconfig; path = Config/Version.xcconfig; sourceTree = "<group>"; };
 		B2D5744F7BE049008B6EF963 /* TideTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TideTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -69,6 +77,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		386107F2C29B48E6ADBB6214 /* TideIntentTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TideIntentTests;
+			sourceTree = "<group>";
+		};
 		3A6A10BC5B484DE29873A795 /* TideTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TideTests;
@@ -93,6 +106,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0C6EF3B3F3BE4FF89E244D87 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		0DE62E24A391C98FFAA0DC51 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -125,6 +145,7 @@
 				F5B214528B1F6382D7479550 /* Tide */,
 				49A251ABB6BE5B468C2A9F7D /* TideWidget */,
 				3A6A10BC5B484DE29873A795 /* TideTests */,
+				386107F2C29B48E6ADBB6214 /* TideIntentTests */,
 				00BA1E5B7EB2B0F853DAF4BD /* TideShared */,
 				4CB39F98D06243EF8405413C /* Version.xcconfig */,
 				FBDC4F23F93125BBEEAE800C /* Products */,
@@ -137,6 +158,7 @@
 				088F2A2C6BB979379A2ED1CB /* Tide.app */,
 				3CBB42D5A393C5D8298D8A6C /* TideWidget.appex */,
 				B2D5744F7BE049008B6EF963 /* TideTests.xctest */,
+				3B23C66280A7424F8E048F4B /* TideIntentTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -212,6 +234,26 @@
 			productReference = 088F2A2C6BB979379A2ED1CB /* Tide.app */;
 			productType = "com.apple.product-type.application";
 		};
+		DE6EFD7447E74919B43C3F93 /* TideIntentTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B15B3A00CF54989B07B230D /* Build configuration list for PBXNativeTarget "TideIntentTests" */;
+			buildPhases = (
+				76D13A6F082540E9988F554C /* Sources */,
+				0C6EF3B3F3BE4FF89E244D87 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E88B5FEB16A74D4AACEB6D0F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				386107F2C29B48E6ADBB6214 /* TideIntentTests */,
+			);
+			name = TideIntentTests;
+			productName = TideIntentTests;
+			productReference = 3B23C66280A7424F8E048F4B /* TideIntentTests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -253,6 +295,10 @@
 							};
 						};
 					};
+					DE6EFD7447E74919B43C3F93 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = 6C5E8B6870998709E3BD96D1;
+					};
 				};
 			};
 			buildConfigurationList = 04A89D6BBF7745977D58D570 /* Build configuration list for PBXProject "Tide" */;
@@ -275,6 +321,7 @@
 				6C5E8B6870998709E3BD96D1 /* Tide */,
 				3134A256E2B3349EC641D85E /* TideWidget */,
 				3B74C2A6D3114601BCA7B559 /* TideTests */,
+				DE6EFD7447E74919B43C3F93 /* TideIntentTests */,
 			);
 		};
 /* End PBXProject section */
@@ -297,6 +344,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		76D13A6F082540E9988F554C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		87E779A04130C0531304836B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -330,6 +384,11 @@
 			isa = PBXTargetDependency;
 			target = 3134A256E2B3349EC641D85E /* TideWidget */;
 			targetProxy = F139C3E4C7F4695700A85410 /* PBXContainerItemProxy */;
+		};
+		E88B5FEB16A74D4AACEB6D0F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6C5E8B6870998709E3BD96D1 /* Tide */;
+			targetProxy = 33F797BC4AFF4C3A983055D0 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -546,6 +605,21 @@
 			};
 			name = Debug;
 		};
+		C379AD75526D46A2883867B6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BFJQQT3YDX;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.pukhanov.TideIntentTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Tide;
+			};
+			name = Debug;
+		};
 		C5F29D1DBBC1431F3D1EE59F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -572,6 +646,21 @@
 			};
 			name = Debug;
 		};
+		DBD4A0A3728D4068AAE9CB3B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BFJQQT3YDX;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.pukhanov.TideIntentTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Tide;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -589,6 +678,15 @@
 			buildConfigurations = (
 				C5F29D1DBBC1431F3D1EE59F /* Debug */,
 				6B5001072CD29ABC21278C57 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B15B3A00CF54989B07B230D /* Build configuration list for PBXNativeTarget "TideIntentTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C379AD75526D46A2883867B6 /* Debug */,
+				DBD4A0A3728D4068AAE9CB3B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

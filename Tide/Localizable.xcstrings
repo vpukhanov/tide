@@ -4,6 +4,9 @@
     "" : {
 
     },
+    "%@" : {
+
+    },
     "%@ history" : {
       "localizations" : {
         "ru" : {
@@ -30,6 +33,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@. Tide compared the last two weeks with the previous two." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Tide сравнил последние две недели с предыдущими двумя."
           }
         }
       }
@@ -104,6 +117,16 @@
         }
       }
     },
+    "A little" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немного"
+          }
+        }
+      }
+    },
     "Add check-in" : {
       "localizations" : {
         "ru" : {
@@ -120,6 +143,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить лекарство"
+          }
+        }
+      }
+    },
+    "Add or edit yesterday’s check-in in Tide." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте или измените вчерашний чек-ин в Tide."
           }
         }
       }
@@ -170,6 +203,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Количество"
+          }
+        }
+      }
+    },
+    "An entry is saved today. No ratings recorded." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись за сегодня сохранена без оценок."
           }
         }
       }
@@ -245,6 +288,36 @@
         }
       }
     },
+    "Check whether you saved an entry today and how many questions you answered, without reading your answers." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнайте, есть ли запись за сегодня и на сколько вопросов вы ответили. Сами ответы не озвучиваются."
+          }
+        }
+      }
+    },
+    "Check-In Status" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Статус чек-ина"
+          }
+        }
+      }
+    },
+    "Check-In by Date" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин по дате"
+          }
+        }
+      }
+    },
     "Check-in couldn’t be deleted" : {
       "localizations" : {
         "ru" : {
@@ -315,6 +388,16 @@
         }
       }
     },
+    "Choose today or an earlier date for your check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите сегодняшний день или более раннюю дату для чек-ина."
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "ru" : {
@@ -341,6 +424,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Убирает этот ответ."
+          }
+        }
+      }
+    },
+    "Compare one check-in metric over the last two weeks with the previous two weeks." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравните один показатель из чек-инов за последние две недели с предыдущими двумя неделями."
+          }
+        }
+      }
+    },
+    "Completely" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полностью"
           }
         }
       }
@@ -515,6 +618,26 @@
         }
       }
     },
+    "Energetic" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Много сил"
+          }
+        }
+      }
+    },
+    "Energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергия"
+          }
+        }
+      }
+    },
     "Enter Duration" : {
       "localizations" : {
         "ru" : {
@@ -525,12 +648,42 @@
         }
       }
     },
+    "Enter a sleep duration from 0 to 24 hours in whole minutes." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите длительность сна от 0 до 24 часов с точностью до минуты."
+          }
+        }
+      }
+    },
     "Enter the total amount of each medication you take in a day." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Укажите, сколько каждого лекарства вы обычно принимаете за день."
+          }
+        }
+      }
+    },
+    "Entry Saved Today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись за сегодня сохранена"
+          }
+        }
+      }
+    },
+    "Exhausted" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет сил"
           }
         }
       }
@@ -555,6 +708,16 @@
         }
       }
     },
+    "Extreme" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крайняя"
+          }
+        }
+      }
+    },
     "Feeling less rested" : {
       "localizations" : {
         "ru" : {
@@ -575,12 +738,33 @@
         }
       }
     },
+    "Fill in only the answers given. Open the draft in Tide for review without saving it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заполните только указанные ответы и откройте черновик в Tide для проверки перед сохранением."
+          }
+        }
+      }
+    },
     "Fill in sleep when you open a new check-in." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Автоматически заполнять длительность сна при создании чек-ина."
+          }
+        }
+      }
+    },
+    "Finish the pending check-in in Tide first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала завершите предыдущий чек-ин в Tide."
           }
         }
       }
@@ -605,12 +789,42 @@
         }
       }
     },
+    "Get Recent Trend" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнать динамику показателя"
+          }
+        }
+      }
+    },
+    "Get Today’s Check-In Status" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнать статус чек-ина за сегодня"
+          }
+        }
+      }
+    },
     "Get a reminder if you haven’t checked in that day." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Получайте напоминание, если за день ещё нет чек-ина."
+          }
+        }
+      }
+    },
+    "Get recent trend for ${metric}" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнать динамику показателя «${metric}»"
           }
         }
       }
@@ -645,6 +859,46 @@
         }
       }
     },
+    "How irritable you felt during the day." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько сильным было раздражение в течение дня."
+          }
+        }
+      }
+    },
+    "How long you slept before waking, from 0 to 24 hours." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длительность сна до пробуждения, от 0 до 24 часов."
+          }
+        }
+      }
+    },
+    "How pleasant the day felt overall." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько приятным был день в целом."
+          }
+        }
+      }
+    },
+    "How rested you felt when you woke up." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько хорошо вы отдохнули к моменту пробуждения."
+          }
+        }
+      }
+    },
     "Import Sleep" : {
       "localizations" : {
         "ru" : {
@@ -655,12 +909,32 @@
         }
       }
     },
+    "Include a sleep duration or at least one rating for your check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите длительность сна или хотя бы одну оценку для чек-ина."
+          }
+        }
+      }
+    },
     "Insights" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Наблюдения"
+          }
+        }
+      }
+    },
+    "Irritability" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздражительность"
           }
         }
       }
@@ -732,6 +1006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сон стал дольше"
+          }
+        }
+      }
+    },
+    "Low" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мало сил"
           }
         }
       }
@@ -836,6 +1120,16 @@
         }
       }
     },
+    "Metric" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показатель"
+          }
+        }
+      }
+    },
     "Metrics" : {
       "localizations" : {
         "ru" : {
@@ -846,12 +1140,42 @@
         }
       }
     },
+    "Mild" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слабая"
+          }
+        }
+      }
+    },
     "Minutes" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Минуты"
+          }
+        }
+      }
+    },
+    "Moderate" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Умеренно"
+          }
+        }
+      }
+    },
+    "Mood" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроение"
           }
         }
       }
@@ -907,12 +1231,42 @@
         }
       }
     },
+    "Mostly" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почти полностью"
+          }
+        }
+      }
+    },
+    "Neutral" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нейтральное"
+          }
+        }
+      }
+    },
     "Next month" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Следующий месяц"
+          }
+        }
+      }
+    },
+    "No answers for %@ in the last 28 days." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За последние 28 дней нет ответов по показателю «%@»."
           }
         }
       }
@@ -933,6 +1287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет чек-ина"
+          }
+        }
+      }
+    },
+    "No check-in saved today." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За сегодня нет сохранённого чек-ина."
           }
         }
       }
@@ -977,12 +1341,32 @@
         }
       }
     },
+    "None" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        }
+      }
+    },
     "Not answered" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без ответа"
+          }
+        }
+      }
+    },
+    "Not at all" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Совсем нет"
           }
         }
       }
@@ -994,6 +1378,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ОК"
+          }
+        }
+      }
+    },
+    "Open Check-In by Date" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть чек-ин по дате"
           }
         }
       }
@@ -1016,6 +1410,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть настройки уведомлений"
+          }
+        }
+      }
+    },
+    "Open Yesterday’s Check-In" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть вчерашний чек-ин"
+          }
+        }
+      }
+    },
+    "Open a specific day in Tide to review or fill in a check-in." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите день в Tide, чтобы просмотреть или заполнить чек-ин."
+          }
+        }
+      }
+    },
+    "Open check-in for ${date}" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть чек-ин за ${date}"
           }
         }
       }
@@ -1052,12 +1476,62 @@
         }
       }
     },
+    "Pleasant" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приятное"
+          }
+        }
+      }
+    },
+    "Prepare Check-In" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовить чек-ин"
+          }
+        }
+      }
+    },
+    "Prepare check-in" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовить чек-ин"
+          }
+        }
+      }
+    },
     "Previous month" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предыдущий месяц"
+          }
+        }
+      }
+    },
+    "Questions Answered" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество ответов"
+          }
+        }
+      }
+    },
+    "Recent Trend" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Динамика за последнее время"
           }
         }
       }
@@ -1122,6 +1596,26 @@
         }
       }
     },
+    "Replace" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить"
+          }
+        }
+      }
+    },
+    "Replace saved answers?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить сохранённые ответы?"
+          }
+        }
+      }
+    },
     "Requesting access…" : {
       "localizations" : {
         "ru" : {
@@ -1132,12 +1626,42 @@
         }
       }
     },
+    "Restedness" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отдых"
+          }
+        }
+      }
+    },
     "Return to current month" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вернуться к текущему месяцу"
+          }
+        }
+      }
+    },
+    "Review before saving" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте ответы перед сохранением"
+          }
+        }
+      }
+    },
+    "Review your draft in Tide and tap Save to record it." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте черновик в Tide и нажмите «Сохранить»."
           }
         }
       }
@@ -1159,6 +1683,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено"
+          }
+        }
+      }
+    },
+    "Saved today. You answered %lld of %lld questions." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чек-ин за сегодня сохранён. Ответов на вопросы — %1$lld из %2$lld."
+          }
+        }
+      }
+    },
+    "Saving this check-in cancels today’s reminder." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После сохранения чек-ина напоминание на сегодня будет отменено."
           }
         }
       }
@@ -1254,6 +1798,16 @@
         }
       }
     },
+    "Sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон"
+          }
+        }
+      }
+    },
     "Sleep & Rest" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1305,6 +1859,16 @@
         }
       }
     },
+    "Strong" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильная"
+          }
+        }
+      }
+    },
     "Take a moment to log how you’re feeling today." : {
       "localizations" : {
         "ru" : {
@@ -1332,6 +1896,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Это изменение наблюдалось в обе недели последнего периода."
+          }
+        }
+      }
+    },
+    "The check-in day, today by default. Use the day you woke up for sleep." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию чек-ин заполняется за сегодня. Для сна укажите день пробуждения."
+          }
+        }
+      }
+    },
+    "The check-in measurement to compare." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показатель из чек-инов для сравнения."
+          }
+        }
+      }
+    },
+    "The local calendar day to open." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День по местному времени, который нужно открыть."
           }
         }
       }
@@ -1382,6 +1976,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запись о лекарствах будет удалена из Tide на всех синхронизируемых устройствах."
+          }
+        }
+      }
+    },
+    "Tide couldn’t identify a clear trend for %@ in the last 28 days." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За последние 28 дней по показателю «%@» нет явной тенденции."
           }
         }
       }
@@ -1486,6 +2090,16 @@
         }
       }
     },
+    "Trend Summary" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сводка о динамике"
+          }
+        }
+      }
+    },
     "Trends" : {
       "localizations" : {
         "ru" : {
@@ -1546,6 +2160,76 @@
         }
       }
     },
+    "Unpleasant" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неприятное"
+          }
+        }
+      }
+    },
+    "Very energetic" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень много сил"
+          }
+        }
+      }
+    },
+    "Very pleasant" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень приятное"
+          }
+        }
+      }
+    },
+    "Very unpleasant" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень неприятное"
+          }
+        }
+      }
+    },
+    "Which day would you like to open?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За какой день открыть чек-ин?"
+          }
+        }
+      }
+    },
+    "Which metric would you like to compare?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какой показатель вы хотите сравнить?"
+          }
+        }
+      }
+    },
+    "Yesterday’s Check-In" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчерашний чек-ин"
+          }
+        }
+      }
+    },
     "You often felt mostly or completely rested on days when you recorded shorter sleep." : {
       "localizations" : {
         "ru" : {
@@ -1562,6 +2246,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чек-ин сохранен в Tide. Разрешения для Tide можно проверить в приложении «Здоровье»."
+          }
+        }
+      }
+    },
+    "Your energy level during the day." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш уровень энергии в течение дня."
           }
         }
       }

@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import TideShared
 import UIKit
@@ -5,6 +6,7 @@ import UIKit
 struct TideRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(HealthPreference.shareMood) private var shareMood = false
+    @AppStorage("showCheckInSiriTip") private var showCheckInSiriTip = true
 
     let workflow: CheckInWorkflow
     let health: any CheckInHealthAccess
@@ -13,6 +15,7 @@ struct TideRootView: View {
 
     @State private var presentation = TidePresentation(today: .today)
     @State private var journalSelection = JournalDaySelection()
+    @State private var savedDay: TideDay?
 
     private var store: CheckInStore { workflow.store }
 
@@ -38,6 +41,13 @@ struct TideRootView: View {
                             checkIn: openToday, openCheckIn: openCheckIn, deleteCheckIn: deleteCheckIn,
                             chooseHistoryMonth: { presentation.sheet = .historyMonth },
                             openSettings: { presentation.sheet = .settings })
+                    .safeAreaInset(edge: .bottom) {
+                        if showCheckInSiriTip, savedDay == today, store[today] != nil, insights.highlight == nil {
+                            SiriTipView(intent: OpenCheckInIntent(), isVisible: $showCheckInSiriTip)
+                                .frame(maxWidth: TideSpacing.formWidth)
+                                .padding(.horizontal, TideSpacing.lg)
+                        }
+                    }
             }
         }
         .tint(TidePalette.accent)
@@ -71,13 +81,14 @@ struct TideRootView: View {
         .onChange(of: insights.highlight?.id) { _, id in
             if id == nil { presentation.highlightedInsightID = nil }
         }
-        .onChange(of: route.isOpenRequested, initial: true) { openRequestedCheckIn() }
+        .onChange(of: route.pending, initial: true) { openRequestedCheckIn() }
     }
 
     private func save(_ draft: CheckInDraft, on day: TideDay) throws {
         let current = TideDay.today
         let result = try workflow.save(draft, on: day, today: current, shareMood: shareMood)
         presentation.updateDay(current)
+        savedDay = day
         if let highlight = result.highlight { presentation.highlightedInsightID = highlight.id }
         presentation.sheet = nil
     }
@@ -99,14 +110,14 @@ struct TideRootView: View {
     }
 
     private func openRequestedCheckIn() {
-        if route.isOpenRequested { refreshDay() }
+        if route.pending != nil { refreshDay() }
     }
 
     private func refreshDay() {
         let today = TideDay.today
         workflow.refresh(on: today)
         presentation.updateDay(today)
-        if route.isOpenRequested, presentation.openRequestedCheckIn(storeAvailable: !store.loadFailed) {
+        if let request = route.pending, presentation.openRequestedCheckIn(request, storeAvailable: !store.loadFailed) {
             route.consumeOpenRequest()
         }
     }

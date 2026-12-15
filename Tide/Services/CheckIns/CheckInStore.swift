@@ -98,6 +98,7 @@ final class CheckInStore {
         let revision = nextRevision(after: previous?.revision ?? records.deletedThrough[day] ?? 0)
         var entriesByDay = records.latest.mapValues(\.entry)
         let previousEntry = entriesByDay[day]
+        try draft.checkReplacements(against: previousEntry)
         let inherited = entriesByDay.values.lazy
             .filter { $0.day < day && $0.medications != nil }
             .max { $0.day < $1.day }?.medications

@@ -1,4 +1,4 @@
-public struct CheckInAnswers: Equatable, Sendable {
+public struct CheckInAnswers: Hashable, Sendable {
     public var mood: Int?
     public var energy: Int?
     public var irritability: Int?
