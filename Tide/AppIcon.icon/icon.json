@@ -1,87 +1,171 @@
 {
-  "fill-specializations" : [
+  "fill-specializations": [
     {
-      "value" : {
-        "linear-gradient" : [
-          "srgb:0.80000,0.97700,0.94900,1.00000",
-          "srgb:0.93725,0.93200,0.98200,1.00000"
+      "value": {
+        "linear-gradient": [
+          "srgb:0.94902,1.00000,0.98824,1.00000",
+          "srgb:0.83137,0.94902,0.93725,1.00000"
         ]
       }
     },
     {
-      "appearance" : "dark",
-      "value" : {
-        "linear-gradient" : [
-          "srgb:0.07451,0.23922,0.27843,1.00000",
-          "srgb:0.06275,0.09804,0.13725,1.00000"
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.04314,0.20392,0.22353,1.00000",
+          "srgb:0.02745,0.09804,0.11765,1.00000"
         ]
       }
     }
   ],
-  "groups" : [
+  "groups": [
     {
-      "layers" : [
+      "name": "03-Center",
+      "layers": [
         {
-          "glass" : true,
-          "image-name" : "Crest.svg",
-          "name" : "Crest"
+          "name": "Center",
+          "image-name": "03-Center.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.92157,1.00000,0.94510,1.00000",
+                  "srgb:0.64706,1.00000,0.87843,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.98039,1.00000,0.93333,1.00000",
+                  "srgb:0.70588,1.00000,0.91373,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "linear-gradient": [
+                  "srgb:1.00000,1.00000,1.00000,1.00000",
+                  "srgb:1.00000,1.00000,1.00000,1.00000"
+                ]
+              }
+            }
+          ]
         }
       ],
-      "lighting" : "individual",
-      "name" : "Sea foam",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.10
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.23
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.12
+      "translucency": {
+        "enabled": true,
+        "value": 0.12
       }
     },
     {
-      "layers" : [
+      "name": "02-Ripple",
+      "layers": [
         {
-          "glass" : true,
-          "image-name" : "Swell.svg",
-          "name" : "Swell"
+          "name": "Ripple",
+          "image-name": "02-Ripple.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.39216,0.93725,0.81176,1.00000",
+                  "srgb:0.10588,0.75686,0.73333,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.29412,0.92941,0.81176,1.00000",
+                  "srgb:0.08627,0.71373,0.70196,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.76078,0.76078,0.76078,1.00000",
+                  "srgb:0.70588,0.70588,0.70588,1.00000"
+                ]
+              }
+            }
+          ]
         }
       ],
-      "lighting" : "individual",
-      "name" : "Swell",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.10
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.23
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.14
+      "translucency": {
+        "enabled": true,
+        "value": 0.14
       }
     },
     {
-      "layers" : [
+      "name": "01-Pool",
+      "layers": [
         {
-          "glass" : true,
-          "image-name" : "Undertow.svg",
-          "name" : "Undertow"
+          "name": "Pool",
+          "image-name": "01-Pool.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.07451,0.60784,0.61176,1.00000",
+                  "srgb:0.00000,0.39608,0.43922,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.12549,0.74118,0.70196,1.00000",
+                  "srgb:0.02745,0.47451,0.58431,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "linear-gradient": [
+                  "srgb:0.52549,0.52549,0.52549,1.00000",
+                  "srgb:0.46275,0.46275,0.46275,1.00000"
+                ]
+              }
+            }
+          ]
         }
       ],
-      "lighting" : "individual",
-      "name" : "Undertow",
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.10
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.18
       },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.16
+      "translucency": {
+        "enabled": true,
+        "value": 0.09
       }
     }
   ],
-  "supported-platforms" : {
-    "squares" : [
+  "supported-platforms": {
+    "squares": [
       "iOS"
     ]
   }
