@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tide — Daily mood journal for iPhone and iPad</title>
+  <meta name="description" content="Check in with your mood, energy, and sleep. See how they change over time in Tide, a private journal for iPhone and iPad.">
+  <link rel="canonical" href="https://tide.pukhanov.ru/">
+  <link rel="alternate" hreflang="en" href="https://tide.pukhanov.ru/">
+  <link rel="alternate" hreflang="ru" href="https://tide.pukhanov.ru/ru/">
+  <link rel="icon" href="assets/tide.webp">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main class="coast">
+    <a class="language" href="ru/" lang="ru" hreflang="ru">Русский</a>
+    <header>
+      <img class="icon" src="assets/tide.webp" width="320" height="320" alt="">
+      <h1>Tide</h1>
+      <p class="tagline">A daily journal for your mood, energy, and sleep.</p>
+      <p class="platform">For iPhone and iPad</p>
+    </header>
+
+    <div class="screens">
+      <button class="phone journal" popovertarget="journal" aria-label="Enlarge the journal screenshot">
+        <img src="assets/journal-en.webp" width="804" height="1748" alt="Tide showing today’s mood and a month of trends in mood, energy, irritability, rest, and sleep.">
+      </button>
+      <button class="phone check-in" popovertarget="check-in" aria-label="Enlarge the daily check-in screenshot">
+        <img src="assets/check-in-en.webp" width="804" height="1748" alt="A daily check-in with a pleasant mood and 6 hours 45 minutes of sleep.">
+      </button>
+    </div>
+    <button popover id="journal" popovertarget="journal" popovertargetaction="hide" aria-label="Close the journal screenshot">
+      <img src="assets/journal-en.webp" width="804" height="1748" alt="">
+    </button>
+    <button popover id="check-in" popovertarget="check-in" popovertargetaction="hide" aria-label="Close the daily check-in screenshot">
+      <img src="assets/check-in-en.webp" width="804" height="1748" alt="">
+    </button>
+  </main>
+  <footer>
+    <a class="contact" href="mailto:vyacheslav@pukhanov.ru">Get in touch</a>
+    <a class="privacy" href="privacy/">Privacy policy</a>
+  </footer>
+</body>
+</html>

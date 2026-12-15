@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tide — Дневник настроения для iPhone и iPad</title>
+  <meta name="description" content="Отмечайте настроение, уровень энергии и продолжительность сна. Следите за изменениями в личном дневнике Tide на iPhone и iPad.">
+  <link rel="canonical" href="https://tide.pukhanov.ru/ru/">
+  <link rel="alternate" hreflang="en" href="https://tide.pukhanov.ru/">
+  <link rel="alternate" hreflang="ru" href="https://tide.pukhanov.ru/ru/">
+  <link rel="icon" href="../assets/tide.webp">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <main class="coast">
+    <a class="language" href="../" lang="en" hreflang="en">English</a>
+    <header>
+      <img class="icon" src="../assets/tide.webp" width="320" height="320" alt="">
+      <h1>Tide</h1>
+      <p class="tagline">Дневник настроения, энергии и сна.</p>
+      <p class="platform">Для iPhone и iPad</p>
+    </header>
+
+    <div class="screens">
+      <button class="phone journal" popovertarget="journal" aria-label="Увеличить снимок дневника">
+        <img src="../assets/journal-ru.webp" width="804" height="1748" alt="Сегодняшнее настроение и графики настроения, энергии, раздражительности, отдыха и сна за месяц.">
+      </button>
+      <button class="phone check-in" popovertarget="check-in" aria-label="Увеличить снимок чек-ина">
+        <img src="../assets/check-in-ru.webp" width="804" height="1748" alt="Чек-ин за день с приятным настроением и сном продолжительностью 6 часов 45 минут.">
+      </button>
+    </div>
+    <button popover id="journal" popovertarget="journal" popovertargetaction="hide" aria-label="Закрыть снимок дневника">
+      <img src="../assets/journal-ru.webp" width="804" height="1748" alt="">
+    </button>
+    <button popover id="check-in" popovertarget="check-in" popovertargetaction="hide" aria-label="Закрыть снимок чек-ина">
+      <img src="../assets/check-in-ru.webp" width="804" height="1748" alt="">
+    </button>
+  </main>
+  <footer>
+    <a class="contact" href="mailto:vyacheslav@pukhanov.ru">Связаться</a>
+    <a class="privacy" href="privacy/">Конфиденциальность</a>
+  </footer>
+</body>
+</html>

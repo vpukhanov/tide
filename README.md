@@ -48,6 +48,16 @@ All six actions adopt `ToolIntent` in iOS 27.3 availability extensions so they a
 - [TestFlight and regression checks](docs/release.md) cover archive and upload through Xcode Organizer, plus signed-device verification.
 - [Design prototypes](docs/design/README.md) records earlier journal layout explorations.
 
+## Website
+
+The English and Russian landing pages and privacy policies are static files in [Landing](Landing/). Preview them with `python3 -m http.server 8000 --bind 127.0.0.1 --directory Landing` and open [localhost:8000](http://localhost:8000/).
+
+1. In [Settings → Pages](https://github.com/vpukhanov/tide/settings/pages), choose **GitHub Actions** as the source. The [Pages workflow](.github/workflows/pages.yml) publishes only `Landing/` on changes to that folder or workflow on `main`. You can also run it manually.
+2. Save `tide.pukhanov.ru` as the custom domain in the same settings before changing DNS. [GitHub Pages ignores the CNAME file when deploying through Actions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#configuring-a-subdomain).
+3. In DNS for `pukhanov.ru`, point the `tide` CNAME to `vpukhanov.github.io`. Enable **Enforce HTTPS** in Pages once the certificate is ready.
+
+If your [GitHub plan](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) doesn’t support Pages from a private repository, you can publish the contents of `Landing/` from the root of a separate public repository under the same account. This includes the [CNAME file](Landing/CNAME) for branch publishing.
+
 ## Localization
 
 The app and widget use English and Russian string catalogs. `TideShared` holds translations for shared metric copy. The Open Check-In intent uses the default bundle, so Tide and TideWidget each carry the same two Russian intent strings. Update both translations together. `check-resources.sh` checks their parity. Keep the package’s extracted keys for Xcode’s App Intents metadata.
