@@ -666,6 +666,7 @@
       }
     },
     "Journal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -856,6 +857,7 @@
       }
     },
     "Mood & Energy" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1151,6 +1153,7 @@
       }
     },
     "Saved" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1161,6 +1164,7 @@
       }
     },
     "See medication changes alongside your check-ins." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1251,6 +1255,7 @@
       }
     },
     "Sleep & Rest" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1311,6 +1316,7 @@
       }
     },
     "Take a moment to reflect on your sleep, mood, and energy." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
