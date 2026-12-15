@@ -14,11 +14,11 @@
 3. Select **Distribute App** and choose the TestFlight option for the intended audience. Use the build number from the project if Organizer offers to manage it automatically. Finish the upload in Organizer, then check processing and the final build number in App Store Connect. [Apple’s Xcode distribution guide](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)
 4. Install the processed build from TestFlight on a signed-in device and run the signed-device checks below before expanding access to testers.
 
-Tide’s app icon comes from `Tide/AppIcon.icon`. When updating it, confirm the iPhone and iPad Home Screen appearances and the icon displayed for the processed build in App Store Connect.
+Tide’s app icon comes from `Tide/AppIcon.icon`. When updating it, confirm the iPhone Home Screen appearance and the icon displayed for the processed build in App Store Connect.
 
 ## UI regression checks
 
-- [ ] Open the Journal with an empty store and with sample data. Verify Today, Trends, Insights, and History at a narrow iPhone width and in a wide iPad or split-view layout.
+- [ ] Open the Journal with an empty store and with sample data. Verify Today, Trends, Insights, and History on iPhone and on both displays of iPhone Duo. Fold and unfold the device with a check-in open to confirm the draft stays intact.
 - [ ] Save a complete check-in and a partial one, then edit an existing one and clear individual answers. Verify the saved values, blank answers, history card, and trend gaps. Select another history month and return to today.
 - [ ] If a time zone change puts a saved check-in after the current local date, verify that its history card opens the answers for viewing and that the editor becomes available when that date arrives.
 - [ ] Check English and Russian, light and dark appearance, large Dynamic Type, and VoiceOver. Exercise metric selection and clearing, sleep duration entry, chart navigation, month navigation, and dismissing a sheet.

@@ -1,6 +1,6 @@
 # Tide
 
-Tide is an iPhone and iPad journal for daily check-ins. It includes a Home Screen widget, Shortcuts, reminders, iCloud sync, and optional Apple Health integration.
+Tide is a daily check-in journal for iPhone. It includes a Home Screen widget, Shortcuts, reminders, iCloud sync, and optional Apple Health integration.
 
 ## Develop and test
 
