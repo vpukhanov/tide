@@ -1,0 +1,324 @@
+#!/bin/bash
+set -euo pipefail
+
+SKILL_DIR=$(cd "$(dirname -- "$0")/.." && pwd)
+REPO_ROOT=$(cd "$SKILL_DIR/../../.." && pwd)
+HARNESS_PROJECT="$SKILL_DIR/harness/TideVerify.xcodeproj"
+BUNDLE_ID=ru.pukhanov.Tide
+DEVICE_TYPE=com.apple.CoreSimulator.SimDeviceType.iPhone-17
+RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-27-3
+
+usage() {
+    cat <<'EOF'
+Usage:
+  control-tide launch [--empty|--sample]
+  control-tide doctor
+  control-tide ui [--script FILE]
+  control-tide screenshot --path FILE
+  control-tide snapshot --path FILE
+  control-tide openurl URL
+  control-tide cleanup
+
+Requires TIDE_VERIFY_RUN_ID. Evidence is written under
+/tmp/tide-verify-evidence/$TIDE_VERIFY_RUN_ID and survives cleanup.
+EOF
+}
+
+die() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+need_run_id() {
+    [[ -n ${TIDE_VERIFY_RUN_ID:-} ]] || die "Set TIDE_VERIFY_RUN_ID to an unused token for this verification run."
+    RUN_DIR="/tmp/tide-verify-$TIDE_VERIFY_RUN_ID"
+    EVIDENCE_DIR="/tmp/tide-verify-evidence/$TIDE_VERIFY_RUN_ID"
+    STATE_FILE="$RUN_DIR/state"
+}
+
+load_state() {
+    need_run_id
+    [[ -f $STATE_FILE ]] || die "No verification instance for TIDE_VERIFY_RUN_ID=$TIDE_VERIFY_RUN_ID. Run control-tide launch first."
+    # shellcheck disable=SC1090
+    source "$STATE_FILE"
+}
+
+save_state() {
+    mkdir -p "$RUN_DIR" "$EVIDENCE_DIR"
+    cat >"$STATE_FILE" <<EOF
+UDID=$(printf '%q' "${UDID:-}")
+DEVICE_NAME=$(printf '%q' "${DEVICE_NAME:-}")
+MODE=$(printf '%q' "${MODE:-}")
+CREATED_SIMULATOR=$(printf '%q' "${CREATED_SIMULATOR:-0}")
+BOOTED_BY_RUN=$(printf '%q' "${BOOTED_BY_RUN:-0}")
+APP_PATH=$(printf '%q' "${APP_PATH:-}")
+DERIVED_APP=$(printf '%q' "${DERIVED_APP:-}")
+DERIVED_HARNESS=$(printf '%q' "${DERIVED_HARNESS:-}")
+EOF
+}
+
+simulator_state() {
+    xcrun simctl list devices -j | /usr/bin/python3 -c '
+import json,sys
+udid=sys.argv[1]
+data=json.load(sys.stdin)
+for devices in data.get("devices",{}).values():
+    for device in devices:
+        if device.get("udid")==udid:
+            print(device.get("state",""))
+            raise SystemExit(0)
+raise SystemExit(1)
+' "$1"
+}
+
+app_pid() {
+    xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | awk -v bundle="$BUNDLE_ID" '
+        $3 ~ bundle { print $1; exit }
+    '
+}
+
+run_ui() {
+    local script_path=$1
+    local log_path=$2
+    mkdir -p "$RUN_DIR" "$EVIDENCE_DIR" "$(dirname -- "$log_path")"
+    TEST_RUNNER_TIDE_VERIFY_SCRIPT="$script_path" \
+    TEST_RUNNER_TIDE_VERIFY_LOG="$log_path" \
+    xcodebuild \
+        -project "$HARNESS_PROJECT" \
+        -scheme TideVerify \
+        -destination "platform=iOS Simulator,id=$UDID" \
+        -derivedDataPath "$DERIVED_HARNESS" \
+        -parallel-testing-enabled NO \
+        test
+}
+
+wait_until_usable() {
+    local script="$RUN_DIR/ready.drive"
+    local snapshot="$EVIDENCE_DIR/launch-journal.debug.txt"
+    local screenshot="$EVIDENCE_DIR/launch-journal.png"
+    if [[ $MODE == sample ]]; then
+        cat >"$script" <<EOF
+wait-id today-check-in 20
+wait-label "Tide Journal" 10
+snapshot $snapshot
+screenshot $screenshot
+EOF
+    else
+        cat >"$script" <<EOF
+wait-id first-check-in 20
+wait-label "Tide Journal" 10
+snapshot $snapshot
+screenshot $screenshot
+EOF
+    fi
+    run_ui "$script" "$EVIDENCE_DIR/launch-ready.log"
+}
+
+cmd_launch() {
+    need_run_id
+    MODE=empty
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --empty) MODE=empty ;;
+            --sample) MODE=sample ;;
+            *) die "Unknown launch flag: $1" ;;
+        esac
+        shift
+    done
+
+    if [[ -f $STATE_FILE ]]; then
+        die "TIDE_VERIFY_RUN_ID=$TIDE_VERIFY_RUN_ID already has a verification instance. Clean it up before launching again."
+    fi
+
+    mkdir -p "$RUN_DIR" "$EVIDENCE_DIR"
+    DEVICE_NAME="Tide Verify $TIDE_VERIFY_RUN_ID"
+    DERIVED_APP="$RUN_DIR/derived-app"
+    DERIVED_HARNESS="$RUN_DIR/derived-harness"
+    CREATED_SIMULATOR=1
+    BOOTED_BY_RUN=1
+    APP_PATH=""
+
+    UDID=$(xcrun simctl create "$DEVICE_NAME" "$DEVICE_TYPE" "$RUNTIME")
+    save_state
+    xcrun simctl boot "$UDID"
+    xcrun simctl bootstatus "$UDID" -b
+
+    (
+        cd "$REPO_ROOT"
+        xcodebuild -project Tide.xcodeproj -scheme Tide \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -configuration Debug \
+            -derivedDataPath "$DERIVED_APP" \
+            build
+    )
+    APP_PATH="$DERIVED_APP/Build/Products/Debug-iphonesimulator/Tide.app"
+    [[ -d $APP_PATH ]] || die "Tide.app was not produced at $APP_PATH"
+    save_state
+
+    xcrun simctl uninstall "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+    xcrun simctl install "$UDID" "$APP_PATH"
+
+    if [[ $MODE == sample ]]; then
+        xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" --sample-check-ins \
+            >"$EVIDENCE_DIR/launch-simctl.txt"
+    else
+        xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" \
+            >"$EVIDENCE_DIR/launch-simctl.txt"
+    fi
+
+    wait_until_usable
+    printf 'Tide is usable on simulator %s (%s) in %s mode.\n' "$DEVICE_NAME" "$UDID" "$MODE"
+    printf 'Evidence: %s\n' "$EVIDENCE_DIR"
+}
+
+cmd_doctor() {
+    load_state
+    local state
+    state=$(simulator_state "$UDID") || die "Simulator $UDID is gone."
+    [[ $state == Booted ]] || die "Simulator $UDID is $state, not Booted."
+
+    xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" >/dev/null \
+        || die "Tide is not installed on $UDID."
+
+    local pid
+    pid=$(app_pid || true)
+    [[ -n ${pid:-} && $pid != - ]] || die "Tide is not running on $UDID."
+
+    local version build
+    version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist")
+    build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PATH/Info.plist")
+
+    local script="$RUN_DIR/doctor.drive"
+    if [[ $MODE == sample ]]; then
+        printf 'wait-id today-check-in 10\n' >"$script"
+    else
+        printf 'wait-id first-check-in 10\nwait-label "Start my first check-in" 5\n' >"$script"
+    fi
+    run_ui "$script" "$EVIDENCE_DIR/doctor.log"
+
+    cat <<EOF
+doctor: ok
+run_id: $TIDE_VERIFY_RUN_ID
+simulator: $DEVICE_NAME
+udid: $UDID
+mode: $MODE
+bundle: $BUNDLE_ID
+version: $version ($build)
+pid: $pid
+evidence: $EVIDENCE_DIR
+EOF
+}
+
+cmd_ui() {
+    load_state
+    local script_path=""
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --script)
+                shift
+                script_path=${1:-}
+                [[ -n $script_path ]] || die "--script needs a file path"
+                ;;
+            *) die "Unknown ui flag: $1" ;;
+        esac
+        shift
+    done
+
+    local incoming="$RUN_DIR/ui.drive"
+    if [[ -n $script_path ]]; then
+        cp "$script_path" "$incoming"
+    else
+        cat >"$incoming"
+    fi
+    [[ -s $incoming ]] || die "UI script is empty."
+
+    local stamp
+    stamp=$(date +%Y%m%d-%H%M%S)
+    run_ui "$incoming" "$EVIDENCE_DIR/ui-$stamp.log"
+}
+
+cmd_screenshot() {
+    load_state
+    local path=""
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --path)
+                shift
+                path=${1:-}
+                ;;
+            *) die "Unknown screenshot flag: $1" ;;
+        esac
+        shift
+    done
+    [[ -n $path ]] || die "screenshot requires --path FILE"
+    mkdir -p "$(dirname -- "$path")"
+    xcrun simctl io "$UDID" screenshot "$path"
+}
+
+cmd_snapshot() {
+    load_state
+    local path=""
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --path)
+                shift
+                path=${1:-}
+                ;;
+            *) die "Unknown snapshot flag: $1" ;;
+        esac
+        shift
+    done
+    [[ -n $path ]] || die "snapshot requires --path FILE"
+    mkdir -p "$(dirname -- "$path")"
+    printf 'snapshot %s\n' "$path" | cmd_ui
+}
+
+cmd_openurl() {
+    load_state
+    local url=${1:-}
+    [[ -n $url ]] || die "openurl requires a URL"
+    xcrun simctl openurl "$UDID" "$url"
+}
+
+cmd_cleanup() {
+    need_run_id
+    if [[ ! -f $STATE_FILE ]]; then
+        printf 'No verification instance for %s; nothing to tear down.\n' "$TIDE_VERIFY_RUN_ID"
+        printf 'Evidence remains at %s if a previous run wrote it.\n' "$EVIDENCE_DIR"
+        return 0
+    fi
+    # shellcheck disable=SC1090
+    source "$STATE_FILE"
+
+    if [[ -n ${UDID:-} ]] && simulator_state "$UDID" >/dev/null 2>&1; then
+        xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+        if [[ ${CREATED_SIMULATOR:-0} == 1 ]]; then
+            xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
+            xcrun simctl delete "$UDID" >/dev/null 2>&1 || true
+        elif [[ ${BOOTED_BY_RUN:-0} == 1 ]]; then
+            xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
+        fi
+    fi
+
+    rm -rf "$RUN_DIR"
+    printf 'Cleaned verification instance %s.\n' "$TIDE_VERIFY_RUN_ID"
+    printf 'Evidence kept at %s\n' "$EVIDENCE_DIR"
+}
+
+main() {
+    local command=${1:-}
+    shift || true
+    case $command in
+        launch) cmd_launch "$@" ;;
+        doctor) cmd_doctor "$@" ;;
+        ui) cmd_ui "$@" ;;
+        screenshot) cmd_screenshot "$@" ;;
+        snapshot) cmd_snapshot "$@" ;;
+        openurl) cmd_openurl "$@" ;;
+        cleanup) cmd_cleanup "$@" ;;
+        -h|--help|help|"") usage ;;
+        *) usage; die "Unknown command: $command" ;;
+    esac
+}
+
+main "$@"
