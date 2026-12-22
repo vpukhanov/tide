@@ -84,10 +84,16 @@ platform :ios do
         sh(*args)
       end
 
+      repo_root = File.expand_path("..", __dir__)
+      widget_entitlements_path = File.join(repo_root, "TideWidget/TideWidget.entitlements")
+      app_entitlements_path = File.join(repo_root, "Tide/Tide.entitlements")
+      UI.user_error!("Missing #{widget_entitlements_path}") unless File.file?(widget_entitlements_path)
+      UI.user_error!("Missing #{app_entitlements_path}") unless File.file?(app_entitlements_path)
+
       Dir[File.join(widget_bundle, "Frameworks/*")].each { |nested| adhoc_sign.call(nested) }
-      adhoc_sign.call(widget_bundle, File.expand_path("TideWidget/TideWidget.entitlements"))
+      adhoc_sign.call(widget_bundle, widget_entitlements_path)
       Dir[File.join(app_bundle, "Frameworks/*")].each { |nested| adhoc_sign.call(nested) }
-      adhoc_sign.call(app_bundle, File.expand_path("Tide/Tide.entitlements"))
+      adhoc_sign.call(app_bundle, app_entitlements_path)
 
       build_app(
         project: "Tide.xcodeproj",
