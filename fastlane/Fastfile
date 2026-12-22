@@ -1,0 +1,82 @@
+require "base64"
+require "fileutils"
+require "shellwords"
+require "tmpdir"
+
+opt_out_usage
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Archive Tide and upload the build to TestFlight"
+  lane :beta do
+    key_id = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"].to_s.strip
+    issuer_id = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"].to_s.strip
+    key_content = ENV["APP_STORE_CONNECT_API_KEY_KEY"].to_s
+    missing = {
+      "APP_STORE_CONNECT_API_KEY_KEY_ID" => key_id,
+      "APP_STORE_CONNECT_API_KEY_ISSUER_ID" => issuer_id,
+      "APP_STORE_CONNECT_API_KEY_KEY" => key_content
+    }.select { |_, value| value.strip.empty? }.keys
+    UI.user_error!("Missing #{missing.join(', ')}") unless missing.empty?
+
+    runner_temp = ENV["RUNNER_TEMP"].to_s
+    key_dir = runner_temp.empty? ? Dir.tmpdir : runner_temp
+    key_path = File.expand_path("AuthKey_#{key_id}.p8", key_dir)
+
+    begin
+      decoded_key = key_content
+      if ENV["APP_STORE_CONNECT_API_KEY_IS_KEY_CONTENT_BASE64"] == "true" || !decoded_key.include?("BEGIN")
+        decoded_key = Base64.decode64(decoded_key)
+      end
+      decoded_key = decoded_key.gsub("\\n", "\n") unless decoded_key.include?("\n")
+
+      File.open(key_path, File::WRONLY | File::CREAT | File::TRUNC, 0o600) do |file|
+        file.write(decoded_key)
+      end
+
+      api_key = app_store_connect_api_key(
+        key_id: key_id,
+        issuer_id: issuer_id,
+        key_filepath: key_path,
+        duration: 1200
+      )
+
+      version = get_version_number(xcodeproj: "Tide.xcodeproj", target: "Tide")
+      latest_build = latest_testflight_build_number(
+        api_key: api_key,
+        app_identifier: "ru.pukhanov.Tide",
+        version: version,
+        initial_build_number: 0
+      )
+      next_build = latest_build.to_i + 1
+
+      xcargs = [
+        "CURRENT_PROJECT_VERSION=#{next_build}",
+        "-allowProvisioningUpdates",
+        "-authenticationKeyPath #{key_path.shellescape}",
+        "-authenticationKeyID #{key_id.shellescape}",
+        "-authenticationKeyIssuerID #{issuer_id.shellescape}"
+      ].join(" ")
+
+      build_app(
+        project: "Tide.xcodeproj",
+        scheme: "Tide",
+        export_method: "app-store-connect",
+        xcargs: xcargs,
+        export_options: {
+          signingStyle: "automatic",
+          teamID: "BFJQQT3YDX"
+        }
+      )
+
+      upload_to_testflight(
+        api_key: api_key,
+        skip_waiting_for_build_processing: true,
+        uses_non_exempt_encryption: false
+      )
+    ensure
+      FileUtils.rm_f(key_path)
+    end
+  end
+end
