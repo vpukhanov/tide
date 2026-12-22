@@ -1,0 +1,92 @@
+name: TestFlight
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight-main
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Resources and unit tests
+    runs-on: namespace-profile-golden-gate-standard
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify resources and run unit tests
+        run: |
+          xcodebuild -version
+          ./scripts/test.sh -destination-timeout 10 \
+            -resultBundlePath "$RUNNER_TEMP/TideTests.xcresult"
+
+      - name: Upload test results on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tide-testflight-test-results
+          path: ${{ runner.temp }}/TideTests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+  secrets:
+    name: Check App Store Connect secrets
+    runs-on: namespace-profile-ubuntu-default
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check App Store Connect secrets
+        id: check
+        env:
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+        run: |
+          if [ -n "$APP_STORE_CONNECT_API_KEY_KEY_ID" ] && [ -n "$APP_STORE_CONNECT_API_KEY_ISSUER_ID" ] && [ -n "$APP_STORE_CONNECT_API_KEY_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "App Store Connect secrets are missing. Skipping TestFlight upload."
+          fi
+
+  upload:
+    name: Archive and upload to TestFlight
+    needs: [test, secrets]
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: namespace-profile-golden-gate-standard
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Upload to TestFlight
+        env:
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+        run: |
+          xcodebuild -version
+          bundle exec fastlane beta
+
+      - name: Remove API key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

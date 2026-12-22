@@ -2,3 +2,14 @@
 xcuserdata/
 DerivedData/
 .build/
+*.p8
+AuthKey_*.p8
+AuthKey_*.json
+fastlane/api_key.json
+fastlane/README.md
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+vendor/bundle
+.bundle
