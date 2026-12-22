@@ -5,8 +5,9 @@ struct JournalView: View {
     let entries: [CheckIn]
     let today: TideDay
     let todayEntry: CheckIn?
-    let insights: JournalInsights
+    let notes: JournalNotes
     let cursor: JournalDaySelection
+    let dismissNote: () -> Void
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
     let deleteCheckIn: (TideDay, CheckInStore.DeleteContents) throws -> Void
@@ -47,10 +48,12 @@ struct JournalView: View {
             if entries.isEmpty {
                 EmptyJournalView(today: today, startCheckIn: checkIn)
             } else {
-                JournalContent(entries: entries, today: today, todayEntry: todayEntry, insights: insights,
+                JournalContent(entries: entries, today: today, todayEntry: todayEntry, notes: notes,
                                medications: MedicationTimeline(entries: entries),
                                checkIn: checkIn, openCheckIn: openCheckIn, confirmDeletion: confirmDeletion,
                                chooseHistoryMonth: chooseHistoryMonth,
+                               dismissNote: dismissNote,
+                               showEarlierStretch: showEarlierStretch,
                                visibleMetrics: $visibleMetrics,
                                cursor: cursor, period: $period)
             }
@@ -92,6 +95,17 @@ struct JournalView: View {
         }
     }
 
+    private func showEarlierStretch(_ stretch: ClosedRange<TideDay>) {
+        if stretch.lowerBound >= today.adding(-29) {
+            period = .month
+        } else if stretch.lowerBound >= today.adding(-89) {
+            period = .quarter
+        } else {
+            period = .all
+        }
+        cursor.select(stretch.lowerBound)
+    }
+
     private func confirmDeletion(_ day: TideDay) {
         guard let entry = entries.first(where: { $0.day == day }) else { return }
         let medicationOnly = entry.answers.isEmpty && entry.medications != nil
@@ -120,8 +134,8 @@ struct JournalView: View {
     }
     NavigationStack {
         JournalView(entries: entries, today: today, todayEntry: nil,
-                    insights: JournalInsights(entries: entries, today: today, highlightedID: nil),
-                    cursor: JournalDaySelection(), checkIn: {}, openCheckIn: { _ in },
+                    notes: JournalNotes(entries: entries, today: today, dismissedKind: nil),
+                    cursor: JournalDaySelection(), dismissNote: {}, checkIn: {}, openCheckIn: { _ in },
                     deleteCheckIn: { _, _ in }, chooseHistoryMonth: {}, openSettings: {})
     }
     .tint(TidePalette.accent)

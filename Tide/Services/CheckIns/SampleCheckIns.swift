@@ -6,6 +6,8 @@ import TideShared
 @MainActor
 enum SampleCheckIns {
     static let isEnabled = CommandLine.arguments.contains("--sample-check-ins")
+        || CommandLine.arguments.contains("--sample-note-check-ins")
+    static let showsNote = CommandLine.arguments.contains("--sample-note-check-ins")
     static let preferences = UserDefaults(suiteName: "ru.pukhanov.Tide.sample")!
 
     static func makeContainer() throws -> ModelContainer {
@@ -15,34 +17,28 @@ enum SampleCheckIns {
         let container = try ModelContainer(for: schema, configurations: configuration)
         let context = ModelContext(container)
         let today = TideDay.today
-        // These check-ins seed multiple Insights for the debug Journal.
-        let samples: [(daysAgo: Int, mood: Int, energy: Int, irritability: Int, restedness: Int, sleep: Int)] = [
-            (67, 3, 2, 3, 3, 450),
-            (48, 4, 3, 1, 4, 480),
-            (26, 3, 2, 2, 3, 465),
-            (24, 4, 3, 1, 3, 500),
-            (22, 3, 2, 2, 3, 485),
-            (20, 4, 3, 2, 3, 470),
-            (17, 2, 1, 4, 2, 525),
-            (14, 3, 2, 3, 2, 480),
-            (13, 4, 4, 2, 3, 405),
-            (11, 4, 3, 3, 2, 420),
-            (9, 4, 4, 2, 3, 390),
-            (7, 5, 5, 1, 4, 400),
-            (6, 4, 4, 1, 3, 415),
-            (4, 2, 3, 4, 2, 435),
-            (3, 4, 4, 3, 3, 390),
-            (1, 5, 5, 1, 4, 420),
-            (0, 4, 4, 2, 3, 405)
-        ]
-        for sample in samples {
-            let entry = CheckIn(day: today.adding(-sample.daysAgo), mood: sample.mood,
-                                energy: sample.energy, irritability: sample.irritability,
-                                restedness: sample.restedness, sleep: sample.sleep, revision: 1)
-            context.insert(try CheckInRecord(entry))
+        for daysAgo in 0...99 where daysAgo != 2 {
+            context.insert(try CheckInRecord(entry(daysAgo: daysAgo, today: today, noteStretch: showsNote)))
         }
         try context.save()
         return container
+    }
+
+    static func entry(daysAgo: Int, today: TideDay, noteStretch: Bool) -> CheckIn {
+        let day = today.adding(-daysAgo)
+        let earlierStretch = (70...76).contains(daysAgo)
+        let currentStretch = noteStretch && daysAgo <= 6
+        let inStretch = earlierStretch || currentStretch
+        let mood: Int
+        if daysAgo == 0 { mood = 4 }
+        else if daysAgo == 1 { mood = 5 }
+        else { mood = [3, 4, 4, 3, 4][daysAgo % 5] }
+        let energy = [3, 3, 4, 3, 2][daysAgo % 5]
+        let irritability = [2, 2, 1, 2, 3][daysAgo % 5]
+        let restedness = inStretch ? (daysAgo.isMultiple(of: 2) ? 4 : 3) : [3, 2, 3, 4, 3][daysAgo % 5]
+        let sleep = inStretch ? 340 : 450 + (daysAgo % 5) * 10 - 20
+        return CheckIn(day: day, mood: mood, energy: energy, irritability: irritability,
+                       restedness: restedness, sleep: sleep, revision: 1)
     }
 }
 #endif

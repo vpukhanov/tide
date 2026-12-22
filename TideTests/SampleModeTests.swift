@@ -36,5 +36,25 @@ struct SampleModeTests {
         #expect(try await health.sleepAccessRequestStatus() == .unnecessary)
         #expect(try await health.sleepMinutes(for: day) == 420)
     }
+
+    @Test func ordinarySampleJournalStaysQuiet() {
+        let today = TideDay.today
+        let entries = (0...99).compactMap { daysAgo -> CheckIn? in
+            daysAgo == 2 ? nil : SampleCheckIns.entry(daysAgo: daysAgo, today: today, noteStretch: false)
+        }.sorted { $0.day < $1.day }
+        #expect(JournalNoteEngine.currentNote(in: entries, through: today) == nil)
+        #expect(entries.first { $0.day == today }?.mood == 4)
+        #expect(entries.first { $0.day == today.adding(-1) }?.mood == 5)
+    }
+
+    @Test func noteSampleJournalShowsShorterSleepWhileRested() throws {
+        let today = TideDay.today
+        let entries = (0...99).compactMap { daysAgo -> CheckIn? in
+            daysAgo == 2 ? nil : SampleCheckIns.entry(daysAgo: daysAgo, today: today, noteStretch: true)
+        }.sorted { $0.day < $1.day }
+        let note = try #require(JournalNoteEngine.currentNote(in: entries, through: today))
+        #expect(note.kind == .shorterSleepStillRested)
+        #expect(note.earlierMatchCount >= 1)
+    }
 }
 #endif

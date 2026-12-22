@@ -45,6 +45,6 @@ Keep implementation details out of the map. Name only user paths, stable handles
 
 - [Daily check-in](./daily-check-in.md) covers first check-in, rating and sleep entry, save, cancel, and editing today's answers.
 - [Journal](./journal.md) covers the empty journal, Today summary, history, and opening a past day.
-- [Trends and insights](./trends-insights.md) covers the 30-day, 90-day, and All ranges, metric filters, and sample insights.
+- [Trends and notes](./trends-insights.md) covers the 30-day, 90-day, and All ranges, metric filters, and journal notes.
 - [Settings and export](./settings-export.md) covers Settings, reminders, Apple Health toggles, and CSV export.
 - [Medications](./medications.md) covers tracking a medication list from a check-in and seeing it on the journal.

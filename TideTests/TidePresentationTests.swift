@@ -24,14 +24,12 @@ struct TidePresentationTests {
 
     @Test func pendingRouteUsesTheNewDayAfterTheStoreRecovers() {
         var presentation = TidePresentation(today: today)
-        presentation.highlightedInsightID = "mood-higher"
 
         let openedWhileUnavailable = presentation.openRequestedCheckIn(storeAvailable: false)
         #expect(openedWhileUnavailable == false)
         #expect(presentation.sheet == nil)
         presentation.updateDay(today.adding(1))
 
-        #expect(presentation.highlightedInsightID == nil)
         let openedAfterRecovery = presentation.openRequestedCheckIn(storeAvailable: true)
         #expect(openedAfterRecovery)
         #expect(presentation.sheet == .editor(today.adding(1)))

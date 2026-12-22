@@ -1,6 +1,6 @@
 # Journal
 
-The journal is Tide's home screen. It shows Today, and once any check-in exists it also shows trends, insights, and a monthly history of days.
+The journal is Tide's home screen. It shows Today, and once any check-in exists it also shows trends, an optional note, and a monthly history of days.
 
 ## Sub-features
 
@@ -24,7 +24,7 @@ Preconditions:
 - History proof uses `control-tide launch --sample` and doctor mode `sample`. Sample data includes today and yesterday.
 - Evidence directory is `/tmp/tide-verify-evidence/$TIDE_VERIFY_RUN_ID/journal/`.
 
-- **Empty journal.** After `--empty`, run `wait-id first-check-in` and `wait-label "How are you feeling today?"`. History, Trends, and Insights are absent.
+- **Empty journal.** After `--empty`, run `wait-id first-check-in` and `wait-label "How are you feeling today?"`. History, Trends, and notes are absent.
 - **Today after sample launch.** After `--sample`, run `wait-id today-check-in`. The control's label is `Edit today’s check-in`.
 - **History.** Swipe until a history row is visible. Run `swipe-up`. Rows are labeled with the weekday, month, day, and year, for example a date label rather than an identifier.
 - **Open yesterday.** Tap yesterday's history row by its date label. The editor opens with `check-in-cancel`. Sample yesterday mood is 5, so `metric-mood-5` is selected.

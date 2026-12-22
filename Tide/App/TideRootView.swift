@@ -7,6 +7,7 @@ struct TideRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(HealthPreference.shareMood) private var shareMood = false
     @AppStorage("showCheckInSiriTip") private var showCheckInSiriTip = true
+    @AppStorage(JournalNoteDismissals.defaultsKey) private var dismissedJournalNoteKind = ""
 
     let workflow: CheckInWorkflow
     let health: any CheckInHealthAccess
@@ -30,19 +31,25 @@ struct TideRootView: View {
     var body: some View {
         let today = presentation.today
         let entries = store.entries
-        let insights = JournalInsights(entries: entries, today: today, highlightedID: presentation.highlightedInsightID)
+        let notes = JournalNotes(entries: entries, today: today,
+                                 dismissedKind: dismissedJournalNoteKind.isEmpty ? nil : dismissedJournalNoteKind)
 
         NavigationStack {
             if store.loadFailed {
                 JournalUnavailableView(retry: refreshDay)
             } else {
-                JournalView(entries: entries, today: today, todayEntry: store[today], insights: insights,
+                JournalView(entries: entries, today: today, todayEntry: store[today], notes: notes,
                             cursor: journalSelection,
+                            dismissNote: {
+                                if let kind = notes.candidate?.kind.rawValue {
+                                    dismissedJournalNoteKind = kind
+                                }
+                            },
                             checkIn: openToday, openCheckIn: openCheckIn, deleteCheckIn: deleteCheckIn,
                             chooseHistoryMonth: { presentation.sheet = .historyMonth },
                             openSettings: { presentation.sheet = .settings })
                     .safeAreaInset(edge: .bottom) {
-                        if showCheckInSiriTip, savedDay == today, store[today] != nil, insights.highlight == nil {
+                        if showCheckInSiriTip, savedDay == today, store[today] != nil {
                             SiriTipView(intent: OpenCheckInIntent(), isVisible: $showCheckInSiriTip)
                                 .frame(maxWidth: TideSpacing.formWidth)
                                 .padding(.horizontal, TideSpacing.lg)
@@ -78,8 +85,8 @@ struct TideRootView: View {
             if url == URL(string: "tidevibed://check-in") { route.requestOpen() }
         }
         .onChange(of: store.remoteChangeCount) { refreshDay() }
-        .onChange(of: insights.highlight?.id) { _, id in
-            if id == nil { presentation.highlightedInsightID = nil }
+        .onChange(of: notes.candidate?.kind.rawValue) { _, kind in
+            if kind == nil { dismissedJournalNoteKind = "" }
         }
         .onChange(of: route.pending, initial: true) { openRequestedCheckIn() }
     }
@@ -89,7 +96,6 @@ struct TideRootView: View {
         let result = try workflow.save(draft, on: day, today: current, shareMood: shareMood)
         presentation.updateDay(current)
         savedDay = day
-        if let highlight = result.highlight { presentation.highlightedInsightID = highlight.id }
         presentation.sheet = nil
     }
 

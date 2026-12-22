@@ -11,7 +11,7 @@ RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-27-3
 usage() {
     cat <<'EOF'
 Usage:
-  control-tide launch [--empty|--sample]
+  control-tide launch [--empty|--sample|--sample-note]
   control-tide doctor
   control-tide ui [--script FILE]
   control-tide screenshot --path FILE
@@ -96,7 +96,7 @@ wait_until_usable() {
     local script="$RUN_DIR/ready.drive"
     local snapshot="$EVIDENCE_DIR/launch-journal.debug.txt"
     local screenshot="$EVIDENCE_DIR/launch-journal.png"
-    if [[ $MODE == sample ]]; then
+    if [[ $MODE == sample || $MODE == sample-note ]]; then
         cat >"$script" <<EOF
 wait-id today-check-in 20
 wait-label "Tide Journal" 10
@@ -121,6 +121,7 @@ cmd_launch() {
         case $1 in
             --empty) MODE=empty ;;
             --sample) MODE=sample ;;
+            --sample-note) MODE=sample-note ;;
             *) die "Unknown launch flag: $1" ;;
         esac
         shift
@@ -161,6 +162,9 @@ cmd_launch() {
     if [[ $MODE == sample ]]; then
         xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" --sample-check-ins \
             >"$EVIDENCE_DIR/launch-simctl.txt"
+    elif [[ $MODE == sample-note ]]; then
+        xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" --sample-note-check-ins \
+            >"$EVIDENCE_DIR/launch-simctl.txt"
     else
         xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" \
             >"$EVIDENCE_DIR/launch-simctl.txt"
@@ -189,7 +193,7 @@ cmd_doctor() {
     build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PATH/Info.plist")
 
     local script="$RUN_DIR/doctor.drive"
-    if [[ $MODE == sample ]]; then
+    if [[ $MODE == sample || $MODE == sample-note ]]; then
         printf 'wait-id today-check-in 10\n' >"$script"
     else
         printf 'wait-id first-check-in 10\nwait-label "Start my first check-in" 5\n' >"$script"

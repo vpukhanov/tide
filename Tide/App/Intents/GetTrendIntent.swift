@@ -6,7 +6,7 @@ import TideShared
 struct GetTrendIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Recent Trend"
     static let description: IntentDescription? = IntentDescription(
-        "Compare one check-in metric over the last two weeks with the previous two weeks."
+        "Describe the current journal note for one check-in metric, or say that there is no current note."
     )
     static let supportedModes: IntentModes = .background
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
@@ -74,7 +74,6 @@ struct TrendReport: TransientAppEntity {
         let days = today.adding(-27)...today
         self.days = days
 
-        // A paired insight can mention a second, private metric the user never asked for.
         let selected: [CheckIn] = entries.compactMap { entry in
             guard days.contains(entry.day), let value = entry[measurement] else { return nil }
             var answers = CheckInAnswers()
@@ -82,13 +81,11 @@ struct TrendReport: TransientAppEntity {
             return CheckIn(day: entry.day, answers: answers, revision: entry.revision)
         }
         plot = JournalTrendSeries(entries: selected, days: days).plots.first { $0.metric == measurement }
-        if let finding = InsightEngine.observations(in: selected, through: today).first {
-            let title = String(localized: finding.title)
-            summary = String(localized: "\(title). Tide compared the last two weeks with the previous two.")
-        } else if selected.isEmpty {
+        let note = JournalNoteEngine.currentNote(in: entries, through: today)
+        if selected.isEmpty {
             summary = String(localized: "No answers for \(measurement.title) in the last 28 days.")
         } else {
-            summary = String(localized: "Tide couldn’t identify a clear trend for \(measurement.title) in the last 28 days.")
+            summary = JournalNoteCopy.shortcutSummary(for: measurement, note: note, locale: .current)
         }
     }
 

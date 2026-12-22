@@ -30,21 +30,21 @@ struct JournalReadIntentTests {
     }
 
     @Test func trendsOnlyReportTheRequestedMeasurementWithinTheComparisonPeriod() throws {
-        let paired = (-28...1).map { offset in
-            makeCheckIn(on: today.adding(offset), energy: offset < -13 ? 2 : 4, sleep: offset < -13 ? 480 : 390)
+        let paired = (-69...0).map { offset in
+            makeCheckIn(on: today.adding(offset), energy: offset >= -6 ? 5 : 3, sleep: offset >= -6 ? 320 : 450)
         }
-        let energyOnly = paired.map { CheckIn(day: $0.day, energy: $0.energy, revision: 1) }
-        #expect(InsightEngine.observations(in: paired, through: today).first?.id == "sleep-energy")
+        let note = try #require(JournalNoteEngine.currentNote(in: paired, through: today))
+        #expect(note.kind == .shorterSleepHigherEnergy)
 
         let report = TrendReport(metric: .energy, entries: paired, through: today)
-        let isolated = TrendReport(metric: .energy, entries: energyOnly, through: today)
-        let finding = try #require(InsightEngine.observations(in: energyOnly, through: today).first)
-        #expect(report.summary == isolated.summary)
-        #expect(report.summary.contains(String(localized: finding.title)))
+        #expect(report.summary.contains(String(localized: JournalNoteCopy.title(for: note.kind))))
         #expect(report.plot?.metric == .energy)
         #expect(report.plot?.points.count == 28)
         #expect(report.plot?.points.first?.day == today.adding(-27))
         #expect(report.plot?.points.last?.day == today)
+
+        let mood = TrendReport(metric: .mood, entries: paired, through: today)
+        #expect(mood.summary == String(localized: "There is no current note for \(Metric.mood.title)."))
     }
 
     @Test func missingAndSparseAnswersDontImplyAStableTrend() {
