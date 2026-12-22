@@ -5,8 +5,9 @@ struct JournalView: View {
     let entries: [CheckIn]
     let today: TideDay
     let todayEntry: CheckIn?
-    let insights: JournalInsights
+    let notes: JournalNotes
     let cursor: JournalDaySelection
+    let dismissNote: () -> Void
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
     let deleteCheckIn: (TideDay, CheckInStore.DeleteContents) throws -> Void
@@ -15,6 +16,7 @@ struct JournalView: View {
 
     @State private var period = JournalTrendPeriod.month
     @State private var visibleMetrics = Set(Metric.allCases)
+    @State private var preserveSelectionOnPeriodChange = false
     @State private var deletion: Deletion?
     @State private var deletionFailed = false
 
@@ -47,10 +49,12 @@ struct JournalView: View {
             if entries.isEmpty {
                 EmptyJournalView(today: today, startCheckIn: checkIn)
             } else {
-                JournalContent(entries: entries, today: today, todayEntry: todayEntry, insights: insights,
+                JournalContent(entries: entries, today: today, todayEntry: todayEntry, notes: notes,
                                medications: MedicationTimeline(entries: entries),
                                checkIn: checkIn, openCheckIn: openCheckIn, confirmDeletion: confirmDeletion,
                                chooseHistoryMonth: chooseHistoryMonth,
+                               dismissNote: dismissNote,
+                               showEarlierStretch: showEarlierStretch,
                                visibleMetrics: $visibleMetrics,
                                cursor: cursor, period: $period)
             }
@@ -78,7 +82,13 @@ struct JournalView: View {
                 Button("Settings", systemImage: "gearshape", action: openSettings)
             }
         }
-        .onChange(of: period) { cursor.select(nil) }
+        .onChange(of: period) {
+            if preserveSelectionOnPeriodChange {
+                preserveSelectionOnPeriodChange = false
+            } else {
+                cursor.select(nil)
+            }
+        }
         .onChange(of: today) { cursor.select(nil) }
         .alert(deletion?.title ?? "Delete check-in?", item: $deletion) { request in
             Button("Delete", role: .destructive) { delete(request) }
@@ -90,6 +100,22 @@ struct JournalView: View {
         } message: {
             Text("Try deleting the check-in again.")
         }
+    }
+
+    private func showEarlierStretch(_ stretch: ClosedRange<TideDay>) {
+        let nextPeriod: JournalTrendPeriod
+        if stretch.lowerBound >= today.adding(-29) {
+            nextPeriod = .month
+        } else if stretch.lowerBound >= today.adding(-89) {
+            nextPeriod = .quarter
+        } else {
+            nextPeriod = .all
+        }
+        if period != nextPeriod {
+            preserveSelectionOnPeriodChange = true
+            period = nextPeriod
+        }
+        cursor.select(stretch.lowerBound)
     }
 
     private func confirmDeletion(_ day: TideDay) {
@@ -120,8 +146,8 @@ struct JournalView: View {
     }
     NavigationStack {
         JournalView(entries: entries, today: today, todayEntry: nil,
-                    insights: JournalInsights(entries: entries, today: today, highlightedID: nil),
-                    cursor: JournalDaySelection(), checkIn: {}, openCheckIn: { _ in },
+                    notes: JournalNotes(entries: entries, today: today, dismissedKind: nil),
+                    cursor: JournalDaySelection(), dismissNote: {}, checkIn: {}, openCheckIn: { _ in },
                     deleteCheckIn: { _, _ in }, chooseHistoryMonth: {}, openSettings: {})
     }
     .tint(TidePalette.accent)

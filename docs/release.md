@@ -18,7 +18,7 @@ Tide’s app icon comes from `Tide/AppIcon.icon`. When updating it, confirm the 
 
 ## UI regression checks
 
-- [ ] Open the Journal with an empty store and with sample data. Verify Today, Trends, Insights, and History on iPhone and on both displays of iPhone Duo. Fold and unfold the device with a check-in open to confirm the draft stays intact.
+- [ ] Open the Journal with an empty store and with sample data. Verify Today, Trends, notes, and History on iPhone and on both displays of iPhone Duo. Fold and unfold the device with a check-in open to confirm the draft stays intact.
 - [ ] Save a complete check-in and a partial one, then edit an existing one and clear individual answers. Verify the saved values, blank answers, history card, and trend gaps. Select another history month and return to today.
 - [ ] If a time zone change puts a saved check-in after the current local date, verify that its history card opens the answers for viewing and that the editor becomes available when that date arrives.
 - [ ] Check English and Russian, light and dark appearance, large Dynamic Type, and VoiceOver. Exercise metric selection and clearing, sleep duration entry, chart navigation, month navigation, and dismissing a sheet.

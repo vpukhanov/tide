@@ -203,32 +203,21 @@ struct CheckInStoreTests {
         }
     }
 
-    @Test func highlightsANewInsightWhenTodayIsFirstSaved() throws {
+    @Test func firstSaveOfTodayDoesNotRecordAnInsightHighlight() throws {
         try withStoreURL { url in
             let store = store(at: url)
-            let selectHighlight: ([CheckIn], Set<String>) -> TideInsight? = { entries, shownIDs in
-                NewCheckInInsight.select(from: entries, through: today, shownIDs: shownIDs)
-            }
             for offset in -27 ... -14 {
                 let day = today.adding(offset)
                 _ = try store.save(makeCheckInDraft(answers: makeCheckIn(on: day).answers), on: day, today: today)
             }
             let improvedMood = makeCheckInDraft(answers: makeCheckIn(on: today, mood: 5).answers)
             for offset in [-13, -11, -9, -6, -4] {
-                let backfill = try store.save(improvedMood, on: today.adding(offset), today: today,
-                                              selectHighlight: selectHighlight)
-                #expect(backfill.highlight == nil)
+                _ = try store.save(improvedMood, on: today.adding(offset), today: today)
             }
 
-            let first = try store.save(improvedMood, on: today, today: today, selectHighlight: selectHighlight)
-            #expect(first.highlight?.id == "mood-higher")
-            let persisted = try ModelContext(container(at: url)).fetch(FetchDescriptor<ShownInsight>())
-            #expect(persisted.map(\.insightID) == ["mood-higher"])
-
-            let reopened = self.store(at: url)
-            let edit = try reopened.save(CheckInDraft(reopened[today]), on: today, today: today,
-                                         selectHighlight: selectHighlight)
-            #expect(edit.highlight == nil)
+            let first = try store.save(improvedMood, on: today, today: today)
+            #expect(first.highlight == nil)
+            #expect(try ModelContext(container(at: url)).fetch(FetchDescriptor<ShownInsight>()).isEmpty)
         }
     }
 

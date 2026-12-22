@@ -34,7 +34,7 @@ Tide exposes six actions. Each requires the device running Tide to be unlocked.
 | Open Check-In by Date | Opens a chosen day. Existing future entries are read-only after a time zone change. |
 | Get Today’s Check-In Status | Returns the date, whether an entry exists and the number of answered questions. A saved medication change alone counts as an entry with zero answers. |
 | Prepare Check-In | Opens an unsaved draft with the supplied date, sleep duration and ratings. Omitted answers are preserved. Sleep belongs to the day of waking. |
-| Get Recent Trend | Compares one metric over two consecutive 14-day periods. The result contains the metric and a summary. |
+| Get Recent Trend | Returns the current journal note for one metric, or a quiet sentence that there is no current note. |
 
 The first three actions, status and trends have English and Russian App Shortcut phrases. Configure **Prepare Check-In** in Shortcuts with the fields you need. In the [Siri AI Developer Preview](https://developer.apple.com/documentation/appintents/siri-ai-developer-preview), try “In Tide, I slept seven hours and twenty minutes and my energy was low.” Review the proposed answers before saving.
 

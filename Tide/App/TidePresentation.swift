@@ -12,7 +12,6 @@ struct TidePresentation {
 
     private(set) var today: TideDay
     var sheet: Sheet?
-    var highlightedInsightID: TideInsight.ID?
 
     init(today: TideDay) {
         self.today = today
@@ -21,7 +20,6 @@ struct TidePresentation {
     mutating func updateDay(_ day: TideDay) {
         guard day != today else { return }
         today = day
-        highlightedInsightID = nil
     }
 
     mutating func openCheckIn(on day: TideDay, prefill: CheckInAnswers = CheckInAnswers()) {

@@ -9,12 +9,23 @@ struct SettingsView: View {
     let reminder: DailyReminder
     let store: CheckInStore
 
+    @AppStorage("didShowNotesDisclaimer") private var didShowNotesDisclaimer = false
+    @State private var keepNotesDisclaimerVisible = false
     @State private var exportStart: TideDay?
     @State private var exportEnd: TideDay?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: TideSpacing.lg + TideSpacing.xs) {
+                if !didShowNotesDisclaimer || keepNotesDisclaimerVisible {
+                    Text("Notes describe your check-ins. They are not a diagnosis.")
+                        .font(.subheadline)
+                        .foregroundStyle(TidePalette.secondary)
+                        .onAppear {
+                            keepNotesDisclaimerVisible = true
+                            didShowNotesDisclaimer = true
+                        }
+                }
                 ReminderSettingsSection(reminder: reminder)
                 if health.isAvailable {
                     AppleHealthSettingsSection(health: health)

@@ -24,9 +24,7 @@ struct CheckInWorkflow {
 
     func save(_ draft: CheckInDraft, on day: TideDay, today: TideDay, shareMood: Bool) throws -> CheckInStore.SaveResult {
         setMoodSharingEnabled(shareMood)
-        let result = try store.save(draft, on: day, today: today) { entries, shownIDs in
-            NewCheckInInsight.select(from: entries, through: today, shownIDs: shownIDs)
-        }
+        let result = try store.save(draft, on: day, today: today)
         publishWidgetState?(today, store[today] != nil)
         didSaveCheckIn?(day)
         moodSharing?.enqueue(result.entry, previous: result.previousEntry)

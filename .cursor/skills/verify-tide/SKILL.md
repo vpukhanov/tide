@@ -20,7 +20,7 @@ export TIDE_VERIFY_RUN_ID=my-run
 
 `--empty` uninstalls Tide on the run simulator, reinstalls the Debug build, and launches with no arguments. SwiftData creates the journal on first open. The empty journal is usable when the button `first-check-in` (`Start my first check-in`) and the header `Tide Journal` exist.
 
-For seeded journal, trends, insights, and history journeys:
+For seeded journal, trends, notes, and history journeys:
 
 ```sh
 .cursor/skills/verify-tide/scripts/control-tide launch --sample

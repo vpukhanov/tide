@@ -6,23 +6,22 @@ extension EnvironmentValues {
 }
 
 struct JournalContent: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
     let entries: [CheckIn]
     let today: TideDay
     let todayEntry: CheckIn?
-    let insights: JournalInsights
+    let notes: JournalNotes
     let medications: MedicationTimeline
     let checkIn: () -> Void
     let openCheckIn: (TideDay) -> Void
     let confirmDeletion: (TideDay) -> Void
     let chooseHistoryMonth: () -> Void
+    let dismissNote: () -> Void
+    let showEarlierStretch: (ClosedRange<TideDay>) -> Void
     @Binding var visibleMetrics: Set<Metric>
     let cursor: JournalDaySelection
     @Binding var period: JournalTrendPeriod
-
-    private enum ScrollTarget { case top }
 
     var body: some View {
         GeometryReader { geometry in
@@ -75,45 +74,30 @@ struct JournalContent: View {
     }
 
     private func primaryPane(inset: CGFloat, includesCheckIns: Bool) -> some View {
-        ScrollViewReader { scroll in
-            List {
-                VStack(alignment: .leading, spacing: TideSpacing.md) {
-                    if includesCheckIns { todaySummary }
-                    if let highlight = insights.highlight {
-                        Label {
-                            Text(highlight.title)
-                        } icon: {
-                            Image(systemName: "chart.line.uptrend.xyaxis")
+        List {
+            VStack(alignment: .leading, spacing: TideSpacing.md) {
+                if includesCheckIns { todaySummary }
+                if includesCheckIns { TideDivider() }
+                if let note = notes.visible {
+                    JournalNoteSection(note: note, showEarlierStretch: {
+                        if let earlier = note.mostRecentEarlierStretch {
+                            showEarlierStretch(earlier)
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(TidePalette.accent)
-                    }
-                    if includesCheckIns || insights.highlight != nil { TideDivider() }
-                    TrendsSection(entries: entries, medications: medications, today: today,
-                                  visibleMetrics: $visibleMetrics, cursor: cursor, period: $period)
-                    if !insights.observations.isEmpty {
-                        TideDivider()
-                        InsightsSection(insights: insights.observations)
-                    }
-                    if includesCheckIns { TideDivider() }
+                    }, dismiss: dismissNote)
+                    TideDivider()
                 }
-                .journalRow(inset: inset)
-                .id(ScrollTarget.top)
-                if includesCheckIns { history(inset: inset) }
+                TrendsSection(entries: entries, medications: medications, today: today,
+                              visibleMetrics: $visibleMetrics, cursor: cursor, period: $period)
+                if includesCheckIns { TideDivider() }
             }
-            .listStyle(.plain)
-            .listSectionSpacing(0)
-            .scrollContentBackground(.hidden)
-            .frame(maxWidth: includesCheckIns ? 680 : .infinity)
-            .frame(maxWidth: .infinity)
-            .onChange(of: insights.highlight?.id) { _, id in
-                if id != nil {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                        scroll.scrollTo(ScrollTarget.top, anchor: .top)
-                    }
-                }
-            }
+            .journalRow(inset: inset)
+            if includesCheckIns { history(inset: inset) }
         }
+        .listStyle(.plain)
+        .listSectionSpacing(0)
+        .scrollContentBackground(.hidden)
+        .frame(maxWidth: includesCheckIns ? 680 : .infinity)
+        .frame(maxWidth: .infinity)
     }
 
     private func checkInsPane(inset: CGFloat) -> some View {
