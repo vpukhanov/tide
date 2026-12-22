@@ -40,6 +40,18 @@ struct JournalNoteEngineTests {
         let entries = uniqued(usualJournal(energy: 3) + stretch(through: today, energy: 5, restedness: 4, sleep: 320))
         let note = try #require(JournalNoteEngine.currentNote(in: entries, through: today))
         #expect(note.kind == .shorterSleepHigherEnergy)
+        let body = JournalNoteCopy.body(for: note, locale: Locale(identifier: "en_US"))
+        #expect(body.contains("energy was closer to very energetic") || body.contains("energy was closer to energetic"))
+        #expect(!body.contains("you also recorded energetic or very energetic"))
+    }
+
+    @Test func pairingCopyUsesTheRecordedStretchMedian() throws {
+        let entries = uniqued(usualJournal(energy: 2) + stretch(through: today, energy: 3, restedness: 3, sleep: 320))
+        let note = try #require(JournalNoteEngine.currentNote(in: entries, through: today))
+        #expect(note.kind == .shorterSleepHigherEnergy)
+        let body = JournalNoteCopy.body(for: note, locale: Locale(identifier: "en_US"))
+        #expect(body.contains("energy was closer to moderate"))
+        #expect(!body.contains("energetic or very energetic"))
     }
 
     @Test func reportsLongerSleepWithLowerEnergy() throws {

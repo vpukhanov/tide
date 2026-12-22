@@ -53,4 +53,11 @@ enum JournalNoteDismissals {
         guard let note else { return nil }
         return note.kind.rawValue == dismissedKind ? nil : note
     }
+
+    static func reconciledKind(dismissedKind: String?, candidate: JournalNote?, todaySaved: Bool) -> String? {
+        guard let dismissedKind, !dismissedKind.isEmpty else { return nil }
+        guard todaySaved else { return dismissedKind }
+        guard let candidate else { return nil }
+        return candidate.kind.rawValue == dismissedKind ? dismissedKind : nil
+    }
 }

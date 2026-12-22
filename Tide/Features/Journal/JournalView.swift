@@ -16,6 +16,7 @@ struct JournalView: View {
 
     @State private var period = JournalTrendPeriod.month
     @State private var visibleMetrics = Set(Metric.allCases)
+    @State private var preserveSelectionOnPeriodChange = false
     @State private var deletion: Deletion?
     @State private var deletionFailed = false
 
@@ -81,7 +82,13 @@ struct JournalView: View {
                 Button("Settings", systemImage: "gearshape", action: openSettings)
             }
         }
-        .onChange(of: period) { cursor.select(nil) }
+        .onChange(of: period) {
+            if preserveSelectionOnPeriodChange {
+                preserveSelectionOnPeriodChange = false
+            } else {
+                cursor.select(nil)
+            }
+        }
         .onChange(of: today) { cursor.select(nil) }
         .alert(deletion?.title ?? "Delete check-in?", item: $deletion) { request in
             Button("Delete", role: .destructive) { delete(request) }
@@ -96,12 +103,17 @@ struct JournalView: View {
     }
 
     private func showEarlierStretch(_ stretch: ClosedRange<TideDay>) {
+        let nextPeriod: JournalTrendPeriod
         if stretch.lowerBound >= today.adding(-29) {
-            period = .month
+            nextPeriod = .month
         } else if stretch.lowerBound >= today.adding(-89) {
-            period = .quarter
+            nextPeriod = .quarter
         } else {
-            period = .all
+            nextPeriod = .all
+        }
+        if period != nextPeriod {
+            preserveSelectionOnPeriodChange = true
+            period = nextPeriod
         }
         cursor.select(stretch.lowerBound)
     }

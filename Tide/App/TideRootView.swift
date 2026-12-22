@@ -85,8 +85,8 @@ struct TideRootView: View {
             if url == URL(string: "tidevibed://check-in") { route.requestOpen() }
         }
         .onChange(of: store.remoteChangeCount) { refreshDay() }
-        .onChange(of: notes.candidate?.kind.rawValue) { _, kind in
-            if kind == nil { dismissedJournalNoteKind = "" }
+        .onChange(of: noteDismissalToken, initial: true) { _, _ in
+            reconcileDismissedJournalNote()
         }
         .onChange(of: route.pending, initial: true) { openRequestedCheckIn() }
     }
@@ -126,6 +126,25 @@ struct TideRootView: View {
         if let request = route.pending, presentation.openRequestedCheckIn(request, storeAvailable: !store.loadFailed) {
             route.consumeOpenRequest()
         }
+    }
+
+    private var noteDismissalToken: String {
+        let today = presentation.today
+        let todaySaved = store.entries.contains { $0.day == today && !$0.answers.isEmpty }
+        let kind = JournalNoteEngine.currentNote(in: store.entries, through: today)?.kind.rawValue ?? ""
+        return "\(today.key)|\(todaySaved)|\(kind)"
+    }
+
+    private func reconcileDismissedJournalNote() {
+        let today = presentation.today
+        let todaySaved = store.entries.contains { $0.day == today && !$0.answers.isEmpty }
+        let candidate = JournalNoteEngine.currentNote(in: store.entries, through: today)
+        let next = JournalNoteDismissals.reconciledKind(
+            dismissedKind: dismissedJournalNoteKind.isEmpty ? nil : dismissedJournalNoteKind,
+            candidate: candidate,
+            todaySaved: todaySaved
+        )
+        dismissedJournalNoteKind = next ?? ""
     }
 }
 
