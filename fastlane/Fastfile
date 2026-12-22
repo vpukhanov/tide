@@ -39,7 +39,7 @@ platform :ios do
         key_id: key_id,
         issuer_id: issuer_id,
         key_filepath: key_path,
-        duration: 1200
+        duration: 1140
       )
 
       version = get_version_number(xcodeproj: "Tide.xcodeproj", target: "Tide")
