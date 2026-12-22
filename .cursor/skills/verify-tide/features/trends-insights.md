@@ -9,14 +9,14 @@ Trends plot mood, energy, irritability, restedness, and sleep over 30 days, 90 d
 - `trends-metrics` hides or shows individual metrics from the Metrics menu.
 - `notes-quiet` shows Trends with no note on the ordinary sample journal.
 - `notes-visible` shows one note above the charts on the note sample journal.
-- `notes-dismiss` hides the current note after Dismiss.
+- `notes-dismiss` hides the current note after the close button.
 
 ## How to get to it (user POV)
 
 - Open the journal after at least one check-in exists.
 - Use the `30 days` / `90 days` / `All` control in Trends.
 - Choose the Metrics filter button beside that control.
-- Read a note above Trends when one is current, or choose Dismiss.
+- Read a note above Trends when one is current, or tap the close button on the note title.
 
 ## Driving it with control-tide
 
@@ -33,7 +33,7 @@ Preconditions:
 - **Hide a metric.** Run `tap-id trend-metrics`, then `tap-label Mood`. Mood history leaves the visible chart set. Open the menu again and restore Mood.
 - **Quiet journal.** After `--sample`, confirm `Insights` is absent and `journal-note` is absent.
 - **Note.** After `--sample-note`, run `wait-id journal-note`. The note sits above the charts. The title includes a sparkle symbol.
-- **Dismiss.** Run `tap-id journal-note-dismiss`. `journal-note` leaves the journal.
+- **Dismiss.** Run `tap-id journal-note-dismiss`. The close button sits on the title row. `journal-note` leaves the journal.
 - **Proof.** Return to `30 days`. Capture `trends-insights/sample-trends.debug.txt` and `trends-insights/sample-trends.png`. The screenshot shows Tide, Trends, and at least one metric chart.
 
 ## Gotchas
