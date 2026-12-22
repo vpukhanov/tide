@@ -14,8 +14,8 @@ concurrency:
 jobs:
   test:
     name: Resources and unit tests
-    runs-on: xcode-27
-    timeout-minutes: 10
+    runs-on: namespace-profile-golden-gate-standard
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
@@ -40,7 +40,7 @@ jobs:
 
   secrets:
     name: Check App Store Connect secrets
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-ubuntu-default
     outputs:
       ready: ${{ steps.check.outputs.ready }}
     steps:
@@ -62,7 +62,7 @@ jobs:
     name: Archive and upload to TestFlight
     needs: [test, secrets]
     if: needs.secrets.outputs.ready == 'true'
-    runs-on: xcode-27
+    runs-on: namespace-profile-golden-gate-standard
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
