@@ -16,7 +16,7 @@ concurrency:
 jobs:
   verify:
     name: Resources and unit tests
-    runs-on: xcode-27
+    runs-on: namespace-profile-golden-gate-standard
     timeout-minutes: 10
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
