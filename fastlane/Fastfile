@@ -51,8 +51,8 @@ platform :ios do
       )
       next_build = latest_build.to_i + 1
 
-      xcargs = [
-        "CURRENT_PROJECT_VERSION=#{next_build}",
+      archive_path = File.expand_path("Tide.xcarchive", key_dir)
+      auth_xcargs = [
         "-allowProvisioningUpdates",
         "-authenticationKeyPath #{key_path.shellescape}",
         "-authenticationKeyID #{key_id.shellescape}",
@@ -62,13 +62,67 @@ platform :ios do
       build_app(
         project: "Tide.xcodeproj",
         scheme: "Tide",
+        skip_package_ipa: true,
+        archive_path: archive_path,
+        xcargs: [
+          "CURRENT_PROJECT_VERSION=#{next_build}",
+          "CODE_SIGNING_ALLOWED=NO",
+          "CODE_SIGNING_REQUIRED=NO",
+          "CODE_SIGN_IDENTITY="
+        ].join(" ")
+      )
+
+      app_bundle = File.join(archive_path, "Products/Applications/Tide.app")
+      widget_bundle = File.join(app_bundle, "PlugIns/TideWidget.appex")
+      UI.user_error!("Archive is missing Tide.app") unless Dir.exist?(app_bundle)
+      UI.user_error!("Archive is missing TideWidget.appex") unless Dir.exist?(widget_bundle)
+
+      adhoc_sign = lambda do |bundle, entitlements = nil|
+        args = ["codesign", "--force", "--sign", "-", "--timestamp=none", "--generate-entitlement-der"]
+        args += ["--entitlements", entitlements] if entitlements
+        args << bundle
+        sh(*args)
+      end
+
+      Dir[File.join(widget_bundle, "Frameworks/*")].each { |nested| adhoc_sign.call(nested) }
+      adhoc_sign.call(widget_bundle, File.expand_path("TideWidget/TideWidget.entitlements"))
+      Dir[File.join(app_bundle, "Frameworks/*")].each { |nested| adhoc_sign.call(nested) }
+      adhoc_sign.call(app_bundle, File.expand_path("Tide/Tide.entitlements"))
+
+      build_app(
+        project: "Tide.xcodeproj",
+        scheme: "Tide",
+        skip_build_archive: true,
+        archive_path: archive_path,
         export_method: "app-store-connect",
-        xcargs: xcargs,
+        export_xcargs: auth_xcargs,
         export_options: {
           signingStyle: "automatic",
           teamID: "BFJQQT3YDX"
         }
       )
+
+      ipa_path = lane_context[SharedValues::IPA_OUTPUT_PATH].to_s
+      UI.user_error!("Export did not produce an IPA") if ipa_path.empty? || !File.file?(ipa_path)
+
+      Dir.mktmpdir("tide-ipa") do |dir|
+        sh("ditto", "-x", "-k", ipa_path, dir)
+        exported_app = File.join(dir, "Payload/Tide.app")
+        exported_widget = File.join(exported_app, "PlugIns/TideWidget.appex")
+        app_entitlements = sh("codesign -d --entitlements :- --xml #{exported_app.shellescape} 2>/dev/null")
+        widget_entitlements = sh("codesign -d --entitlements :- --xml #{exported_widget.shellescape} 2>/dev/null")
+        {
+          "com.apple.developer.healthkit" => app_entitlements,
+          "com.apple.developer.icloud-container-identifiers" => app_entitlements,
+          "com.apple.developer.icloud-services" => app_entitlements,
+          "com.apple.developer.usernotifications.time-sensitive" => app_entitlements,
+          "aps-environment" => app_entitlements,
+          "group.ru.pukhanov.Tide" => app_entitlements
+        }.each do |key, xml|
+          UI.user_error!("Exported Tide.app is missing #{key}") unless xml.include?(key)
+        end
+        UI.user_error!("Exported TideWidget.appex is missing group.ru.pukhanov.Tide") unless widget_entitlements.include?("group.ru.pukhanov.Tide")
+      end
 
       upload_to_testflight(
         api_key: api_key,
