@@ -1,0 +1,3 @@
+After today’s check-in, Tide can show a note above Trends when a recent stretch differs from your usual range. Notes describe your check-ins. They are not a diagnosis.
+
+Insights no longer appear in the journal. Get Recent Trend now returns the current note for one metric, or says that there is no current note.
