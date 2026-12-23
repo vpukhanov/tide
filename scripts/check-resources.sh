@@ -38,4 +38,6 @@ if ! jq --exit-status '
     exit 1
 fi
 
+python3 ./scripts/check-localizations.py
+
 printf '%s\n' 'Project resources and Russian intent translations passed validation.'

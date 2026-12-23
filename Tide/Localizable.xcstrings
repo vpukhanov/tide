@@ -27,6 +27,16 @@
         }
       }
     },
+    "%@ to %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ по %2$@"
+          }
+        }
+      }
+    },
     "%@, %@" : {
       "localizations" : {
         "ru" : {
@@ -67,6 +77,58 @@
         }
       }
     },
+    "%lld hours" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hours"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld час"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld часа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld часов"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld часа"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld hr" : {
       "localizations" : {
         "ru" : {
@@ -83,6 +145,68 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld мин"
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минута"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минуты"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минут"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld минуты"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld to %lld %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld по %2$lld %3$@"
           }
         }
       }
@@ -123,6 +247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немного"
+          }
+        }
+      }
+    },
+    "A similar stretch is in your journal from %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Похожий период уже есть в дневнике с %@."
           }
         }
       }
@@ -548,6 +682,16 @@
         }
       }
     },
+    "Describe the current journal note for one check-in metric, or say that there is no current note." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Опишите текущую заметку дневника по одному показателю чек-ина или сообщите, что текущей заметки нет."
+          }
+        }
+      }
+    },
     "Did your medications change on %@?" : {
       "localizations" : {
         "ru" : {
@@ -564,6 +708,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня изменились лекарства или их дозы?"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
           }
         }
       }
@@ -779,6 +933,76 @@
         }
       }
     },
+    "From %@ irritability was closer to %@, and energy was closer to %@. Your usual irritability is closer to %@, and your usual energy is closer to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ раздражительность была ближе к «%@», а энергия — ближе к «%@». Обычно раздражительность ближе к «%@», а энергия — ближе к «%@»."
+          }
+        }
+      }
+    },
+    "From %@ irritability was closer to %@. Sleep on those days was about %@. Your usual irritability is closer to %@, and your usual sleep is closer to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ раздражительность была ближе к «%@». Сон в эти дни был около %@. Обычно раздражительность ближе к «%@», а сон — около %@."
+          }
+        }
+      }
+    },
+    "From %@ mood was closer to %@, and energy was closer to %@. Your usual mood in this journal is closer to %@, and your usual energy is closer to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ настроение было ближе к «%@», а энергия — ближе к «%@». Обычно в этом дневнике настроение ближе к «%@», а энергия — ближе к «%@»."
+          }
+        }
+      }
+    },
+    "From %@ you recorded %@ closer to %@. Your usual %@ in this journal is closer to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ показатель «%@» был ближе к «%@». Обычно в этом дневнике «%@» ближе к «%@»."
+          }
+        }
+      }
+    },
+    "From %@ you recorded about %@ of sleep. On most of those days energy was closer to %@. Your usual sleep in this journal is closer to %@, and your usual energy is closer to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ сон был около %@. В большинство этих дней энергия была ближе к «%@». Обычно в этом дневнике сон около %@, а энергия — ближе к «%@»."
+          }
+        }
+      }
+    },
+    "From %@ you recorded about %@ of sleep. On most of those days you still felt mostly or completely rested. Your usual sleep in this journal is closer to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ сон был около %@. В большинство этих дней вы всё же чувствовали, что отдохнули почти полностью или полностью. Обычно в этом дневнике сон около %@."
+          }
+        }
+      }
+    },
+    "From %@ you recorded about %@ of sleep. Your usual sleep in this journal is closer to %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ сон был около %@. Обычно в этом дневнике сон около %@."
+          }
+        }
+      }
+    },
     "From Apple Health" : {
       "localizations" : {
         "ru" : {
@@ -835,6 +1059,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Больше энергии"
+          }
+        }
+      }
+    },
+    "Higher energy than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергии больше обычного"
+          }
+        }
+      }
+    },
+    "Higher irritability than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздражительность выше обычной"
+          }
+        }
+      }
+    },
+    "Higher irritability, higher energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздражительность выше, энергии больше"
+          }
+        }
+      }
+    },
+    "Higher irritability, longer sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздражительность выше, сон длиннее"
+          }
+        }
+      }
+    },
+    "Higher irritability, lower energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздражительность выше, энергии меньше"
+          }
+        }
+      }
+    },
+    "Higher irritability, shorter sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздражительность выше, сон короче"
+          }
+        }
+      }
+    },
+    "Higher mood than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроение выше обычного"
           }
         }
       }
@@ -990,6 +1284,16 @@
         }
       }
     },
+    "Less rested than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отдых хуже обычного"
+          }
+        }
+      }
+    },
     "Let your daily check-in reminder come through during Do Not Disturb or other Focus modes." : {
       "localizations" : {
         "ru" : {
@@ -1006,6 +1310,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сон стал дольше"
+          }
+        }
+      }
+    },
+    "Longer sleep than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон длиннее обычного"
+          }
+        }
+      }
+    },
+    "Longer sleep, lower energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше сна, меньше энергии"
           }
         }
       }
@@ -1030,12 +1354,52 @@
         }
       }
     },
+    "Lower energy than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергии меньше обычного"
+          }
+        }
+      }
+    },
+    "Lower irritability than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздражительность ниже обычной"
+          }
+        }
+      }
+    },
+    "Lower mood than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроение ниже обычного"
+          }
+        }
+      }
+    },
     "Lower mood, less energy" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Менее приятное настроение, меньше энергии"
+          }
+        }
+      }
+    },
+    "Lower mood, lower energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроение ниже, энергии меньше"
           }
         }
       }
@@ -1221,6 +1585,16 @@
         }
       }
     },
+    "More rested than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отдых лучше обычного"
+          }
+        }
+      }
+    },
     "More variation in energy" : {
       "localizations" : {
         "ru" : {
@@ -1367,6 +1741,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Совсем нет"
+          }
+        }
+      }
+    },
+    "Notes describe your check-ins. They are not a diagnosis." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки описывают ваши чек-ины. Это не диагноз."
           }
         }
       }
@@ -1778,6 +2162,26 @@
         }
       }
     },
+    "Shorter sleep than usual" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон короче обычного"
+          }
+        }
+      }
+    },
+    "Shorter sleep, higher energy" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше сна, больше энергии"
+          }
+        }
+      }
+    },
     "Shorter sleep, more energy" : {
       "localizations" : {
         "ru" : {
@@ -1794,6 +2198,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Меньше сна, но вы высыпаетесь"
+          }
+        }
+      }
+    },
+    "Similar stretches are in your journal, most recently %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Похожие периоды уже есть в дневнике, последний раз с %@."
           }
         }
       }
@@ -1926,6 +2340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "День по местному времени, который нужно открыть."
+          }
+        }
+      }
+    },
+    "There is no current note for %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас нет заметки по показателю «%@»."
           }
         }
       }
@@ -2226,6 +2650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вчерашний чек-ин"
+          }
+        }
+      }
+    },
+    "You also recorded a medication change on %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы также отметили изменение списка лекарств %@."
           }
         }
       }

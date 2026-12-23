@@ -27,6 +27,12 @@
             "state" : "new",
             "value" : "TideWidget"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TideWidget"
+          }
         }
       }
     }
