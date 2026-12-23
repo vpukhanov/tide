@@ -16,6 +16,14 @@
 
 Tide’s app icon comes from `Tide/AppIcon.icon`. When updating it, confirm the iPhone Home Screen appearance and the icon displayed for the processed build in App Store Connect.
 
+## App Store listing
+
+English and Russian listing text lives in `fastlane/metadata/`. Screenshots live in `fastlane/screenshots/{en-US,ru}/`. `AppStore/Header/` stays the product-page header art. Review name, phone, email, demo user, and demo password stay in App Store Connect and are gitignored if Fastlane writes them locally.
+
+`bundle exec fastlane listing` uploads metadata from git. `bundle exec fastlane screenshots` uploads the screenshot sets. Both skip the binary and leave `submit_for_review` false. They need an editable App Store version. Do not run them on every `main` push. The [App Store listing workflow](../.github/workflows/app-store-listing.yml) runs either lane on `workflow_dispatch` only.
+
+What's New for `2027.1` is not in git yet. Write `fastlane/metadata/{en-US,ru}/release_notes.txt` before submitting that version.
+
 ## UI regression checks
 
 - [ ] Open the Journal with an empty store and with sample data. Verify Today, Trends, notes, and History on iPhone and on both displays of iPhone Duo. Fold and unfold the device with a check-in open to confirm the draft stays intact.

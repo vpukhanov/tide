@@ -1,0 +1,7 @@
+Tide is a daily journal for people living with bipolar disorder. Check in with your mood, energy and sleep, and note medication changes when you need to.
+
+Look back through your monthly history, explore 30-day, 90-day and all-time charts, and compare recent two-week periods.
+
+Use reminders, a widget and Shortcuts to make checking in easier. Optionally connect Health or export a date range as CSV. Medication details are not included in the export.
+
+No Tide account is required. Your journal can sync through your private iCloud account when available.

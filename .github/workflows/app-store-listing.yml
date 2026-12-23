@@ -1,0 +1,52 @@
+name: App Store listing
+
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: Fastlane lane to run
+        required: true
+        type: choice
+        options:
+          - listing
+          - screenshots
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    name: Upload App Store ${{ inputs.lane }}
+    runs-on: namespace-profile-ubuntu-default
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+      LANE: ${{ inputs.lane }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Upload listing or screenshots
+        env:
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+        run: |
+          if [ -z "$APP_STORE_CONNECT_API_KEY_KEY_ID" ] || [ -z "$APP_STORE_CONNECT_API_KEY_ISSUER_ID" ] || [ -z "$APP_STORE_CONNECT_API_KEY_KEY" ]; then
+            echo "App Store Connect secrets are missing."
+            exit 1
+          fi
+          case "$LANE" in
+            listing|screenshots) bundle exec fastlane "$LANE" ;;
+            *) echo "Unsupported lane: $LANE"; exit 1 ;;
+          esac
+
+      - name: Remove API key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

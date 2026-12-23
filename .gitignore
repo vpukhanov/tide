@@ -9,7 +9,12 @@ fastlane/api_key.json
 fastlane/README.md
 fastlane/report.xml
 fastlane/Preview.html
-fastlane/screenshots
 fastlane/test_output
+fastlane/metadata/review_information/first_name.txt
+fastlane/metadata/review_information/last_name.txt
+fastlane/metadata/review_information/phone_number.txt
+fastlane/metadata/review_information/email_address.txt
+fastlane/metadata/review_information/demo_user.txt
+fastlane/metadata/review_information/demo_password.txt
 vendor/bundle
 .bundle
