@@ -57,7 +57,15 @@ EXTRACTORS = [
 CASE_LITERAL = re.compile(rf"(?m)^\s*(?:case [^:\n]+:|[?:])\s*{STRING_LITERAL}")
 RESOURCE_LITERAL = re.compile(rf"(?m)^\s*{STRING_LITERAL}\s*$")
 DISPLAY_CASE_LITERAL = re.compile(rf":\s*{STRING_LITERAL}")
-DEFAULT_BUNDLE_INTENT = "Packages/TideShared/Sources/TideShared/AppIntents/OpenCheckInIntent.swift"
+DEFAULT_BUNDLE_SOURCES = {
+    "Packages/TideShared/Sources/TideShared/AppIntents/OpenCheckInIntent.swift": (
+        ROOT / "Tide/Localizable.xcstrings",
+        ROOT / "TideWidget/Localizable.xcstrings",
+    ),
+    "Packages/TideShared/Sources/TideShared/AppIntents/CheckInRoute.swift": (
+        ROOT / "Tide/Localizable.xcstrings",
+    ),
+}
 
 
 def supported_languages() -> list[str]:
@@ -173,11 +181,7 @@ def catalogs_for_source(relative: str) -> list[Path]:
         return [ROOT / "TideWidget/Localizable.xcstrings"]
     if relative.startswith("Packages/TideShared/"):
         catalogs = [ROOT / "Packages/TideShared/Sources/TideShared/Resources/Localizable.xcstrings"]
-        if relative == DEFAULT_BUNDLE_INTENT:
-            catalogs.extend([
-                ROOT / "Tide/Localizable.xcstrings",
-                ROOT / "TideWidget/Localizable.xcstrings",
-            ])
+        catalogs.extend(DEFAULT_BUNDLE_SOURCES.get(relative, ()))
         return catalogs
     return [ROOT / "Tide/Localizable.xcstrings"]
 

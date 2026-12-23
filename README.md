@@ -60,6 +60,6 @@ If your [GitHub plan](https://docs.github.com/en/pages/getting-started-with-gith
 
 ## Localization
 
-The app and widget use English and Russian string catalogs. `TideShared` holds translations for shared metric copy. The Open Check-In intent uses the default bundle, so Tide and TideWidget each carry the same two Russian intent strings. Update both translations together. `check-resources.sh` checks their parity. Keep the package’s extracted keys for Xcode’s App Intents metadata.
+The app and widget use English and Russian string catalogs. `TideShared` holds translations for shared metric copy. The Open Check-In intent uses the default bundle, so Tide and TideWidget each carry the same two Russian intent strings. Update both translations together. `check-resources.sh` checks their parity. The pending check-in error in `CheckInRoute` also uses the default bundle, so Tide carries that Russian string. Keep the package’s extracted keys for Xcode’s App Intents metadata.
 
 Every user-facing string the app shows, including journal notes, needs a localization for each language in `knownRegions`. Dates, numbers, and metric labels inside a note follow the language the app is using. Russian note durations after `около` use the genitive. `scripts/check-localizations.py` fails when a catalog entry or a Swift UI string is missing English or Russian in the catalog for the bundle that shows it. `./scripts/check-resources.sh` runs that check.
