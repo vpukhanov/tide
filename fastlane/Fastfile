@@ -1,5 +1,6 @@
 require "base64"
 require "fileutils"
+require "json"
 require "shellwords"
 require "tmpdir"
 
@@ -7,40 +8,69 @@ opt_out_usage
 
 default_platform(:ios)
 
+def tide_marketing_version
+  xcconfig = File.read(File.expand_path("../Config/Version.xcconfig", __dir__))
+  version = xcconfig[/^MARKETING_VERSION\s*=\s*(\S+)/, 1].to_s
+  UI.user_error!("MARKETING_VERSION is missing from Config/Version.xcconfig") if version.empty?
+  version
+end
+
+def with_app_store_connect_api_key
+  key_id = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"].to_s.strip
+  issuer_id = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"].to_s.strip
+  key_content = ENV["APP_STORE_CONNECT_API_KEY_KEY"].to_s
+  json_path = ENV["APP_STORE_CONNECT_API_KEY_PATH"].to_s.strip
+
+  if [key_id, issuer_id, key_content.strip].any?(&:empty?) && !json_path.empty?
+    expanded_json = File.expand_path(json_path)
+    UI.user_error!("Missing App Store Connect API key JSON") unless File.file?(expanded_json)
+    parsed = JSON.parse(File.read(expanded_json))
+    key_id = parsed["key_id"].to_s.strip if key_id.empty?
+    issuer_id = parsed["issuer_id"].to_s.strip if issuer_id.empty?
+    key_content = parsed["key"].to_s if key_content.strip.empty?
+  end
+
+  missing = {
+    "APP_STORE_CONNECT_API_KEY_KEY_ID" => key_id,
+    "APP_STORE_CONNECT_API_KEY_ISSUER_ID" => issuer_id,
+    "APP_STORE_CONNECT_API_KEY_KEY" => key_content
+  }.select { |_, value| value.strip.empty? }.keys
+  UI.user_error!("Missing #{missing.join(', ')}") unless missing.empty?
+
+  runner_temp = ENV["RUNNER_TEMP"].to_s
+  key_dir = runner_temp.empty? ? Dir.tmpdir : runner_temp
+  key_path = File.expand_path("AuthKey_#{key_id}.p8", key_dir)
+
+  begin
+    decoded_key = key_content
+    if ENV["APP_STORE_CONNECT_API_KEY_IS_KEY_CONTENT_BASE64"] == "true" || !decoded_key.include?("BEGIN")
+      decoded_key = Base64.decode64(decoded_key)
+    end
+    decoded_key = decoded_key.gsub("\\n", "\n") unless decoded_key.include?("\n")
+
+    File.open(key_path, File::WRONLY | File::CREAT | File::TRUNC, 0o600) do |file|
+      file.write(decoded_key)
+    end
+
+    api_key = app_store_connect_api_key(
+      key_id: key_id,
+      issuer_id: issuer_id,
+      key_filepath: key_path,
+      duration: 1140
+    )
+
+    yield api_key, key_path, key_id, issuer_id
+  ensure
+    FileUtils.rm_f(key_path)
+  end
+end
+
 platform :ios do
   desc "Archive Tide and upload the build to TestFlight"
   lane :beta do
-    key_id = ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"].to_s.strip
-    issuer_id = ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"].to_s.strip
-    key_content = ENV["APP_STORE_CONNECT_API_KEY_KEY"].to_s
-    missing = {
-      "APP_STORE_CONNECT_API_KEY_KEY_ID" => key_id,
-      "APP_STORE_CONNECT_API_KEY_ISSUER_ID" => issuer_id,
-      "APP_STORE_CONNECT_API_KEY_KEY" => key_content
-    }.select { |_, value| value.strip.empty? }.keys
-    UI.user_error!("Missing #{missing.join(', ')}") unless missing.empty?
-
-    runner_temp = ENV["RUNNER_TEMP"].to_s
-    key_dir = runner_temp.empty? ? Dir.tmpdir : runner_temp
-    key_path = File.expand_path("AuthKey_#{key_id}.p8", key_dir)
-
-    begin
-      decoded_key = key_content
-      if ENV["APP_STORE_CONNECT_API_KEY_IS_KEY_CONTENT_BASE64"] == "true" || !decoded_key.include?("BEGIN")
-        decoded_key = Base64.decode64(decoded_key)
-      end
-      decoded_key = decoded_key.gsub("\\n", "\n") unless decoded_key.include?("\n")
-
-      File.open(key_path, File::WRONLY | File::CREAT | File::TRUNC, 0o600) do |file|
-        file.write(decoded_key)
-      end
-
-      api_key = app_store_connect_api_key(
-        key_id: key_id,
-        issuer_id: issuer_id,
-        key_filepath: key_path,
-        duration: 1140
-      )
+    with_app_store_connect_api_key do |api_key, key_path, key_id, issuer_id|
+      runner_temp = ENV["RUNNER_TEMP"].to_s
+      key_dir = runner_temp.empty? ? Dir.tmpdir : runner_temp
 
       version = get_version_number(xcodeproj: "Tide.xcodeproj", target: "Tide")
       latest_build = latest_testflight_build_number(
@@ -135,8 +165,36 @@ platform :ios do
         skip_waiting_for_build_processing: true,
         uses_non_exempt_encryption: false
       )
-    ensure
-      FileUtils.rm_f(key_path)
+    end
+  end
+
+  desc "Upload App Store listing metadata without a binary or screenshots"
+  lane :listing do
+    with_app_store_connect_api_key do |api_key, _key_path, _key_id, _issuer_id|
+      upload_to_app_store(
+        api_key: api_key,
+        app_version: tide_marketing_version,
+        skip_binary_upload: true,
+        skip_screenshots: true,
+        submit_for_review: false,
+        run_precheck_before_submit: false,
+        force: true
+      )
+    end
+  end
+
+  desc "Upload App Store screenshots without a binary or listing metadata"
+  lane :screenshots do
+    with_app_store_connect_api_key do |api_key, _key_path, _key_id, _issuer_id|
+      upload_to_app_store(
+        api_key: api_key,
+        app_version: tide_marketing_version,
+        skip_binary_upload: true,
+        skip_metadata: true,
+        submit_for_review: false,
+        run_precheck_before_submit: false,
+        force: true
+      )
     end
   end
 end

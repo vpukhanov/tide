@@ -1,0 +1,11 @@
+Tide is a daily journal for people living with bipolar disorder. It helps them record mood, energy, sleep and medication changes, then look back at their history and trends. It does not diagnose or recommend treatment. Its low-friction check-in can be saved with just one rating, making a regular record easier to keep without a long questionnaire, which is often a failure point for people with bipolar, that I hope to provide a solution for with my app. I've attached a short video walkthrough as requested, taken on my iPhone Duo.
+
+No Tide account or demo credentials are required. Launch the app, tap “Start my first check-in,” select at least one rating and tap the checkmark to save. Add entries on different dates to explore history and charts. Apple Health access is optional.
+
+Apple iCloud/CloudKit syncs the journal through the user’s private iCloud account when available. HealthKit can optionally supply sleep data. There is no developer backend or third-party service used for the app’s core functionality.
+
+Tide does not restrict features by region. The interface is available in English and Russian; iCloud and Health availability depend on Apple services and device settings.
+
+Tide is a personal journal, not a regulated medical device. It contains no third-party published content.
+
+Tide is free and has no in-app purchases.
