@@ -1,0 +1,61 @@
+name: App Store submit
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Processed App Store Connect build number to attach
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-store-submit
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Upload listing and submit for review
+    runs-on: namespace-profile-ubuntu-default
+    env:
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
+      FASTLANE_HIDE_CHANGELOG: "1"
+      TIDE_APP_STORE_BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - name: Require main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Dispatch App Store submit from main."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Submit for App Review
+        env:
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+        run: |
+          if [ -z "$APP_STORE_CONNECT_API_KEY_KEY_ID" ] || [ -z "$APP_STORE_CONNECT_API_KEY_ISSUER_ID" ] || [ -z "$APP_STORE_CONNECT_API_KEY_KEY" ]; then
+            echo "App Store Connect secrets are missing."
+            exit 1
+          fi
+          bundle exec fastlane submit
+          {
+            echo "Submitted commit: ${GITHUB_SHA}"
+            echo "Build number: ${TIDE_APP_STORE_BUILD_NUMBER}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove API key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

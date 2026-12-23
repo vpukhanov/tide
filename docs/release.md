@@ -24,6 +24,18 @@ English and Russian listing text lives in `fastlane/metadata/`. Screenshots live
 
 What's New for `2027.1` is not in git yet. Write `fastlane/metadata/{en-US,ru}/release_notes.txt` before submitting that version.
 
+## App Store submit
+
+The [App Store listing workflow](../.github/workflows/app-store-listing.yml) stays the path for listing or screenshot uploads. Those lanes still leave `submit_for_review` false and do not create a git tag.
+
+After signed-device checks, attach a processed build and submit with the [App Store submit workflow](../.github/workflows/app-store-submit.yml). Dispatch it from `main` and pass the processed build number. The workflow does not pick the latest build. It fails if What's New is missing, if App Store Connect has no review first name, last name, phone, or email, or if that build is missing, unprocessed, or expired. Review contact stays in App Store Connect. Do not download it into git.
+
+Record the submitted commit SHA from the workflow summary. If App Review rejects the version, fix the issue, submit again from the new `main` commit, and do not move an existing marketing-version tag.
+
+## GitHub release
+
+After App Review accepts the version, run the [GitHub release workflow](../.github/workflows/github-release.yml) from `main` and pass the submitted commit SHA. Automatic acceptance polling is not used. The workflow checks App Store Connect, tags `MARKETING_VERSION`, and publishes a GitHub Release whose notes are the English and Russian `release_notes.txt` files. If that tag already exists, the workflow stops and does not move it. Do not attach an IPA.
+
 ## UI regression checks
 
 - [ ] Open the Journal with an empty store and with sample data. Verify Today, Trends, notes, and History on iPhone and on both displays of iPhone Duo. Fold and unfold the device with a check-in open to confirm the draft stays intact.

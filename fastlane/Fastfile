@@ -8,11 +8,93 @@ opt_out_usage
 
 default_platform(:ios)
 
+TIDE_APP_IDENTIFIER = "ru.pukhanov.Tide"
+TIDE_WHATS_NEW_LOCALES = ["en-US", "ru"].freeze
+TIDE_ACCEPTED_VERSION_STATES = [
+  "ACCEPTED",
+  "PENDING_DEVELOPER_RELEASE",
+  "PENDING_APPLE_RELEASE",
+  "PROCESSING_FOR_APP_STORE",
+  "PROCESSING_FOR_DISTRIBUTION",
+  "READY_FOR_SALE",
+  "READY_FOR_DISTRIBUTION"
+].freeze
+
 def tide_marketing_version
   xcconfig = File.read(File.expand_path("../Config/Version.xcconfig", __dir__))
   version = xcconfig[/^MARKETING_VERSION\s*=\s*(\S+)/, 1].to_s
   UI.user_error!("MARKETING_VERSION is missing from Config/Version.xcconfig") if version.empty?
   version
+end
+
+def tide_require_whats_new
+  missing = TIDE_WHATS_NEW_LOCALES.filter_map do |locale|
+    path = File.expand_path("metadata/#{locale}/release_notes.txt", __dir__)
+    path unless File.file?(path) && !File.read(path).strip.empty?
+  end
+  UI.user_error!("What's New is missing or empty: #{missing.join(', ')}") unless missing.empty?
+end
+
+def tide_submit_build_number
+  build = ENV["TIDE_APP_STORE_BUILD_NUMBER"].to_s.strip
+  if build.empty? || build.casecmp("latest").zero?
+    UI.user_error!("TIDE_APP_STORE_BUILD_NUMBER is required and must not be latest")
+  end
+  UI.user_error!("TIDE_APP_STORE_BUILD_NUMBER must be a positive integer") unless build.match?(/\A[1-9]\d*\z/)
+  build
+end
+
+def tide_connect_app
+  require "spaceship"
+  app = Spaceship::ConnectAPI::App.find(TIDE_APP_IDENTIFIER)
+  UI.user_error!("App Store Connect app #{TIDE_APP_IDENTIFIER} was not found") unless app
+  app
+end
+
+def tide_require_review_contact(version)
+  detail = version.fetch_app_store_review_detail(includes: nil)
+  UI.user_error!("App Store Connect has no App Review contact for this version") if detail.nil?
+
+  missing = {
+    "contact first name" => detail.contact_first_name,
+    "contact last name" => detail.contact_last_name,
+    "contact phone" => detail.contact_phone,
+    "contact email" => detail.contact_email
+  }.select { |_, value| value.to_s.strip.empty? }.keys
+  UI.user_error!("App Store Connect is missing #{missing.join(', ')}") unless missing.empty?
+end
+
+def tide_require_processed_build(app, version, build_number)
+  build = Spaceship::ConnectAPI::Build.all(
+    app_id: app.id,
+    version: version,
+    build_number: build_number,
+    platform: Spaceship::ConnectAPI::Platform::IOS
+  ).first
+  UI.user_error!("Build #{build_number} for #{version} was not found") unless build
+  unless build.processing_state == Spaceship::ConnectAPI::Build::ProcessingState::VALID
+    UI.user_error!("Build #{build_number} is not processed (#{build.processing_state})")
+  end
+  UI.user_error!("Build #{build_number} is expired") if build.expired
+  build
+end
+
+def tide_app_store_version(app, version_string)
+  versions = app.get_app_store_versions(
+    filter: {
+      versionString: version_string,
+      platform: Spaceship::ConnectAPI::Platform::IOS
+    }
+  )
+  version = versions.find { |item| item.version_string == version_string }
+  UI.user_error!("App Store version #{version_string} was not found") unless version
+  version
+end
+
+def tide_version_state(version)
+  state = version.app_version_state.to_s
+  state = version.app_store_state.to_s if state.empty?
+  state
 end
 
 def with_app_store_connect_api_key
@@ -195,6 +277,54 @@ platform :ios do
         run_precheck_before_submit: false,
         force: true
       )
+    end
+  end
+
+  desc "Upload listing and screenshots, attach a processed build, and submit for review"
+  lane :submit do
+    tide_require_whats_new
+    build_number = tide_submit_build_number
+
+    with_app_store_connect_api_key do |api_key, _key_path, _key_id, _issuer_id|
+      version = tide_marketing_version
+      app = tide_connect_app
+      edit_version = app.get_edit_app_store_version(platform: Spaceship::ConnectAPI::Platform::IOS)
+      UI.user_error!("No editable App Store version") unless edit_version
+      unless edit_version.version_string == version
+        UI.user_error!("Editable App Store version is #{edit_version.version_string}, expected #{version}")
+      end
+
+      tide_require_review_contact(edit_version)
+      tide_require_processed_build(app, version, build_number)
+
+      upload_to_app_store(
+        api_key: api_key,
+        app_version: version,
+        build_number: build_number,
+        skip_binary_upload: true,
+        submit_for_review: true,
+        run_precheck_before_submit: false,
+        force: true,
+        submission_information: {
+          export_compliance_uses_encryption: false
+        }
+      )
+    end
+  end
+
+  desc "Fail unless the marketing version is accepted by App Review"
+  lane :assert_review_accepted do
+    tide_require_whats_new
+
+    with_app_store_connect_api_key do |_api_key, _key_path, _key_id, _issuer_id|
+      version = tide_marketing_version
+      app = tide_connect_app
+      store_version = tide_app_store_version(app, version)
+      state = tide_version_state(store_version)
+      unless TIDE_ACCEPTED_VERSION_STATES.include?(state)
+        UI.user_error!("App Store version #{version} is #{state}, not accepted by App Review")
+      end
+      UI.success("App Store version #{version} is #{state}")
     end
   end
 end
