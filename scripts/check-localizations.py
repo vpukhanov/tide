@@ -24,18 +24,40 @@ SOURCE_ROOTS = [
 ]
 SKIP_KEYS = {"", "%@"}
 STRING_LITERAL = r'"((?:\\.|[^"\\])*)"'
+STRING_RE = re.compile(STRING_LITERAL)
 
 EXTRACTORS = [
     re.compile(rf"String\(localized:\s*{STRING_LITERAL}"),
     re.compile(rf"(?<!String\()localized\(\s*{STRING_LITERAL}"),
     re.compile(rf"LocalizedStringResource\s*=\s*{STRING_LITERAL}"),
     re.compile(rf"IntentDescription\(\s*{STRING_LITERAL}"),
-    re.compile(rf"(?:Text|Button|Label|Toggle|LabeledContent|navigationTitle)\(\s*{STRING_LITERAL}"),
+    re.compile(
+        rf"(?:Text|Button|Label|Toggle|LabeledContent|navigationTitle|"
+        rf"TideSectionTitle|SettingsSection|SettingsLabel|DatePicker|Picker|"
+        rf"TextField|ProgressView|SharePreview|trendStatus|exportStatus|"
+        rf"doseField|arrow|reminderNotice|confirmationDialog)\(\s*{STRING_LITERAL}"
+    ),
     re.compile(rf"accessibility(?:Label|Hint|Value)\(\s*{STRING_LITERAL}"),
     re.compile(rf"accessibility(?:Label|Hint|Value)\(\s*Text\(\s*{STRING_LITERAL}"),
+    re.compile(rf"accessibility(?:Label|Hint|Value)\(\s*[^\n]*\?\s*Text\(\s*{STRING_LITERAL}"),
+    re.compile(rf"accessibility(?:Label|Hint|Value)\(\s*[^\n]*:\s*Text\(\s*{STRING_LITERAL}"),
     re.compile(rf"@Parameter\([^)]*(?:title|description):\s*{STRING_LITERAL}"),
+    re.compile(rf"@Property\(\s*title:\s*{STRING_LITERAL}"),
     re.compile(rf"requestValueDialog:\s*{STRING_LITERAL}"),
+    re.compile(rf"\.alert\(\s*(?:[^,\n]*\?\?\s*)?{STRING_LITERAL}"),
+    re.compile(rf"dialog:\s*(?:IntentDialog\(\s*)?{STRING_LITERAL}"),
+    re.compile(rf"configurationDisplayName\(\s*{STRING_LITERAL}"),
+    re.compile(rf"\.description\(\s*{STRING_LITERAL}"),
+    re.compile(rf"TypeDisplayRepresentation\s*=\s*{STRING_LITERAL}"),
+    re.compile(rf"Summary\(\s*{STRING_LITERAL}"),
+    re.compile(rf"accessibilityInputLabels\(\s*\[\s*Text\(\s*{STRING_LITERAL}"),
+    re.compile(rf"(?:detail|actionTitle):\s*{STRING_LITERAL}"),
+    re.compile(rf"permissionMessage\s*=\s*{STRING_LITERAL}"),
 ]
+CASE_LITERAL = re.compile(rf"(?m)^\s*(?:case [^:\n]+:|[?:])\s*{STRING_LITERAL}")
+RESOURCE_LITERAL = re.compile(rf"(?m)^\s*{STRING_LITERAL}\s*$")
+DISPLAY_CASE_LITERAL = re.compile(rf":\s*{STRING_LITERAL}")
+DEFAULT_BUNDLE_INTENT = "Packages/TideShared/Sources/TideShared/AppIntents/OpenCheckInIntent.swift"
 
 
 def supported_languages() -> list[str]:
@@ -78,7 +100,11 @@ def catalog_key(literal: str) -> str:
     last = 0
     for start, end, expr in interpolations(literal):
         pieces.append(literal[last:start])
-        pieces.append("%lld" if interpolation_is_int(expr) else "%@")
+        parameter = re.fullmatch(r"\\\.\$([A-Za-z_][A-Za-z0-9_]*)", expr.strip())
+        if parameter:
+            pieces.append("${" + parameter.group(1) + "}")
+        else:
+            pieces.append("%lld" if interpolation_is_int(expr) else "%@")
         last = end
     pieces.append(literal[last:])
     key = "".join(pieces)
@@ -92,12 +118,15 @@ def interpolation_is_int(expr: str) -> bool:
     if stripped.startswith("Int(") or stripped.endswith(".count"):
         return True
     return bool(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", stripped) and stripped in {
-        "hours", "remainder", "startDay", "endDay", "minutes", "value", "amount", "count"
+        "hours", "remainder", "startDay", "endDay", "minutes", "value", "amount", "count",
+        "answeredCount"
     })
 
 
 def looks_like_copy(value: str) -> bool:
     if value in SKIP_KEYS:
+        return False
+    if re.fullmatch(r"[a-z0-9]+(?:\.[a-z0-9]+)+", value):
         return False
     return bool(re.search(r"[A-Za-z]", value))
 
@@ -139,18 +168,30 @@ def load_catalogs() -> dict[Path, dict]:
     return {path: json.loads(path.read_text()) for path in CATALOGS}
 
 
-def catalog_entries(catalogs: dict[Path, dict]) -> dict[str, list[tuple[Path, dict, str]]]:
-    entries: dict[str, list[tuple[Path, dict, str]]] = {}
-    for path, data in catalogs.items():
-        source = data.get("sourceLanguage") or "en"
-        for key, entry in (data.get("strings") or {}).items():
-            entries.setdefault(key, []).append((path, entry, source))
-    return entries
+def catalogs_for_source(relative: str) -> list[Path]:
+    if relative.startswith("TideWidget/"):
+        return [ROOT / "TideWidget/Localizable.xcstrings"]
+    if relative.startswith("Packages/TideShared/"):
+        catalogs = [ROOT / "Packages/TideShared/Sources/TideShared/Resources/Localizable.xcstrings"]
+        if relative == DEFAULT_BUNDLE_INTENT:
+            catalogs.extend([
+                ROOT / "Tide/Localizable.xcstrings",
+                ROOT / "TideWidget/Localizable.xcstrings",
+            ])
+        return catalogs
+    return [ROOT / "Tide/Localizable.xcstrings"]
+
+
+def return_line_literals(text: str) -> list[str]:
+    found: list[str] = []
+    for line in text.splitlines():
+        if re.search(r"\breturn\b", line):
+            found.extend(STRING_RE.findall(line))
+    return found
 
 
 def extract_source_keys() -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
-    case_literal = re.compile(rf"case [^:]+:\s*{STRING_LITERAL}")
     for root in SOURCE_ROOTS:
         for path in root.rglob("*.swift"):
             text = path.read_text()
@@ -158,10 +199,16 @@ def extract_source_keys() -> dict[str, list[str]]:
             literals: list[str] = []
             for pattern in EXTRACTORS:
                 literals.extend(pattern.findall(text))
-            if path.name in {"JournalNoteCopy.swift", "PrepareCheckInIntent.swift"}:
-                literals.extend(case_literal.findall(text))
-            if "localizedStringResource" in text:
-                literals.extend(case_literal.findall(text))
+            if any(token in text for token in (
+                "LocalizedStringResource",
+                "LocalizedStringKey",
+                "localizedStringResource",
+            )):
+                literals.extend(CASE_LITERAL.findall(text))
+                literals.extend(RESOURCE_LITERAL.findall(text))
+                literals.extend(return_line_literals(text))
+            if "caseDisplayRepresentations" in text:
+                literals.extend(DISPLAY_CASE_LITERAL.findall(text))
             for literal in literals:
                 if "verbatim:" in literal:
                     continue
@@ -174,7 +221,6 @@ def extract_source_keys() -> dict[str, list[str]]:
 def main() -> int:
     languages = supported_languages()
     catalogs = load_catalogs()
-    entries = catalog_entries(catalogs)
     problems: list[str] = []
 
     for path, data in catalogs.items():
@@ -195,27 +241,27 @@ def main() -> int:
 
     source_keys = extract_source_keys()
     for key, files in sorted(source_keys.items()):
-        matches = entries.get(key)
-        if not matches:
-            problems.append(
-                f"{files[0]}: user-facing string {key!r} is missing from the string catalogs"
-            )
-            continue
-        live = [
-            (path, entry, source)
-            for path, entry, source in matches
-            if entry.get("extractionState") != "stale"
-        ]
-        if not live:
-            problems.append(
-                f"{files[0]}: user-facing string {key!r} is marked stale in the string catalogs"
-            )
-            continue
-        for language in languages:
-            if not any(has_translation(entry, language, source) for _, entry, source in live):
-                problems.append(
-                    f"{files[0]}: user-facing string {key!r} is missing a {language} localization"
-                )
+        for relative in sorted(set(files)):
+            for catalog_path in catalogs_for_source(relative):
+                data = catalogs[catalog_path]
+                source = data.get("sourceLanguage") or "en"
+                entry = (data.get("strings") or {}).get(key)
+                catalog_relative = catalog_path.relative_to(ROOT)
+                if entry is None:
+                    problems.append(
+                        f"{relative}: user-facing string {key!r} is missing from {catalog_relative}"
+                    )
+                    continue
+                if entry.get("extractionState") == "stale":
+                    problems.append(
+                        f"{relative}: user-facing string {key!r} is marked stale in {catalog_relative}"
+                    )
+                    continue
+                for language in languages:
+                    if not has_translation(entry, language, source):
+                        problems.append(
+                            f"{relative}: user-facing string {key!r} is missing a {language} localization in {catalog_relative}"
+                        )
 
     if problems:
         print("Localization check failed:", file=sys.stderr)

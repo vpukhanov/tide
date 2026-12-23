@@ -25,8 +25,8 @@ struct JournalNoteCopyTests {
 
         let body = JournalNoteCopy.body(for: note, locale: russian)
         #expect(body.contains("декабря"))
-        #expect(body.contains("около"))
-        #expect(body.contains("часов") || body.contains("часа") || body.contains("час"))
+        #expect(body.contains("около 5 часов 40 минут"))
+        #expect(body.contains("около 7 часов 30 минут"))
         #expect(!body.contains("December"))
         #expect(!body.localizedCaseInsensitiveContains("you recorded"))
         #expect(!body.contains("hours"))
@@ -37,15 +37,16 @@ struct JournalNoteCopyTests {
         #expect(!earlier.localizedCaseInsensitiveContains("similar stretch"))
     }
 
-    @Test func russianSleepPhrasesUseHourAndMinutePlurals() {
-        #expect(JournalNoteCopy.sleepPhrase(60, locale: russian) == "1 час")
-        #expect(JournalNoteCopy.sleepPhrase(120, locale: russian) == "2 часа")
+    @Test func russianSleepPhrasesUseGenitiveHourAndMinutePlurals() {
+        #expect(JournalNoteCopy.sleepPhrase(60, locale: russian) == "1 часа")
+        #expect(JournalNoteCopy.sleepPhrase(120, locale: russian) == "2 часов")
         #expect(JournalNoteCopy.sleepPhrase(300, locale: russian) == "5 часов")
-        #expect(JournalNoteCopy.sleepPhrase(21 * 60, locale: russian) == "21 час")
-        #expect(JournalNoteCopy.sleepPhrase(1, locale: russian) == "1 минута")
-        #expect(JournalNoteCopy.sleepPhrase(2, locale: russian) == "2 минуты")
+        #expect(JournalNoteCopy.sleepPhrase(21 * 60, locale: russian) == "21 часа")
+        #expect(JournalNoteCopy.sleepPhrase(1, locale: russian) == "1 минуты")
+        #expect(JournalNoteCopy.sleepPhrase(2, locale: russian) == "2 минут")
         #expect(JournalNoteCopy.sleepPhrase(5, locale: russian) == "5 минут")
-        #expect(JournalNoteCopy.sleepPhrase(21, locale: russian) == "21 минута")
+        #expect(JournalNoteCopy.sleepPhrase(21, locale: russian) == "21 минуты")
+        #expect(JournalNoteCopy.sleepPhrase(61, locale: russian) == "1 часа 1 минуты")
     }
 
     private func restedNote() throws -> JournalNote {

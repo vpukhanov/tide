@@ -103,13 +103,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld час"
+                  "value" : "%lld часа"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld часа"
+                  "value" : "%lld часов"
                 }
               },
               "many" : {
@@ -175,13 +175,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld минута"
+                  "value" : "%lld минуты"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld минуты"
+                  "value" : "%lld минут"
                 }
               },
               "many" : {
