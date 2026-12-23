@@ -5,13 +5,15 @@ public enum Metric: String, CaseIterable, Identifiable, Sendable {
 
     public var id: Self { self }
 
-    public var title: String {
+    public var title: String { title(locale: .current) }
+
+    public func title(locale: Locale) -> String {
         switch self {
-        case .mood: String(localized: "Mood", bundle: .module)
-        case .energy: String(localized: "Energy", bundle: .module)
-        case .irritability: String(localized: "Irritability", bundle: .module)
-        case .restedness: String(localized: "Restedness", bundle: .module)
-        case .sleep: String(localized: "Sleep", bundle: .module)
+        case .mood: localized("Mood", locale: locale)
+        case .energy: localized("Energy", locale: locale)
+        case .irritability: localized("Irritability", locale: locale)
+        case .restedness: localized("Restedness", locale: locale)
+        case .sleep: localized("Sleep", locale: locale)
         }
     }
 
@@ -25,34 +27,36 @@ public enum Metric: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    public var levels: [String] {
+    public var levels: [String] { levels(locale: .current) }
+
+    public func levels(locale: Locale) -> [String] {
         switch self {
         case .mood: [
-            String(localized: "Very unpleasant", bundle: .module),
-            String(localized: "Unpleasant", bundle: .module),
-            String(localized: "Neutral", bundle: .module),
-            String(localized: "Pleasant", bundle: .module),
-            String(localized: "Very pleasant", bundle: .module),
+            localized("Very unpleasant", locale: locale),
+            localized("Unpleasant", locale: locale),
+            localized("Neutral", locale: locale),
+            localized("Pleasant", locale: locale),
+            localized("Very pleasant", locale: locale),
         ]
         case .energy: [
-            String(localized: "Exhausted", bundle: .module),
-            String(localized: "Low", bundle: .module),
-            String(localized: "Moderate", bundle: .module),
-            String(localized: "Energetic", bundle: .module),
-            String(localized: "Very energetic", bundle: .module),
+            localized("Exhausted", locale: locale),
+            localized("Low", locale: locale),
+            localized("Moderate", locale: locale),
+            localized("Energetic", locale: locale),
+            localized("Very energetic", locale: locale),
         ]
         case .irritability: [
-            String(localized: "None", bundle: .module),
-            String(localized: "Mild", bundle: .module),
-            String(localized: "Moderate", bundle: .module),
-            String(localized: "Strong", bundle: .module),
-            String(localized: "Extreme", bundle: .module),
+            localized("None", locale: locale),
+            localized("Mild", locale: locale),
+            localized("Moderate", locale: locale),
+            localized("Strong", locale: locale),
+            localized("Extreme", locale: locale),
         ]
         case .restedness: [
-            String(localized: "Not at all", bundle: .module),
-            String(localized: "A little", bundle: .module),
-            String(localized: "Mostly", bundle: .module),
-            String(localized: "Completely", bundle: .module),
+            localized("Not at all", locale: locale),
+            localized("A little", locale: locale),
+            localized("Mostly", locale: locale),
+            localized("Completely", locale: locale),
         ]
         case .sleep: []
         }
@@ -69,17 +73,35 @@ public enum Metric: String, CaseIterable, Identifiable, Sendable {
     }
 
     public func display(_ value: Int) -> String {
-        if self == .sleep { return Self.duration(value) }
-        let levels = self.levels
+        display(value, locale: .current)
+    }
+
+    public func display(_ value: Int, locale: Locale) -> String {
+        if self == .sleep { return Self.duration(value, locale: locale) }
+        let levels = self.levels(locale: locale)
         guard validValues.contains(value), levels.indices.contains(value - 1) else { return "—" }
         return levels[value - 1]
     }
 
     public static func duration(_ minutes: Int) -> String {
+        duration(minutes, locale: .current)
+    }
+
+    public static func duration(_ minutes: Int, locale: Locale) -> String {
         let hours = minutes / 60
         let remainder = minutes % 60
-        if hours == 0 { return String(localized: "\(remainder) min", bundle: .module) }
-        if remainder == 0 { return String(localized: "\(hours) hr", bundle: .module) }
-        return String(localized: "\(hours) hr \(remainder) min", bundle: .module)
+        if hours == 0 { return localized("\(remainder) min", locale: locale) }
+        if remainder == 0 { return localized("\(hours) hr", locale: locale) }
+        return localized("\(hours) hr \(remainder) min", locale: locale)
+    }
+
+    private static func localized(_ key: String.LocalizationValue, locale: Locale) -> String {
+        var resource = LocalizedStringResource(key, bundle: .module)
+        resource.locale = locale
+        return String(localized: resource)
+    }
+
+    private func localized(_ key: String.LocalizationValue, locale: Locale) -> String {
+        Self.localized(key, locale: locale)
     }
 }
