@@ -48,11 +48,11 @@ final class CaptureDriver: XCTestCase {
             case "swipe-up-until-id":
                 let identifier = try require(args, 0, command)
                 var attempts = 0
-                while !identified(app, identifier).exists && attempts < 8 {
+                while !onScreen(identified(app, identifier)) && attempts < 8 {
                     app.swipeUp()
                     attempts += 1
                 }
-                XCTAssertTrue(identified(app, identifier).waitForExistence(timeout: 5), "missing id \(identifier)")
+                XCTAssertTrue(onScreen(identified(app, identifier)), "id \(identifier) is not on screen")
             case "hinge-open":
                 let hinge = try XCTUnwrap(XCUIDevice.shared.hinge)
                 hinge.angle = .pi
@@ -153,6 +153,10 @@ final class CaptureDriver: XCTestCase {
 
     private func identified(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
         app.descendants(matching: .any)[identifier]
+    }
+
+    private func onScreen(_ element: XCUIElement) -> Bool {
+        element.exists && element.isHittable
     }
 
     private func labeled(_ app: XCUIApplication, _ label: String) -> XCUIElement {
