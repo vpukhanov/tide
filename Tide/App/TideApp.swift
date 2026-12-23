@@ -24,6 +24,13 @@ final class TideAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
         false
         #endif
     }()
+    let publishesWidgetState: Bool = {
+        #if DEBUG
+        !SampleCheckIns.isEnabled || SampleCheckIns.isScreenshot
+        #else
+        true
+        #endif
+    }()
 
     lazy var store: CheckInStore = {
         #if DEBUG
@@ -57,7 +64,7 @@ final class TideAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
         store: store,
         didSaveCheckIn: reminder.checkInSaved,
         refreshReminders: reminder.refresh,
-        publishWidgetState: usesSampleData ? nil : Self.publishWidgetState,
+        publishWidgetState: publishesWidgetState ? Self.publishWidgetState : nil,
         writeMood: { [health = self.health, preferences = self.preferences] entry in
             guard preferences.bool(forKey: HealthPreference.shareMood) else { return }
             try await health.shareMood(entry)

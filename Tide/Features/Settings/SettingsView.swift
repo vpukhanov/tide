@@ -38,6 +38,8 @@ struct SettingsView: View {
             .padding(.bottom, TideSpacing.xl)
             .frame(maxWidth: TideSpacing.formWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("settings")
         }
         .scrollBounceBehavior(.basedOnSize)
         .background { TideBackdrop() }

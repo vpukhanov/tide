@@ -72,8 +72,9 @@ module Tide
         app = build_app(repo, work)
         LOCALES.each_key do |locale|
           iphone = create_simulator("Tide Capture #{locale} iPhone 17", IPHONE_TYPE)
+          simulators << iphone
           duo = create_simulator("Tide Capture #{locale} iPhone Duo", DUO_TYPE)
-          simulators.concat([iphone, duo])
+          simulators << duo
           capture_device(repo: repo, work: work, output: output, app: app, udid: iphone, locale: locale, scenes: IPHONE_SCENES, duo: false)
           capture_device(repo: repo, work: work, output: output, app: app, udid: duo, locale: locale, scenes: DUO_SCENES, duo: true)
         end
@@ -186,9 +187,9 @@ module Tide
         lines += ['activate', 'wait-id today-check-in 20', 'tap-id today-check-in', 'wait-id medication-edit-list 10', 'tap-id medication-edit-list', 'wait-id medication-add 10', "capture #{scene[:file]}"]
       when :settings
         settings = locale_info[:settings].map { |label| %("#{label}") }.join(" ")
-        lines += ['activate', 'wait-id today-check-in 20', "tap-label #{settings}", "capture #{scene[:file]}"]
+        lines += ['activate', 'wait-id today-check-in 20', "tap-label #{settings}", 'wait-id settings 10', "capture #{scene[:file]}"]
       when :widget
-        lines += ['widget-preview', "capture #{scene[:file]}"]
+        lines += ['activate', 'wait-id today-check-in 20', 'widget-preview', "capture #{scene[:file]}"]
       else
         FastlaneCore::UI.user_error!("Unknown scene #{scene[:script]}")
       end
