@@ -278,6 +278,7 @@ platform :ios do
         app_version: tide_marketing_version,
         skip_binary_upload: true,
         skip_metadata: true,
+        overwrite_screenshots: true,
         submit_for_review: false,
         run_precheck_before_submit: false,
         force: true
