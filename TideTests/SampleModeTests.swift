@@ -56,5 +56,14 @@ struct SampleModeTests {
         #expect(note.kind == .shorterSleepStillRested)
         #expect(note.earlierMatchCount >= 1)
     }
+
+    @Test func screenshotFixtureAddsMedicationChanges() {
+        let start = SampleCheckIns.medications(daysAgo: 16, screenshot: true)
+        let change = SampleCheckIns.medications(daysAgo: 7, screenshot: true)
+        #expect(start?.map(\.name) == ["Vitamin D", "Magnesium"])
+        #expect(change?.last?.amount == 100)
+        #expect(SampleCheckIns.medications(daysAgo: 0, screenshot: true) == nil)
+        #expect(SampleCheckIns.medications(daysAgo: 7, screenshot: false) == nil)
+    }
 }
 #endif

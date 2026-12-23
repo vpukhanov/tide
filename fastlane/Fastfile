@@ -264,6 +264,12 @@ platform :ios do
     end
   end
 
+  desc "Capture App Store screenshots from the Simulator"
+  lane :capture do
+    require_relative "capture_screenshots"
+    Tide::CaptureScreenshots.run
+  end
+
   desc "Upload App Store screenshots without a binary or listing metadata"
   lane :screenshots do
     with_app_store_connect_api_key do |api_key, _key_path, _key_id, _issuer_id|

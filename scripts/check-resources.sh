@@ -5,8 +5,10 @@ cd "$(dirname -- "$0")/.."
 
 plutil -lint -s Tide.xcodeproj/project.pbxproj \
     Tide/{Info.plist,Tide.entitlements,PrivacyInfo.xcprivacy} \
-    TideWidget/{Info.plist,TideWidget.entitlements,PrivacyInfo.xcprivacy}
-xmllint --noout Tide.xcodeproj/xcshareddata/xcschemes/*.xcscheme
+    TideWidget/{Info.plist,TideWidget.entitlements,PrivacyInfo.xcprivacy} \
+    fastlane/capture/TideCapture.xcodeproj/project.pbxproj
+xmllint --noout Tide.xcodeproj/xcshareddata/xcschemes/*.xcscheme \
+    fastlane/capture/TideCapture.xcodeproj/xcshareddata/xcschemes/*.xcscheme
 
 jq --exit-status --slurp 'all(.[]; (.sourceLanguage | type) == "string" and (.strings | type) == "object")' \
     Tide/*.xcstrings TideWidget/*.xcstrings Packages/TideShared/Sources/TideShared/Resources/*.xcstrings >/dev/null

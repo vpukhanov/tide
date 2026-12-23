@@ -7,12 +7,11 @@
 3. In Xcode, check automatic signing for **Tide** and **TideWidget** with the intended Apple Developer team. Both targets use the same App Group. Tide also uses HealthKit, Time Sensitive Notifications, iCloud with CloudKit, and background remote notifications for SwiftData sync.
 4. If the CloudKit schema changed, test against the development environment and deploy the verified schema to Production in CloudKit Console. [Deploying an iCloud container’s schema](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema)
 
-## Archive and upload in Xcode
+## Archive and upload
 
-1. Open `Tide.xcodeproj`, select the **Tide** scheme, choose **Any iOS Device (arm64)**, then choose **Product > Archive**.
-2. Select the archive in Organizer. Verify the version and build number. For signing, metadata, or resource changes, use **Show in Finder** to inspect `Products/Applications/Tide.app` and its `PlugIns/TideWidget.appex`. Their `Info.plist` values for `CFBundleShortVersionString` and `CFBundleVersion` should match. Check that both bundles contain their privacy manifests and that the widget carries the expected App Group entitlement.
-3. Select **Distribute App** and choose the TestFlight option for the intended audience. Use the build number from the project if Organizer offers to manage it automatically. Finish the upload in Organizer, then check processing and the final build number in App Store Connect. [Apple’s Xcode distribution guide](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)
-4. Install the processed build from TestFlight on a signed-in device and run the signed-device checks below before expanding access to testers.
+Pushes to `main` run `bundle exec fastlane beta` after tests pass. That lane archives Tide, signs the export, and uploads the build to TestFlight. `Config/Version.xcconfig` keeps the marketing version; the lane chooses the next unused build number.
+
+To archive by hand, open `Tide.xcodeproj`, select the **Tide** scheme, choose **Any iOS Device (arm64)**, then choose **Product > Archive**. Inspect `Products/Applications/Tide.app` and `PlugIns/TideWidget.appex` when signing, metadata, or resources change. Install the processed TestFlight build on a signed-in device and run the signed-device checks below before expanding access to testers.
 
 Tide’s app icon comes from `Tide/AppIcon.icon`. When updating it, confirm the iPhone Home Screen appearance and the icon displayed for the processed build in App Store Connect.
 
@@ -20,7 +19,15 @@ Tide’s app icon comes from `Tide/AppIcon.icon`. When updating it, confirm the 
 
 English and Russian listing text lives in `fastlane/metadata/`. Screenshots live in `fastlane/screenshots/{en-US,ru}/`. `AppStore/Header/` stays the product-page header art. Review name, phone, email, demo user, and demo password stay in App Store Connect and are gitignored if Fastlane writes them locally.
 
-`bundle exec fastlane listing` uploads metadata from git. `bundle exec fastlane screenshots` uploads the screenshot sets. Both skip the binary and leave `submit_for_review` false. They need an editable App Store version. Do not run them on every `main` push. The [App Store listing workflow](../.github/workflows/app-store-listing.yml) runs either lane on `workflow_dispatch` only.
+Retake screenshots on a Mac with Xcode 27.3 and the iOS 27.3 Simulator runtime:
+
+```sh
+bundle exec fastlane capture
+```
+
+The lane builds Tide, opens dedicated iPhone 17 and iPhone Duo simulators, and writes the English and Russian sets into `fastlane/screenshots`. It does not upload. Review the PNGs, then commit them.
+
+`bundle exec fastlane listing` uploads metadata from git. `bundle exec fastlane screenshots` uploads the screenshot sets. Both skip the binary and leave `submit_for_review` false. They need an editable App Store version. Do not run them on every `main` push. The [App Store listing workflow](../.github/workflows/app-store-listing.yml) runs either upload lane on `workflow_dispatch` only.
 
 What's New for `2027.1` is in `fastlane/metadata/{en-US,ru}/release_notes.txt`. Keep those files current before submitting that version.
 
