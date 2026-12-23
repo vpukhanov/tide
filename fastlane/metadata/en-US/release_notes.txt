@@ -1,0 +1,1 @@
+After today’s check-in, Tide can show a note above Trends when a recent stretch differs from your usual range.
