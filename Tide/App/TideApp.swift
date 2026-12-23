@@ -76,6 +76,14 @@ final class TideAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
         let journal = store
         AppDependencyManager.shared.add(dependency: journal)
         if !usesSampleData { UNUserNotificationCenter.current().delegate = self }
+        #if DEBUG
+        if SampleCheckIns.preparesCheckIn {
+            try? CheckInRoute.shared.requestOpen(
+                on: TideDay.today.adding(-2),
+                answers: CheckInAnswers(mood: 4, energy: 4, sleep: 450)
+            )
+        }
+        #endif
         return true
     }
 

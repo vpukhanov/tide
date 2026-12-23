@@ -45,7 +45,8 @@ All six actions adopt `ToolIntent` in iOS 27.3 availability extensions so they a
 - `Tide/App` wires up the app, routing, and the check-in workflow. `Tide/Features` contains the check-in editor, journal, and settings. `Tide/Services` contains storage, HealthKit, and reminders.
 - `TideWidget` is the WidgetKit extension. `Packages/TideShared` contains the date, check-in, and widget contracts. The persisted SwiftData models also live there so future targets can use the same schema.
 - `TideTests` contains the hosted unit tests. `TideIntentTests` exercises the actions through App Intents Testing with sample data. `Config/Version.xcconfig` sets the version and build number for the app and widget.
-- [TestFlight and regression checks](docs/release.md) cover archive and upload through Xcode Organizer, plus signed-device verification.
+- [TestFlight and regression checks](docs/release.md) cover Fastlane TestFlight upload, App Store listing and screenshots, plus signed-device verification.
+- `bundle exec fastlane capture` retakes the English and Russian iPhone 17 and iPhone Duo App Store screenshots into `fastlane/screenshots`.
 - [Design prototypes](docs/design/README.md) records earlier journal layout explorations.
 
 ## Website
